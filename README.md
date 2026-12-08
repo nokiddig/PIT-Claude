@@ -21,28 +21,15 @@ make seed    # nạp dữ liệu mẫu (thay dữ liệu mẫu cũ, không đụ
 
 Mã nguồn `./backend` được mount vào container và web chạy bằng server phát triển của Django, nên sửa Python, template, CSS/JS đều có hiệu lực khi tải lại trang. Image dùng cho triển khai chạy gunicorn.
 
-## Tài khoản mẫu
-
-Mật khẩu chung: **`Vulntrack@2026`** (chỉ dùng cho dữ liệu mẫu). Đăng nhập bằng tên đăng nhập hoặc email.
-
-| Vai trò | Tên đăng nhập | Họ tên | Phạm vi trong dữ liệu mẫu |
-|---|---|---|---|
-| Admin | `admin.linh` | Nguyễn Thùy Linh | Toàn hệ thống, khu quản trị `/admin/` |
-| Admin | `admin.quang` | Trần Minh Quang | Như trên; đầu mối của CRM |
-| Lead | `lead.hoa` | Phạm Thị Hòa | Lead PAY, MOB; đầu mối PAY |
-| Lead | `lead.tuan` | Lê Anh Tuấn | Lead CRM, HR; đầu mối HR |
-| Pentester | `pentest.khanh` | Vũ Quốc Khánh | PAY, CRM; dùng chủ đề tối |
-| Pentester | `pentest.mai` | Đỗ Ngọc Mai | PAY, MOB, HR |
-| Developer | `dev.nam` | Hoàng Văn Nam | Maintainer PAY, CRM |
-| Developer | `dev.thao` | Bùi Phương Thảo | Maintainer MOB, HR; Viewer PAY, CRM; đầu mối MOB; dùng chủ đề Bản vẽ |
+## Dữ liệu mẫu
 
 Dữ liệu mẫu gồm 4 application đang hoạt động (PAY, CRM, MOB, HR) và 1 application đã lưu trữ (LEGACY, không ai thấy trong workspace), 10 engagement (đã kết thúc, đang diễn ra, sắp diễn ra, một engagement đã lưu trữ) và 29 Vulnerability ở đủ các trạng thái. Có các báo cáo quá hạn, một lần retest không đạt, bản nháp kèm bình luận nội bộ, minh chứng ảnh và tệp văn bản, ảnh chèn trong nội dung, và nhật ký audit.
 
 Các trường hợp nên thử:
 
-- Đăng nhập `dev.nam`: không thấy bản nháp, bình luận nội bộ, phạm vi engagement hay nút xuất Excel. Mở một báo cáo được giao để chuyển New → In progress → In review.
-- Đăng nhập `lead.tuan`: không thấy PAY/MOB; mở trực tiếp URL của chúng sẽ nhận 404.
-- Đăng nhập `pentest.khanh`: mở báo cáo `PAY-006` (Critical, quá hạn, retest không đạt) và xuất Excel ở engagement "Pentest định kỳ Q3/2026".
+- Đăng nhập `dev_maintainer`: không thấy bản nháp, bình luận nội bộ, phạm vi engagement hay nút xuất Excel. Mở một báo cáo được giao để chuyển New → In progress → In review.
+- Đăng nhập `lead`: không thấy PAY/MOB; mở trực tiếp URL của chúng sẽ nhận 404.
+- Đăng nhập `pentest`: mở báo cáo `PAY-006` (Critical, quá hạn, retest không đạt) và xuất Excel ở engagement "Pentest định kỳ Q3/2026".
 - Ảnh đại diện → **Giao diện** để đổi chủ đề (Hồ sơ sáng, Phòng lab tối, Bản vẽ, Tương phản cao, theo hệ thống) và mật độ hiển thị.
 
 ## Lệnh thường dùng
