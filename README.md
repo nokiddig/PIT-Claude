@@ -1,0 +1,92 @@
+# Vulntrack
+
+Hệ thống nội bộ quản lý lỗ hổng theo application: tạo báo cáo, lưu minh chứng, phân công sửa lỗi, retest và xuất Excel theo engagement.
+
+Dữ liệu là lỗ hổng **chưa vá** của hệ thống thật. Trước khi sửa code, đọc [AGENTS.md](AGENTS.md) (quy trình bắt buộc) và [03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) (các quyết định đã chốt).
+
+## Chạy trên máy phát triển
+
+Cần Docker và Docker Compose v2. Compose project tên `vulntrack`, chỉ mở cổng trên `127.0.0.1`.
+
+```bash
+make up      # tạo .env từ .env.example nếu chưa có, build và chạy db, web, mailpit
+make seed    # nạp dữ liệu mẫu (thay dữ liệu mẫu cũ, không đụng dữ liệu khác)
+```
+
+| Dịch vụ | Địa chỉ |
+|---|---|
+| Ứng dụng | http://localhost:8000 |
+| Mailpit (xem email xác minh, mời, đặt lại mật khẩu) | http://localhost:8025 |
+| PostgreSQL 17 | `127.0.0.1:55433`, user/db `vulntrack` |
+
+Mã nguồn `./backend` được mount vào container và web chạy bằng server phát triển của Django, nên sửa Python, template, CSS/JS đều có hiệu lực khi tải lại trang. Image dùng cho triển khai chạy gunicorn.
+
+## Tài khoản mẫu
+
+Mật khẩu chung: **`Vulntrack@2026`** (chỉ dùng cho dữ liệu mẫu). Đăng nhập bằng tên đăng nhập hoặc email.
+
+| Vai trò | Tên đăng nhập | Họ tên | Phạm vi trong dữ liệu mẫu |
+|---|---|---|---|
+| Admin | `admin.linh` | Nguyễn Thùy Linh | Toàn hệ thống, khu quản trị `/admin/` |
+| Admin | `admin.quang` | Trần Minh Quang | Như trên; đầu mối của CRM |
+| Lead | `lead.hoa` | Phạm Thị Hòa | Lead PAY, MOB; đầu mối PAY |
+| Lead | `lead.tuan` | Lê Anh Tuấn | Lead CRM, HR; đầu mối HR |
+| Pentester | `pentest.khanh` | Vũ Quốc Khánh | PAY, CRM; dùng chủ đề tối |
+| Pentester | `pentest.mai` | Đỗ Ngọc Mai | PAY, MOB, HR |
+| Developer | `dev.nam` | Hoàng Văn Nam | Maintainer PAY, CRM |
+| Developer | `dev.thao` | Bùi Phương Thảo | Maintainer MOB, HR; Viewer PAY, CRM; đầu mối MOB; dùng chủ đề Bản vẽ |
+
+Dữ liệu mẫu gồm 4 application đang hoạt động (PAY, CRM, MOB, HR) và 1 application đã lưu trữ (LEGACY, không ai thấy trong workspace), 10 engagement (đã kết thúc, đang diễn ra, sắp diễn ra, một engagement đã lưu trữ) và 29 Vulnerability ở đủ các trạng thái. Có các báo cáo quá hạn, một lần retest không đạt, bản nháp kèm bình luận nội bộ, minh chứng ảnh và tệp văn bản, ảnh chèn trong nội dung, và nhật ký audit.
+
+Các trường hợp nên thử:
+
+- Đăng nhập `dev.nam`: không thấy bản nháp, bình luận nội bộ, phạm vi engagement hay nút xuất Excel. Mở một báo cáo được giao để chuyển New → In progress → In review.
+- Đăng nhập `lead.tuan`: không thấy PAY/MOB; mở trực tiếp URL của chúng sẽ nhận 404.
+- Đăng nhập `pentest.khanh`: mở báo cáo `PAY-006` (Critical, quá hạn, retest không đạt) và xuất Excel ở engagement "Pentest định kỳ Q3/2026".
+- Ảnh đại diện → **Giao diện** để đổi chủ đề (Hồ sơ sáng, Phòng lab tối, Bản vẽ, Tương phản cao, theo hệ thống) và mật độ hiển thị.
+
+## Lệnh thường dùng
+
+| Lệnh | Tác dụng |
+|---|---|
+| `make up` / `make down` | Chạy / dừng (giữ dữ liệu) |
+| `make seed` | Nạp lại dữ liệu mẫu |
+| `make test` | Toàn bộ test trên PostgreSQL |
+| `make lint` / `make check` | Ruff / Django check + kiểm tra migration còn thiếu |
+| `make migrations ARGS="<app> --name <tên>"` | Sinh migration (chạy bằng UID của bạn để file ghi được vào `./backend`) |
+| `make migrate` | Áp dụng migration |
+| `make shell` / `make psql` / `make logs` | Django shell / psql / log web |
+| `make backup` | Sao lưu database và minh chứng vào `./backups` |
+
+## Triển khai
+
+1. Trong `.env`: `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên dài, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL` theo tên miền thật, `SECURE_COOKIES=1`, `BEHIND_TLS_PROXY=1`, mật khẩu PostgreSQL mạnh, SMTP thật.
+2. Trong `docker-compose.yml`, bỏ dòng `command` (runserver), bỏ mount `./backend:/app/backend` và `./pyproject.toml`, build lại image không có `INSTALL_DEV`.
+3. Đặt nginx phía trước theo [deploy/nginx.conf.example](deploy/nginx.conf.example). Proxy phải **ghi đè** `X-Forwarded-For`: ứng dụng dùng địa chỉ do proxy thêm vào cho rate limit và audit khi `BEHIND_TLS_PROXY=1`.
+4. Không chạy `make seed` trên môi trường thật (lệnh từ chối khi `DJANGO_DEBUG=0`).
+5. Tạo Admin đầu tiên: `docker compose exec web python manage.py createsuperuser`, sau đó tạo các tài khoản khác ở `/admin/users/` (hệ thống gửi email đặt mật khẩu).
+
+## Sao lưu và khôi phục
+
+```bash
+./deploy/backup.sh /đường/dẫn/an-toàn   # tạo vulntrack-db-<thời điểm>.dump và vulntrack-files-<thời điểm>.tar.gz
+```
+
+Tệp sao lưu chứa lỗ hổng chưa vá: lưu mã hóa, ngoài máy chủ, hạn chế người đọc.
+
+Khôi phục **ghi đè** dữ liệu hiện có, chỉ làm khi đã dừng truy cập và chắc chắn chọn đúng tệp:
+
+```bash
+docker compose exec -T db pg_restore -U vulntrack -d vulntrack --clean --if-exists --no-owner < vulntrack-db-<thời điểm>.dump
+docker compose exec -T web tar -C /data/private -xzf - < vulntrack-files-<thời điểm>.tar.gz
+```
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [project_document/function/](project_document/function/) | Đặc tả nghiệp vụ, quyền, trang, tiêu chí nghiệm thu |
+| [review/01-functional-review.md](project_document/review/01-functional-review.md) | Điểm chưa hợp lý và use case cần bổ sung |
+| [review/02-architecture-assessment.md](project_document/review/02-architecture-assessment.md) | Đánh giá kiến trúc cho quy mô 5–10 người dùng đồng thời |
+| [review/03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) | Quyết định đã chốt (DEC-xx) và schema thật |
+| [AGENTS.md](AGENTS.md) | Quy tắc bắt buộc cho AI agent và người đóng góp |
