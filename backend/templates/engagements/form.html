@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Tạo engagement{% else %}Sửa engagement{% endif %}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn">
+  {% if app %}<a href="{% url 'applications:detail' app.pk %}">{{ app.app_code }}</a> {% icon 'chevron-right' 'icon--s' %}{% else %}<a href="{% url 'engagements:list' %}">Engagement</a> {% icon 'chevron-right' 'icon--s' %}{% endif %}
+  <span>{% if creating %}Tạo mới{% else %}{{ engagement.name }}{% endif %}</span>
+</nav>
+<div class="page-head"><div class="page-head__text">
+  <h1>{% if creating %}Tạo engagement{% if app %} cho {{ app.app_code }}{% endif %}{% else %}Sửa engagement{% endif %}</h1>
+  <p>Ngày bắt đầu và kết thúc quyết định giai đoạn hiển thị: sắp diễn ra, đang diễn ra, đã kết thúc.</p>
+</div></div>
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% if form.application %}{% include "components/field.html" with field=form.application span=True %}{% endif %}
+      {% include "components/field.html" with field=form.name span=True %}
+      {% include "components/field.html" with field=form.start_date %}
+      {% include "components/field.html" with field=form.end_date %}
+      {% include "components/field.html" with field=form.scope span=True %}
+      {% include "components/field.html" with field=form.final_comment span=True %}
+    </div>
+  </div>
+  <div class="panel__foot">
+    <a class="btn" href="{% if engagement %}{% url 'engagements:detail' engagement.pk %}{% elif app %}{% url 'applications:detail' app.pk %}{% else %}{% url 'engagements:list' %}{% endif %}">Hủy</a>
+    <button class="btn btn--primary" type="submit">{% if creating %}Tạo engagement{% else %}Lưu thay đổi{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

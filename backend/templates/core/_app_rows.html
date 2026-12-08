@@ -1,0 +1,6 @@
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Mã</th><th>Tên</th><th>Đội phụ trách</th><th>Mức quan trọng</th></tr></thead>
+  <tbody>{% for a in rows %}<tr><td class="vcode"><a href="{% url 'applications:detail' a.pk %}">{{ a.app_code }}</a></td><td class="t-title"><a href="{% url 'applications:detail' a.pk %}">{{ a.name }}</a></td><td>{{ a.owner_team|default:'—' }}</td><td><span class="chip">{{ a.get_criticality_display }}</span></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}{% include "components/empty.html" with icon='apps' title='Không có application phù hợp' %}{% endif %}

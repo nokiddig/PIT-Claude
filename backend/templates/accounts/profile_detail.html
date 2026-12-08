@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ target.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text profile-head">
+    <span class="avatar avatar--l">{{ target.initials }}</span>
+    <div>
+      <h1>{{ target.full_name }}</h1>
+      <p>@{{ target.username }}</p>
+    </div>
+  </div>
+  {% if is_self %}
+  <div class="actions">
+    <a class="btn" href="{% url 'accounts:appearance' %}">{% icon 'palette' %} Giao diện</a>
+    <a class="btn" href="{% url 'accounts:password_change' %}">{% icon 'lock' %} Đổi mật khẩu</a>
+    <a class="btn btn--primary" href="{% url 'accounts:profile_edit' %}">{% icon 'edit' %} Chỉnh sửa hồ sơ</a>
+  </div>
+  {% endif %}
+</div>
+<div class="cols">
+  <section class="panel">
+    <div class="panel__head"><h2>Thông tin</h2></div>
+    <div class="panel__body">
+      <dl class="meta">
+        <dt>Vai trò hệ thống</dt><dd>{{ target.get_global_role_display }}</dd>
+        <dt>Email</dt><dd>{{ target.email }}</dd>
+        {% if is_self and target.pending_email %}<dt>Email chờ xác minh</dt><dd><span class="chip chip--warn">{{ target.pending_email }}</span></dd>{% endif %}
+        <dt>Ngày tham gia</dt><dd>{{ target.created_at|vdate }}</dd>
+        {% if not target.is_active %}<dt>Trạng thái</dt><dd><span class="status-dot status-dot--off">Đã vô hiệu hóa</span></dd>{% endif %}
+      </dl>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel__head"><h2>Application</h2><span class="count">{{ memberships|length }}</span></div>
+    {% if memberships %}
+    <ul class="list">
+      {% for m in memberships %}
+      <li><div class="list__main"><a class="list__title" href="{% url 'applications:detail' m.application.pk %}">{{ m.application.app_code }} · {{ m.application.name }}</a></div><span class="chip">{{ m.get_app_role_display }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='apps' title='Chưa có application' text='Lead hoặc Admin cấp quyền theo từng application.' %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

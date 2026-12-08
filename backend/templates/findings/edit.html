@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Sửa {{ vuln.vuln_code }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'applications:detail' vuln.application_id %}">{{ vuln.application.app_code }}</a> {% icon 'chevron-right' 'icon--s' %} <a href="{% url 'findings:detail' vuln.pk %}">{{ vuln.vuln_code }}</a> {% icon 'chevron-right' 'icon--s' %} <span>Sửa</span></nav>
+<div class="page-head"><div class="page-head__text">
+  <h1>Sửa {{ vuln.vuln_code }}</h1>
+  <p>Trạng thái hiện tại: {% status vuln.status %}. Trạng thái và phân công đổi ở trang chi tiết.</p>
+</div></div>
+
+{% if inline_images %}
+<details class="panel inline-images">
+  <summary class="panel__head"><h2>{% icon 'image' %} Ảnh đã chèn ({{ inline_images|length }})</h2></summary>
+  <ul class="files panel__body">
+    {% for a in inline_images %}
+    <li>{% icon 'image' %}<div><a class="files__name" href="{{ a.content_url }}" target="_blank" rel="noopener">{{ a.file_name }}</a><span class="files__meta"><code class="code">![{{ a.file_name }}]({{ a.content_url }})</code></span></div>
+      {% if can_upload %}<form method="post" action="{% url 'attachments:delete' a.pk %}" data-confirm="Gỡ ảnh {{ a.file_name }}? Chỗ chèn ảnh trong nội dung sẽ không còn hiển thị.">{% csrf_token %}<button class="btn btn--ghost btn--icon btn--s" type="submit" aria-label="Gỡ {{ a.file_name }}">{% icon 'trash' 'icon--s' %}</button></form>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+<form method="post" class="panel form-panel form-panel--wide" novalidate>
+  {% csrf_token %}
+  {{ form.revision }}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.title span=True %}
+      {% include "components/field.html" with field=form.engagement %}
+      {% include "components/field.html" with field=form.severity %}
+      {% include "components/field.html" with field=form.cvss_score %}
+      {% include "components/field.html" with field=form.cvss_vector %}
+      {% include "components/field.html" with field=form.affected_assets span=True %}
+      {% url 'findings:upload' vuln.pk as upload_url %}
+      {% if can_upload %}
+        {% include "components/md_field.html" with field=form.description upload_url=upload_url %}
+        {% include "components/md_field.html" with field=form.technical_details upload_url=upload_url %}
+        {% include "components/md_field.html" with field=form.poc upload_url=upload_url %}
+        {% include "components/md_field.html" with field=form.impact upload_url=upload_url rows=5 %}
+        {% include "components/md_field.html" with field=form.recommendation upload_url=upload_url rows=5 %}
+      {% else %}
+        {% include "components/md_field.html" with field=form.description %}
+        {% include "components/md_field.html" with field=form.technical_details %}
+        {% include "components/md_field.html" with field=form.poc %}
+        {% include "components/md_field.html" with field=form.impact rows=5 %}
+        {% include "components/md_field.html" with field=form.recommendation rows=5 %}
+      {% endif %}
+      {% include "components/field.html" with field=form.tags span=True %}
+      {% include "components/field.html" with field=form.new_tags span=True %}
+    </div>
+  </div>
+  <div class="panel__foot form-actions">
+    <a class="btn" href="{% url 'findings:detail' vuln.pk %}">Hủy</a>
+    <button class="btn btn--primary" type="submit">{% icon 'check' %} Lưu báo cáo</button>
+  </div>
+</form>
+{% endblock %}

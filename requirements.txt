@@ -1,0 +1,8 @@
+# Runtime dependencies (pinned major/minor; lock exact versions with `uv pip compile` when deploying)
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<4
+gunicorn>=23,<24
+whitenoise>=6.8,<7
+markdown-it-py>=3.0,<5
+nh3>=0.2.20,<0.4
+openpyxl>=3.1,<3.2

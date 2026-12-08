@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sửa bình luận · {{ vuln.vuln_code }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'findings:detail' vuln.pk %}">{{ vuln.vuln_code }}</a> {% icon 'chevron-right' 'icon--s' %} <span>Sửa bình luận</span></nav>
+<div class="page-head"><div class="page-head__text"><h1>Sửa bình luận</h1><p>Bình luận đã sửa được đánh dấu "đã chỉnh sửa" kèm thời điểm.{% if comment.is_internal %} Bình luận này là nội bộ.{% endif %}</p></div></div>
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    {% include "components/field.html" with field=form.content span=True %}
+  </div>
+  <div class="panel__foot">
+    <a class="btn" href="{% url 'findings:detail' vuln.pk %}#c-{{ comment.pk }}">Hủy</a>
+    <button class="btn btn--primary" type="submit">Lưu bình luận</button>
+  </div>
+</form>
+{% endblock %}

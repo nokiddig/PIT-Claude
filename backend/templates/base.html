@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="{{ ui_theme }}" data-density="{{ ui_density }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}Vulntrack{% endblock %} | Vulntrack</title>
+  <link rel="icon" href="{% static 'vulntrack/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'vulntrack/fonts/be-vietnam-pro-vietnamese-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'vulntrack/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'vulntrack/css/app.css' %}">
+  <script src="{% static 'vulntrack/js/app.js' %}" defer></script>
+</head>
+<body>
+{% block body %}
+{% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+    <a class="brand" href="{% url 'core:home' %}">
+      <span class="brand__mark">{% icon 'shield' %}</span>
+      Vulntrack
+    </a>
+    <nav class="nav">
+      <a href="{% url 'core:home' %}" {% if ns == 'core' and url == 'home' %}aria-current="page"{% endif %}>{% icon 'home' %} Trang chủ</a>
+      <a href="{% url 'applications:list' %}" {% if ns == 'applications' %}aria-current="page"{% endif %}>{% icon 'apps' %} Applications</a>
+      <a href="{% url 'engagements:list' %}" {% if ns == 'engagements' %}aria-current="page"{% endif %}>{% icon 'flag' %} Engagements</a>
+      <a href="{% url 'findings:list' %}" {% if ns == 'findings' %}aria-current="page"{% endif %}>{% icon 'bug' %} Vulnerabilities</a>
+      <a href="{% url 'core:search' %}" {% if ns == 'core' and url == 'search' %}aria-current="page"{% endif %}>{% icon 'search' %} Tìm kiếm</a>
+      {% if user.is_admin %}
+        <div class="nav__group">Quản trị</div>
+        <a href="{% url 'vtadmin:users' %}" {% if ns == 'vtadmin' and section == 'users' %}aria-current="page"{% endif %}>{% icon 'users' %} Người dùng</a>
+        <a href="{% url 'vtadmin:applications' %}" {% if ns == 'vtadmin' and section == 'applications' %}aria-current="page"{% endif %}>{% icon 'apps' %} Quản lý applications</a>
+        <a href="{% url 'vtadmin:engagements' %}" {% if ns == 'vtadmin' and section == 'engagements' %}aria-current="page"{% endif %}>{% icon 'flag' %} Quản lý engagements</a>
+        <a href="{% url 'vtadmin:vulnerabilities' %}" {% if ns == 'vtadmin' and section == 'vulnerabilities' %}aria-current="page"{% endif %}>{% icon 'bug' %} Quản lý Vulnerability</a>
+        <a href="{% url 'vtadmin:tags' %}" {% if ns == 'vtadmin' and section == 'tags' %}aria-current="page"{% endif %}>{% icon 'tag' %} Tags</a>
+        <a href="{% url 'vtadmin:audit' %}" {% if ns == 'vtadmin' and section == 'audit' %}aria-current="page"{% endif %}>{% icon 'list' %} Nhật ký audit</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar__foot">Đăng nhập với vai trò {{ user.get_global_role_display }}</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn--ghost btn--icon topbar__menu-btn" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu">{% icon 'menu' %}</button>
+      <form class="topbar__search" action="{% url 'core:search' %}" method="get" role="search">
+        {% icon 'search' %}
+        <label class="sr-only" for="global-q">Tìm Vulnerability, application, engagement</label>
+        <input id="global-q" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Tìm mã báo cáo, tiêu đề, application…" autocomplete="off">
+      </form>
+      <details class="user-menu">
+        <summary aria-label="Menu tài khoản">
+          <span class="avatar">{{ user.initials }}</span>
+          <span class="user-menu__name">{{ user.full_name }}</span>
+          {% icon 'chevron-down' 'icon--s' %}
+        </summary>
+        <div class="user-menu__panel">
+          <div class="user-menu__head">
+            <strong>{{ user.full_name }}</strong><br>
+            <span class="muted small">{{ user.email }}</span>
+          </div>
+          <a href="{% url 'accounts:profile' %}">{% icon 'user' %} Hồ sơ cá nhân</a>
+          <a href="{% url 'accounts:appearance' %}">{% icon 'palette' %} Giao diện</a>
+          <form method="post" action="{% url 'accounts:appearance' %}" class="theme-quick" aria-label="Đổi nhanh giao diện">
+            {% csrf_token %}
+            <input type="hidden" name="ui_density" value="{{ ui_density }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for value, label in themes %}
+              <button type="submit" name="ui_theme" value="{{ value }}" class="swatch-{{ value }}" title="{{ label }}" aria-label="{{ label }}" aria-pressed="{% if value == ui_theme %}true{% else %}false{% endif %}"></button>
+            {% endfor %}
+          </form>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="menu-item">{% icon 'logout' %} Đăng xuất</button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main class="content" id="main">
+      {% include "components/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+
+{% if user.is_internal %}
+<dialog class="dialog" id="create-dialog" aria-labelledby="create-dialog-title">
+  <div class="dialog__head">
+    <h2 id="create-dialog-title">Tạo Vulnerability</h2>
+    <button type="button" class="btn btn--ghost btn--icon" data-dialog-close aria-label="Đóng">{% icon 'x' %}</button>
+  </div>
+  <div class="dialog__body"></div>
+  <div class="dialog__foot">
+    <button type="button" class="btn btn--primary" data-dialog-save>{% icon 'check' %} Lưu bản nháp</button>
+  </div>
+  <div class="confirm" hidden role="alertdialog" aria-labelledby="confirm-title">
+    <div class="confirm__box">
+      <h3 id="confirm-title">Đóng khi chưa lưu?</h3>
+      <p>Nội dung bạn vừa nhập chưa được lưu.</p>
+      <div class="confirm__actions">
+        <button type="button" class="btn btn--primary" data-confirm-save>Lưu bản nháp</button>
+        <button type="button" class="btn btn--danger" data-confirm-discard>Hủy bản nháp</button>
+        <button type="button" class="btn" data-confirm-continue>Tiếp tục chỉnh sửa</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+</body>
+</html>

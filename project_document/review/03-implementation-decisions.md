@@ -1,0 +1,107 @@
+# 03 · Quyết định triển khai (bản dựng trong `backend/`)
+
+Tài liệu này ghi các quyết định đã áp dụng trong mã nguồn. Ở điểm nào đặc tả gốc (`function/`, `database/`, `architecture/`) mâu thuẫn hoặc còn bỏ ngỏ, **mục ở đây có hiệu lực**. Mỗi quyết định có mã `DEC-xx`; code, test và AGENTS.md tham chiếu theo mã này.
+
+> Phân biệt mã: `A-xx`…`F-xx` là phát hiện trong [01-functional-review.md](01-functional-review.md). Riêng nhóm `D-xx` ở đó là *use case còn thiếu*, không phải quyết định. Quyết định luôn có tiền tố `DEC-`.
+
+Khi cần đổi một quyết định: sửa mục tương ứng ở đây trước, ghi lý do, rồi mới sửa code và test.
+
+---
+
+## 1. Phân quyền
+
+| Mã | Quyết định | Nguồn / lý do | Nơi thực thi |
+|---|---|---|---|
+| DEC-01 | Thêm vai trò nghiệp vụ `lead` trên application. Mỗi người có **tối đa một** vai trò nghiệp vụ trên một application, và vai trò đó phải khớp vai trò toàn cục: Lead → `lead`, Pentester → `pentester`, Developer → `dev_maintainer` hoặc `dev_viewer`, Admin không cần vai trò nghiệp vụ. `owner` chỉ còn nghĩa "đầu mối liên hệ", giữ song song với vai trò nghiệp vụ, chỉ Admin cấp. | review A-01 | `applications.models.COMPATIBLE_WORK_ROLES`, `applications.services.grant_membership`, index một phần `idx_app_members_one_work_role` |
+| DEC-02 | Người nhận phân công phải là Developer đang hoạt động, đã xác minh email, **đã có** membership Developer trên application. Admin/Lead chọn được cả `dev_viewer` (được nâng lên `dev_maintainer` trong cùng giao dịch, ghi audit); Pentester chỉ chọn `dev_maintainer`. Không luồng nào tạo membership ngầm. | review A-02, B-01 | `permissions.assignment_candidates`, `findings.services.assign` |
+| DEC-03 | Bình luận có cờ `is_internal`. Developer không thấy bình luận nội bộ, không thấy log có `new_status = draft` (log `draft → new` vẫn hiện). Bình luận trên báo cáo đang Draft mặc định là nội bộ. Developer gửi `is_internal=1` sẽ bị bỏ qua. | review B-02, B-03 | `findings.views._detail_context`, `findings.services.add_comment` |
+| DEC-04 | Xem hồ sơ người khác chỉ khi: chính mình, là Admin, hoặc cùng giữ membership trên một application **đang hoạt động**. Ngoài ra trả 404. | review B-04 | `permissions.can_view_profile` |
+| DEC-05 | Mã lỗi thống nhất: ngoài phạm vi xem → 404 (không tiết lộ tồn tại); thấy được nhưng thiếu quyền ghi → 403; fetch/JSON chưa đăng nhập → 401; trang HTML chưa đăng nhập → chuyển `/login/`. | access-control.md | `core.http.login_required`, `get_*_or_404` |
+| DEC-06 | Application `archived` ẩn toàn bộ cây con khỏi workspace với **mọi** người, kể cả Admin (Admin vẫn thấy và khôi phục ở `/admin/applications/`). Engagement `archived` chỉ ẩn khỏi danh sách và liên kết; báo cáo của nó vẫn đọc được theo application. | access-control.md, review E-02 | `permissions.visible_*` |
+| DEC-07 | Lead chỉ điều phối application mà Lead có membership. Lead không có membership = người ngoài (404). | access-control.md | `AppAccess.is_coordinator` |
+
+## 2. Vòng đời báo cáo
+
+| Mã | Quyết định | Nguồn / lý do | Nơi thực thi |
+|---|---|---|---|
+| DEC-08 | Khóa lạc quan: mọi thao tác ghi lên Vulnerability gửi kèm `revision`; lệch thì `ConflictError` → HTTP 409, giữ nội dung người dùng đang nhập. Mỗi lần ghi tăng `revision`. Thứ tự khóa: users → applications → engagements → vulnerabilities → bản ghi con (bình luận, tệp). | architecture, review E-01 | `findings.services._lock_vulnerability`, `_check_revision` |
+| DEC-09 | Đóng báo cáo (`fixed`, `wont_fix`) bắt buộc Final comment; Final comment được chép vào ghi chú của log. Mở lại báo cáo đã đóng xóa `final_comment`, `fixed_at`, `closed_at` trên báo cáo nhưng log vẫn giữ. Thêm cột `closed_at`. | review C-05 | `findings.services.change_status` |
+| DEC-10 | Nhóm xử lý (Admin, Lead, Pentester có membership) chuyển sang bất kỳ trạng thái khác. Developer Maintainer **được giao** chỉ đi `new → in_progress → in_review`. Pentester không sửa nội dung báo cáo đã đóng; Admin/Lead vẫn sửa được. Các bước nhạy cảm chỉ hiện cảnh báo, không chặn: về Draft (C-01), đóng Fixed khi chưa có bằng chứng retest (C-04). | access-control.md, review C-01, C-04 | `AppAccess.status_targets`, `can_edit_vuln` |
+| DEC-11 | Hạn xử lý chọn theo **ngày**, lưu là 23:59:59 giờ Asia/Ho_Chi_Minh của ngày đó. "Quá hạn" = có hạn, còn mở (New/In progress/In review) và đã qua hạn. SLA gợi ý theo mức độ (Critical 7, High 30, Medium 60, Low 90, Info 180 ngày) chỉ điền sẵn vào form. | review E-05, D-10 | `findings.services.due_date_from`, `models.SLA_DAYS`, `filters.overdue_q` |
+| DEC-12 | Mã báo cáo `<APP_CODE>-NNN`, lấy từ bộ đếm `applications.vuln_seq` dưới khóa dòng application. `app_code` không đổi sau khi tạo. | review E-01 | `findings.services.next_vuln_code` |
+| DEC-13 | Vòng đời engagement suy ra từ ngày: Sắp diễn ra / Đang diễn ra / Đã kết thúc. Vẫn tạo được báo cáo trong engagement đã kết thúc (phát hiện muộn), trang engagement hiện nhắc. | review D-05, D-06 | `Engagement.phase`, `templates/engagements/detail.html` |
+| DEC-14 | Sắp xếp theo trạng thái dùng thứ tự vòng đời (Draft → New → In progress → In review → Fixed → Won't fix), không theo chữ cái. Một bộ lọc dùng chung cho `/vulnerabilities/`, `/search/`, `/admin/vulnerabilities/`. | review E-10, §9 | `findings.filters.VulnerabilityFilter` |
+
+## 3. Tài khoản
+
+| Mã | Quyết định | Nguồn / lý do |
+|---|---|---|
+| DEC-15 | Đăng nhập bằng tên đăng nhập hoặc **email đã xác minh** (không phân biệt hoa thường). Sai 10 lần / 15 phút theo IP + định danh thì khóa tạm. Mật khẩu tối thiểu 10 ký tự. Phiên 12 giờ. | authentication.md, review F-02 |
+| DEC-16 | Tự đăng ký tạo Developer chưa xác minh, không membership. Đăng ký bằng email đã tồn tại không báo lỗi (gửi email thông báo cho chủ email) để không lộ tài khoản. Có thể giới hạn domain bằng `REGISTRATION_ALLOWED_DOMAINS` hoặc tắt bằng `REGISTRATION_OPEN=0`. | review B-05 |
+| DEC-17 | Admin tạo tài khoản → hệ thống gửi liên kết đặt mật khẩu (72 giờ). Đặt mật khẩu qua liên kết đó đồng thời xác minh email. | review D-01 |
+| DEC-18 | `username` bất biến (trigger PostgreSQL). Đổi email: email cũ giữ hiệu lực tới khi email mới được xác minh; xác minh xong tăng `session_epoch` để đăng xuất mọi phiên cũ. | review E-03, AC-10 |
+| DEC-19 | Không xóa cứng tài khoản. Vô hiệu hóa: tăng `session_epoch` (mất mọi phiên), bỏ các phân công chưa đóng, ghi audit. Không tự vô hiệu hóa mình; không vô hiệu hóa/hạ quyền Admin hoạt động cuối cùng (khóa advisory chống chạy song song). | authentication.md, review E-08 |
+| DEC-20 | Đổi vai trò toàn cục gỡ các membership không còn tương thích (DEC-01) và bỏ phân công chưa đóng nếu không còn là Developer. | DEC-01 |
+
+## 4. Nội dung, tệp, xuất dữ liệu
+
+| Mã | Quyết định | Nguồn / lý do |
+|---|---|---|
+| DEC-21 | Markdown: markdown-it-py (tắt HTML) + nh3. Ảnh chỉ nhận `https://` hoặc `/attachments/<uuid>/content`. Server không tải URL do người dùng nhập. Trình soạn là textarea + thanh công cụ + xem trước do server render (không dùng Milkdown). | architecture, review 02 |
+| DEC-22 | Tệp minh chứng lưu cục bộ ngoài thư mục static (`PRIVATE_MEDIA_ROOT`), tên lưu trữ ngẫu nhiên, kiểm chữ ký tệp thật (PNG, JPEG, GIF, WebP, PDF, ZIP, MP4, văn bản), tối đa `ATTACHMENT_MAX_MB` (20). Tải qua view kiểm quyền với `nosniff`, CSP `sandbox`; tệp không phải ảnh luôn tải về (`attachment`). Gỡ tệp = xóa mềm (`deleted_at`), ghi audit. Người gỡ: người tải lên, hoặc Admin/Lead. | review D-03, E-09, F-03 |
+| DEC-23 | Xuất Excel theo engagement, chạy đồng bộ (không hàng đợi ở quy mô 5–10 người). Chỉ nhóm nội bộ. Gồm mọi báo cáo của engagement, kể cả Draft và đã đóng. Mọi ô ghi kiểu chuỗi nên `=`, `+`, `-`, `@` không thành công thức. Ghi audit. | review 02, AC-16 |
+| DEC-24 | Tag là danh mục chung, tên duy nhất không phân biệt hoa thường (E-04). Người soạn báo cáo tạo tag mới khi gõ tên; Admin đổi tên/màu, xóa (gỡ khỏi mọi báo cáo, ghi audit). | review D-09 |
+| DEC-25 | Audit ghi trong cùng giao dịch với thay đổi: cấp/đổi/thu hồi quyền, đổi vai trò, vô hiệu hóa/kích hoạt, tạo/sửa/lưu trữ application và engagement, phân công, xuất Excel, tải lên/gỡ minh chứng, sửa/xóa tag. Admin xem ở `/admin/audit/`. Không lưu nội dung báo cáo, mật khẩu, token. | review D-08 |
+
+## 5. Kiến trúc và giao diện
+
+| Mã | Quyết định | Nguồn / lý do |
+|---|---|---|
+| DEC-26 | Modular monolith Django 5.2 + PostgreSQL 17, render phía server, JavaScript thuần trong `static/vulntrack/js/app.js`. Không Procrastinate, S3, allauth, Django admin (khu quản trị tự xây ở `/admin/`). | review 02 |
+| DEC-27 | CSP `default-src 'self'`; không script/style/handler inline. Ngoại lệ duy nhất: thuộc tính `style` chỉ đặt biến CSS (`--tag`, `--n`) cho màu tag và độ dài đoạn biểu đồ. | AGENTS.md §4.4 |
+| DEC-28 | Giao diện chọn theo tài khoản: chủ đề `system` / `light` (Hồ sơ sáng) / `dark` (Phòng lab tối) / `blueprint` (Bản vẽ) / `contrast` (Tương phản cao) và mật độ `comfortable` / `compact`. Thêm chủ đề = một khối `[data-theme]` trong `tokens.css` + một lựa chọn trong `accounts.models.Theme`. Màu mức độ đã kiểm tra phân biệt được với người mù màu trên nền sáng và tối; mức độ luôn có nhãn chữ, không chỉ dùng màu. | AC-25, AC-26 |
+
+---
+
+## 6. Schema (Django migrations là nguồn duy nhất)
+
+`database/db_ver1.0.sql` chỉ còn giá trị tham chiếu. Schema thật được sinh bởi `backend/apps/*/migrations/`. Tên bảng giữ như bản tham chiếu.
+
+### Khác biệt so với `db_ver1.0.sql`
+
+| Bảng | Thay đổi | Lý do |
+|---|---|---|
+| Chung | Enum PostgreSQL thay bằng `varchar` + `CHECK` (`chk_*`). Cột FK có hậu tố `_id` (`created_by_id`, `assigned_to_id`, `uploaded_by_id`, `changed_by_id`, `assigned_by_id`). Cột văn bản tùy chọn là `NOT NULL DEFAULT ''` thay vì `NULL`. FK tới `users` dùng `ON DELETE RESTRICT` (Django `PROTECT`). | Quy ước Django; không xóa cứng (AGENTS §4.2) |
+| `users` | Thêm `password`, `last_login`, `email_verified_at`, `pending_email`, `session_epoch`, `ui_theme`, `ui_density`. Unique `LOWER(username)` (`uq_users_username_lower`) và `LOWER(email)`. Trigger `trg_users_username_immutable`. | DEC-15…19, DEC-28 |
+| `applications` | Thêm `vuln_seq` (bộ đếm mã báo cáo), `updated_at`. | DEC-12 |
+| `application_members` | Khóa chính `id` UUID; khóa ghép cũ thành `uq_app_members_role (application_id, user_id, app_role)`. Thêm `assigned_by_id`. `app_role` có thêm `lead`. Giữ `idx_app_members_one_work_role`. FK `user_id` là `RESTRICT` thay vì `CASCADE`. | DEC-01; Django chưa hỗ trợ khóa chính ghép ổn định |
+| `engagements` | Thêm `created_by_id`, `updated_at`. FK `application_id` là `RESTRICT`. | Truy vết; không xóa cứng |
+| `vulnerabilities` | Thêm `revision`, `closed_at`. FK ghép `fk_vulnerabilities_engagement_application` và `chk_vulnerabilities_affected_assets_array` giữ nguyên bằng `RunSQL` (`findings/0002`). Index: `idx_vulns_app_status`, `idx_vulns_engagement`, `idx_vulns_severity`, `idx_vulns_assigned`, `idx_vulns_due_date` (index FK tự sinh trùng đã bỏ ở `findings/0003`). `assigned_to_id` là `RESTRICT`; vô hiệu hóa tài khoản tự bỏ phân công (DEC-19). | DEC-08, DEC-09 |
+| `vulnerability_tags` | Khóa chính `id` UUID + `uq_vulnerability_tags (vulnerability_id, tag_id)`. | Như trên |
+| `tags` | Unique `LOWER(name)`; `CHECK` màu `#RRGGBB`. | DEC-24 |
+| `vuln_comments` | Thêm `is_internal`, `updated_at`. | DEC-03, review E-11 |
+| `attachments` | `file_url` thay bằng `storage_key`; thêm `size`, `sha256`, `is_inline`, `deleted_at`, `deleted_by_id`. | DEC-22 |
+| `audit_events` (mới) | `actor_id`, `action`, `object_type`, `object_id`, `object_label`, `details jsonb`, `ip_address`, `created_at`. | DEC-25 |
+| Hạ tầng | `django_session`, `vulntrack_cache` (rate limit), bảng `django_migrations`, `django_content_type`. | Django |
+
+### Migration hiện có
+
+| Migration | Nội dung |
+|---|---|
+| `*/0001_initial` | Bảng và ràng buộc ORM biểu diễn được |
+| `accounts/0002_username_immutable` | Trigger chặn đổi `username` (RunSQL, có `reverse_sql`) |
+| `findings/0002_engagement_composite_fk` | FK ghép engagement/application, CHECK `jsonb_typeof(affected_assets) = 'array'` |
+| `findings/0003_drop_duplicate_engagement_index` | Bỏ index tự sinh trùng với `idx_vulns_engagement` |
+
+---
+
+## 7. Chưa làm (cần chốt nghiệp vụ trước)
+
+| Mục review | Trạng thái |
+|---|---|
+| D-02 Hủy bản nháp tạo nhầm | Chưa có. Tạm thời chuyển `Won't fix` kèm Final comment "Tạo nhầm". |
+| D-04 Thông báo (được giao việc, đổi trạng thái) | Chưa có email nghiệp vụ; chỉ có email tài khoản (xác minh, mời, đặt lại mật khẩu). |
+| D-07 Liên kết báo cáo trùng/tái xuất hiện | Chưa có. |
+| D-11 Dashboard số liệu theo thời gian | Mới có tổng quan báo cáo mở theo mức độ và các hàng chờ ở trang chủ. |
+| D-12 Xuất Excel theo application/bộ lọc | Chưa có; chỉ theo engagement (DEC-23). |
+| D-13 Thao tác hàng loạt | Chưa có. |

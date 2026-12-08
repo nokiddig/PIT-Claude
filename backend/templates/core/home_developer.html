@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<div class="page-head"><div class="page-head__text">
+  <h1>Chào {{ user.full_name }}</h1>
+  <p>Báo cáo đã công bố trong các application bạn được cấp quyền.</p>
+</div></div>
+
+{% if not applications %}
+<section class="panel">
+  {% include "components/empty.html" with icon='apps' title='Bạn chưa được cấp quyền trên application nào' text='Gửi email đăng ký của bạn cho Lead hoặc Admin phụ trách dự án để được thêm vào application.' %}
+</section>
+{% else %}
+<div class="overview">
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'user' %} Được giao cho tôi</h2><a class="small" href="{% url 'core:search' %}?type=vulnerabilities&assignee=me">Xem tất cả ({{ assigned_count }})</a></div>
+    {% if assigned %}
+    <ul class="list">
+      {% for v in assigned %}
+      <li class="spine sevc-{{ v.severity }}">
+        <div class="list__main"><a class="list__title" href="{% url 'findings:detail' v.pk %}"><span class="vcode">{{ v.vuln_code }}</span> {{ v.title }}</a>
+        <span class="list__sub{% if v.is_overdue %} overdue{% endif %}">{{ v.application.app_code }}{% if v.due_date %}, hạn {{ v.due_date|vdate }}{% endif %}</span></div>
+        {% status v.status %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='check' title='Không có báo cáo nào đang giao cho bạn' %}
+    {% endif %}
+  </section>
+  {% include "core/_severity_overview.html" %}
+</div>
+<div class="cols">
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'apps' %} Application của tôi</h2><a class="small" href="{% url 'applications:list' %}">Tất cả</a></div>
+    <ul class="list">
+      {% for a in applications %}
+      <li><div class="list__main"><a class="list__title" href="{% url 'applications:detail' a.pk %}">{{ a.app_code }} · {{ a.name }}</a><span class="list__sub">{{ a.owner_team|default:'Chưa ghi đội phụ trách' }}</span></div><span class="count">{{ a.open_count }} đang mở</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'bug' %} Cập nhật gần đây</h2><a class="small" href="{% url 'findings:list' %}">Tất cả</a></div>
+    {% if recent %}
+    <ul class="list">
+      {% for v in recent %}
+      <li class="spine sevc-{{ v.severity }}"><div class="list__main"><a class="list__title" href="{% url 'findings:detail' v.pk %}"><span class="vcode">{{ v.vuln_code }}</span> {{ v.title }}</a><span class="list__sub">{{ v.application.app_code }}, cập nhật {{ v.updated_at|ago }}</span></div>{% status v.status %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='bug' title='Chưa có báo cáo đã công bố' %}
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

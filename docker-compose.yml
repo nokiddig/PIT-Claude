@@ -1,0 +1,50 @@
+name: vulntrack
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vulntrack}
+      POSTGRES_USER: ${POSTGRES_USER:-vulntrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vulntrack-dev-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      args:
+        INSTALL_DEV: "1"
+    env_file: .env
+    # Dev only: the auto-reloading server picks up Python and template edits. The image default is gunicorn.
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    environment:
+      POSTGRES_HOST: db
+      EMAIL_HOST: mailpit
+    volumes:
+      - private_media:/data/private
+      # Dev only: live code reload of templates/static; remove for production images.
+      - ./backend:/app/backend
+      - ./pyproject.toml:/app/pyproject.toml:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  private_media:

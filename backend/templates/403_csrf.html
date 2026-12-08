@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}Phiên biểu mẫu hết hạn{% endblock %}
+{% block content %}
+<h1>Biểu mẫu đã hết hạn</h1>
+<p class="lead">Tải lại trang rồi gửi lại. Điều này xảy ra khi biểu mẫu mở quá lâu hoặc bạn vừa đăng nhập ở tab khác.</p>
+<a class="btn btn--primary" href="{% url 'core:home' %}">Về trang chủ</a>
+{% endblock %}

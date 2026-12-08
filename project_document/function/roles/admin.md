@@ -1,0 +1,20 @@
+# Admin · Chức năng và use case
+
+Admin quản trị dữ liệu và tài khoản toàn hệ thống. Admin mở [khu vực quản trị](../pages/admin.md) với bốn màn hình và thực hiện các thao tác nghiệp vụ trên mọi application, engagement và Vulnerability. Các thao tác trạng thái tuân theo [quy tắc vòng đời](../access-control.md#chuyển-trạng-thái).
+
+## Use case
+
+| Mã | Mục tiêu và trang thực hiện | Điều kiện và luồng xử lý | Kết quả |
+|---|---|---|---|
+| ADM-01 | Tạo hoặc sửa application tại [Quản lý applications](../pages/manage-applications.md) | Khi tạo, nhập mã duy nhất, tên, đội phụ trách, mô tả và mức quan trọng. Khi sửa, mở bản ghi rồi cập nhật các trường được phép. | Application được lưu và có thể dùng để tạo engagement. |
+| ADM-02 | Cấp, đổi hoặc thu hồi quyền application tại [Quản lý applications](../pages/manage-applications.md) | Chọn tài khoản đang hoạt động khi cấp mới hoặc đổi quyền, chọn app role phù hợp rồi lưu. Có thể thêm nhiều owner cho một application và thêm Developer qua email. Mở thành viên hiện tại để thu hồi quyền. | Quyền cập nhật từ yêu cầu truy cập tiếp theo. Phân công trên Vulnerability chưa đóng được dọn nếu người xử lý mất điều kiện. |
+| ADM-03 | Tạo hoặc sửa engagement tại [Quản lý engagements](../pages/manage-engagements.md), [Trang chủ](../pages/home.md) hoặc [Chi tiết engagement](../pages/engagement-details.md) | Chọn application lúc tạo. Nhập hoặc sửa tên, phạm vi, ngày bắt đầu, ngày kết thúc và nhận xét tổng kết. | Engagement được lưu khi ngày hợp lệ, hiển thị cho Admin, Lead và Pentester. |
+| ADM-04 | Quản lý tài khoản tại [Quản lý users](../pages/manage-users.md) | Tạo bản ghi người dùng, sửa email/họ tên, đổi vai trò toàn cục, vô hiệu hóa hoặc kích hoạt lại. Trước khi đổi vai trò hoặc trạng thái, xem membership và phân công bị ảnh hưởng. | Quyền và phân công cập nhật theo trạng thái mới. Bình luận, minh chứng và nhật ký lịch sử vẫn gắn với tài khoản gốc. |
+| ADM-05 | Tạo và duyệt bản nháp tại [Vulnerabilities](../pages/vulnerabilities.md) và [Chi tiết Vulnerability](../pages/vulnerability-details.md) | Mở hộp thoại từ Vulnerabilities hoặc chi tiết engagement, chọn engagement, nhập báo cáo và lưu nháp. Rà soát rồi chuyển sang `new` để công bố. | Có mã duy nhất và lịch sử công bố. Developer đủ quyền nhìn thấy bản đã công bố. |
+| ADM-06 | Giao việc và theo dõi hạn tại [Chi tiết Vulnerability](../pages/vulnerability-details.md) | Với báo cáo chưa đóng, chọn Developer đang hoạt động đã xác minh email và đặt hạn nếu cần. Cấp `dev_maintainer` khi giao việc và giữ membership khi chuyển hoặc bỏ phân công. Bình luận và cập nhật tiến độ theo thông tin xử lý. | Báo cáo hiển thị người phụ trách, hạn và trạng thái hiện hành. |
+| ADM-07 | Chuyển trạng thái tại [Chi tiết Vulnerability](../pages/vulnerability-details.md) | Chọn bất kỳ trạng thái khác và lưu. Nhập Final comment khi đích là `fixed` hoặc `wont_fix`. | Trạng thái, kết luận, `fixed_at` và lịch sử được cập nhật theo từng trường hợp. |
+| ADM-08 | Quản lý nhãn tại [Quản lý Vulnerability](../pages/manage-vulnerabilities.md) | Gắn hoặc bỏ tag trong biểu mẫu tạo hoặc sửa báo cáo. Điền tên tag mới để lưu cùng báo cáo. Dùng Django Admin để cập nhật danh mục. | Nhãn xuất hiện trong báo cáo và bộ lọc. |
+| ADM-09 | Tra cứu, thảo luận và cập nhật hồ sơ tại [Tìm kiếm](../pages/search.md), các trang chi tiết và [Hồ sơ cá nhân](../pages/profile.md) | Tìm theo Vulnerability, application hoặc engagement. Mở kết quả để xem dữ liệu và bình luận theo ngữ cảnh. Chỉnh email hoặc tên hiển thị từ hồ sơ của mình. | Có thể tra cứu trực tiếp bản ghi và cập nhật thông tin cá nhân. |
+| ADM-10 | Sửa báo cáo tại [Chi tiết Vulnerability](../pages/vulnerability-details.md) | Mở **Sửa báo cáo** trên bất kỳ application đang hoạt động nào và lưu các trường nội dung cần cập nhật, kể cả với báo cáo đã đóng. | Báo cáo hiển thị nội dung mới cùng trạng thái và kết luận hiện hành. |
+
+Khi mã hoặc tên đăng nhập trùng, dữ liệu biểu mẫu được giữ để Admin sửa và gửi lại. Hệ thống từ chối vô hiệu hóa hoặc hạ quyền Admin đang hoạt động cuối cùng.

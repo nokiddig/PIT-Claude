@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Tạo Vulnerability{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'findings:list' %}">Vulnerability</a> {% icon 'chevron-right' 'icon--s' %} <span>Tạo mới</span></nav>
+<div class="page-head"><div class="page-head__text"><h1>Tạo Vulnerability</h1><p>Nhập thông tin chính rồi lưu nháp; các mục chi tiết, CVSS và minh chứng bổ sung ở trang Sửa báo cáo.</p></div></div>
+<div class="panel form-panel" id="create-page">
+  <div class="panel__body">{% include "findings/_create_fields.html" %}</div>
+  <div class="panel__foot">
+    <a class="btn" href="{% if fixed_engagement %}{% url 'engagements:detail' fixed_engagement.pk %}{% else %}{% url 'findings:list' %}{% endif %}">Hủy</a>
+    <button class="btn btn--primary" type="submit" form="create-form">{% icon 'check' %} Lưu bản nháp</button>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Tạo người dùng{% else %}{{ target.username }}{% endif %} · Quản trị{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'vtadmin:users' %}">Người dùng</a> {% icon 'chevron-right' 'icon--s' %} <span>{% if creating %}Tạo mới{% else %}{{ target.username }}{% endif %}</span></nav>
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>{% if creating %}Tạo người dùng{% else %}{{ target.full_name }}{% endif %}</h1>
+    <p>{% if creating %}Tài khoản tạo xong sẽ nhận email đặt mật khẩu (hiệu lực 72 giờ); đặt mật khẩu qua liên kết đó cũng xác minh email.{% else %}Tên đăng nhập <strong>{{ target.username }}</strong> không đổi được. {% if not target.email_verified_at %}Email chưa được xác minh.{% endif %}{% endif %}</p>
+  </div>
+  {% if not creating %}
+  <div class="actions">
+    {% if not target.email_verified_at or not target.has_usable_password %}
+    <form method="post" action="{% url 'vtadmin:user_invite' target.pk %}">{% csrf_token %}<button class="btn" type="submit">{% icon 'mail' %} Gửi lại lời mời</button></form>
+    {% endif %}
+    <a class="btn{% if target.is_active %} btn--danger{% endif %}" href="{% url 'vtadmin:user_status' target.pk %}">{% if target.is_active %}Vô hiệu hóa{% else %}Kích hoạt lại{% endif %}</a>
+  </div>
+  {% endif %}
+</div>
+<div class="cols cols--main-side">
+  <form method="post" class="panel form-panel" novalidate>
+    {% csrf_token %}
+    <div class="panel__body">
+      {% include "components/form_errors.html" %}
+      <div class="form-grid">
+        {% if creating %}{% include "components/field.html" with field=form.username %}{% endif %}
+        {% include "components/field.html" with field=form.full_name %}
+        {% include "components/field.html" with field=form.email %}
+        {% include "components/field.html" with field=form.global_role %}
+      </div>
+      {% if not creating %}<p class="small muted mt">Đổi vai trò toàn cục sẽ gỡ các membership không còn phù hợp và bỏ phân công chưa đóng của tài khoản (xem cột bên phải).</p>{% endif %}
+    </div>
+    <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:users' %}">Hủy</a><button class="btn btn--primary" type="submit">{% if creating %}Tạo và gửi lời mời{% else %}Lưu thay đổi{% endif %}</button></div>
+  </form>
+  {% if not creating %}{% include "vtadmin/users/_impact.html" %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{# rows: iterable of Vulnerability; hide_app / show_engagement / show_tags toggle columns. #}
+<div class="table-wrap">
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Mã</th>
+      <th scope="col">Tiêu đề</th>
+      {% if not hide_app %}<th scope="col">Application</th>{% endif %}
+      {% if show_engagement %}<th scope="col">Engagement</th>{% endif %}
+      <th scope="col">Mức độ</th>
+      <th scope="col">Trạng thái</th>
+      <th scope="col">Người xử lý</th>
+      <th scope="col">Hạn</th>
+      <th scope="col">Cập nhật</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for v in rows %}
+    <tr>
+      <td class="spine sevc-{{ v.severity }}"><a class="vcode" href="{% url 'findings:detail' v.pk %}">{{ v.vuln_code }}</a></td>
+      <td class="t-title"><a href="{% url 'findings:detail' v.pk %}">{{ v.title }}</a>
+        {% if show_tags %}<div class="tags">{% for t in v.tags.all %}<span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span>{% endfor %}</div>{% endif %}
+      </td>
+      {% if not hide_app %}<td class="nowrap" title="{{ v.application.name }}">{{ v.application.name|truncatechars:28 }}</td>{% endif %}
+      {% if show_engagement %}<td>{% if v.engagement and v.engagement.status == 'active' %}{{ v.engagement.name|truncatechars:26 }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endif %}
+      <td>{% severity v.severity %}</td>
+      <td>{% status v.status %}</td>
+      <td class="nowrap">{% if v.assigned_to %}{{ v.assigned_to.full_name }}{% else %}<span class="muted">Chưa phân công</span>{% endif %}</td>
+      <td class="nowrap{% if v.is_overdue %} overdue{% endif %}">{% if v.due_date %}{{ v.due_date|vdate }}{% if v.is_overdue %} {% icon 'clock' 'icon--s' %}<span class="sr-only">quá hạn</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="nowrap muted small">{{ v.updated_at|vdate }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

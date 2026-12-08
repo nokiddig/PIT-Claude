@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Chỉnh sửa hồ sơ{% endblock %}
+{% block content %}
+<div class="page-head"><div class="page-head__text">
+  <div class="crumbs"><a href="{% url 'accounts:profile' %}">Hồ sơ cá nhân</a></div>
+  <h1>Chỉnh sửa hồ sơ</h1>
+  <p>Tên đăng nhập <strong>{{ user.username }}</strong> giữ cố định.</p>
+</div></div>
+<form method="post" class="panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body form-stack">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.full_name %}
+      {% include "components/field.html" with field=form.email %}
+    </div>
+  </div>
+  <div class="panel__foot">
+    <span></span>
+    <div class="actions"><a class="btn" href="{% url 'accounts:profile' %}">Hủy</a><button class="btn btn--primary" type="submit">Lưu hồ sơ</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Chi tiết application
+
+**Đường dẫn đề xuất** `/applications/{id}` · **Use case** ADM-05, ADM-09, LEAD-03, LEAD-06, PEN-01–02, DEV-02.
+
+| Vai trò | Nội dung và thao tác |
+|---|---|
+| Admin | Xem application, engagements, lọc báo cáo và quản lý thành viên. |
+| Lead | Xem application, lọc báo cáo, mở chi tiết engagement để sửa và tạo engagement cho application đang xem. |
+| Pentester | Xem application, engagements và báo cáo liên quan theo membership. |
+| Developer | Theo membership, xem thông tin application, thông tin cơ bản của engagements và danh sách Vulnerability đã công bố. Lọc và mở báo cáo trong phạm vi được xem. |
+
+## Nội dung trang
+
+- **Tổng quan application** gồm mã, tên, mô tả, đội phụ trách, mức độ quan trọng và ngày tạo. Với Developer, hiển thị app role của chính mình. Hiển thị mô tả ở khối riêng và hiển thị tất cả project owners từ membership `owner`.
+- **Vulnerability** cho phép lọc theo trạng thái và mức độ rồi mở [Chi tiết Vulnerability](vulnerability-details.md). Để tạo báo cáo cho application này, mở một [engagement đang hoạt động](engagement-details.md).
+- **Engagements** nằm trong phạm vi của application. Hiển thị tên, ngày bắt đầu, ngày kết thúc và liên kết [Chi tiết engagement](engagement-details.md).
+- Mỗi danh sách có trạng thái trống riêng. Nếu người dùng mở application ngoài phạm vi qua liên kết trực tiếp, trang trả về `404`.
+
+## Thao tác theo quyền
+
+- Admin và Lead có membership dùng **Tạo đợt kiểm thử** để mở biểu mẫu với application đã chọn. Lưu tên, phạm vi và mốc thời gian rồi chuyển đến chi tiết engagement.
+- Nút **Thêm thành viên** nhận email đã đăng ký. Lead thêm Developer dưới dạng Maintainer hoặc Viewer. Admin cũng có thể thêm owner.

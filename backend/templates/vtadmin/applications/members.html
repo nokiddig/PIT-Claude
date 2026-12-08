@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Thành viên {{ app.app_code }} · Quản trị{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'vtadmin:applications' %}">Applications</a> {% icon 'chevron-right' 'icon--s' %} <span>{{ app.app_code }}</span></nav>
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Thành viên {{ app.app_code }} · {{ app.name }}</h1>
+    <p>Mỗi người có tối đa một vai trò công việc trên application, cộng thêm vai trò đầu mối nếu cần. Vai trò phải khớp vai trò toàn cục.</p>
+  </div>
+  {% if app.status == 'active' %}<div class="actions"><a class="btn" href="{% url 'applications:detail' app.pk %}">{% icon 'external' %} Mở trang application</a></div>{% endif %}
+</div>
+<div class="cols cols--main-side">
+  <section class="panel">
+    {% if members %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">Thành viên</th><th scope="col">Vai trò</th><th scope="col">Cấp bởi</th><th scope="col">Đổi vai trò</th><th scope="col"><span class="sr-only">Thu hồi</span></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+        <tr>
+          <td>{% person m.user %}<br><span class="small muted">{{ m.user.email }}, {{ m.user.get_global_role_display }}</span></td>
+          <td><span class="chip{% if m.app_role == 'owner' %} chip--accent{% endif %}">{{ m.get_app_role_display }}</span></td>
+          <td class="small muted">{{ m.assigned_by.full_name|default:'—' }}<br>{{ m.assigned_at|vdate }}</td>
+          <td>
+            {% if m.app_role != 'owner' %}
+            <form class="inline-form" method="post" action="{% url 'vtadmin:app_member_change' app.pk m.pk %}">
+              {% csrf_token %}
+              <label class="sr-only" for="role-{{ m.pk }}">Vai trò mới cho {{ m.user.full_name }}</label>
+              <select id="role-{{ m.pk }}" name="app_role" class="select--s">{% for v, l in change_form.fields.app_role.choices %}<option value="{{ v }}" {% if v == m.app_role %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+              <button class="btn btn--s" type="submit"{% if m.revoke_impact %} data-confirm="Đổi vai trò sẽ bỏ {{ m.revoke_impact }} phân công chưa đóng của {{ m.user.full_name }}. Tiếp tục?"{% endif %}>Đổi</button>
+            </form>
+            {% else %}<span class="muted small">—</span>{% endif %}
+          </td>
+          <td><form method="post" action="{% url 'vtadmin:app_member_revoke' app.pk m.pk %}" data-confirm="Thu hồi vai trò {{ m.get_app_role_display }} của {{ m.user.full_name }} trên {{ app.app_code }}?{% if m.revoke_impact %} {{ m.revoke_impact }} phân công chưa đóng sẽ bị bỏ.{% endif %}">{% csrf_token %}<button class="btn btn--s btn--danger" type="submit">Thu hồi</button></form></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      {% include "components/empty.html" with icon='users' title='Chưa có thành viên' text='Thêm ít nhất một Lead hoặc Pentester để bắt đầu kiểm thử.' %}
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'plus' %} Thêm thành viên</h2></div>
+    <form class="panel__body stack stack--tight" method="post" action="{% url 'vtadmin:app_member_add' app.pk %}" novalidate>
+      {% csrf_token %}
+      {% include "components/field.html" with field=add_form.email %}
+      {% include "components/field.html" with field=add_form.app_role %}
+      <button class="btn btn--primary" type="submit">Thêm</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

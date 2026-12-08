@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block title %}Kiểm tra email{% endblock %}
+{% block content %}
+<h1>Kiểm tra hộp thư</h1>
+<p class="lead">Nếu địa chỉ {% if email %}<strong>{{ email }}</strong> {% endif %}hợp lệ, bạn sẽ nhận được liên kết xác minh trong vài phút. Mở liên kết để kích hoạt tài khoản rồi đăng nhập.</p>
+<div class="auth__foot">
+  <a href="{% url 'accounts:resend_verification' %}">Không nhận được email? Gửi lại</a>
+  <a href="{% url 'accounts:login' %}">Về trang đăng nhập</a>
+</div>
+{% endblock %}

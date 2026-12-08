@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký audit · Quản trị{% endblock %}
+{% block content %}
+{% include "vtadmin/_head.html" with title='Nhật ký audit' text='Sự kiện quản trị và thao tác nhạy cảm: cấp/thu hồi quyền, đổi vai trò, phân công, xuất Excel, tải lên và gỡ minh chứng. Không sửa hoặc xóa được.' %}
+<form class="filters" method="get">
+  <div class="field filters__q"><label for="aq">Đối tượng hoặc tên đăng nhập</label><input id="aq" type="search" name="q" value="{{ q }}"></div>
+  <div class="field"><label for="aaction">Hành động</label><select id="aaction" name="action" data-autosubmit><option value="">Tất cả</option>{% for k, l in actions %}<option value="{{ k }}" {% if action == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="filters__actions"><button class="btn btn--primary" type="submit">Lọc</button>{% if is_filtered %}<a class="btn" href="?">Đặt lại</a>{% endif %}</div>
+</form>
+<section class="panel">
+{% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Thời điểm</th><th scope="col">Người thực hiện</th><th scope="col">Hành động</th><th scope="col">Đối tượng</th><th scope="col">Chi tiết</th><th scope="col">IP</th></tr></thead>
+    <tbody>
+    {% for ev in page.object_list %}
+      <tr>
+        <td class="nowrap small">{{ ev.created_at|vdatetime }}</td>
+        <td class="nowrap">{% if ev.actor %}{{ ev.actor.username }}{% else %}<span class="muted">Hệ thống</span>{% endif %}</td>
+        <td class="nowrap">{{ labels|get_item:ev.action|default:ev.action }}</td>
+        <td>{{ ev.object_label|default:ev.object_type }}</td>
+        <td class="small">{% for k, v in ev.details.items %}<span class="kvi"><span class="muted">{{ k }}:</span> {{ v }}</span>{% endfor %}</td>
+        <td class="nowrap small muted">{{ ev.ip_address|default:'' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+{% else %}
+  {% include "components/empty.html" with icon='list' title='Không có sự kiện phù hợp' reset_url='?' %}
+{% endif %}
+</section>
+{% endblock %}

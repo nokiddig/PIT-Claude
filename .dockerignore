@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.env
+private-media
+backend/staticfiles
+project_document
+node_modules

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Tìm kiếm{% endblock %}
+{% block content %}
+<div class="page-head"><div class="page-head__text">
+  <h1>Tìm kiếm</h1>
+  <p>Tìm theo mã, tiêu đề, tên application, tên engagement hoặc tag. Kết quả chỉ gồm dữ liệu bạn được xem.</p>
+</div></div>
+<nav class="tabs" aria-label="Loại kết quả">
+  {% for key, label in kinds.items %}<a href="?type={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}" {% if kind == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+{% if kind == 'all' %}
+  <form class="filters" method="get">
+    <input type="hidden" name="type" value="all">
+    <div class="field filters__q"><label for="sq">Từ khóa</label><input id="sq" type="search" name="q" value="{{ q }}" placeholder="VD: PAY, SQL injection, Pentest Q3…"></div>
+    <div class="filters__actions"><button class="btn btn--primary" type="submit">{% icon 'search' 'icon--s' %} Tìm</button></div>
+  </form>
+  <div class="stack">
+    <section class="panel">
+      <div class="panel__head"><h2>Vulnerability</h2><a class="small" href="?type=vulnerabilities&q={{ q|urlencode }}">Xem {{ vuln_count }} kết quả</a></div>
+      {% if vuln_results %}{% include "components/vuln_table.html" with rows=vuln_results %}{% else %}{% include "components/empty.html" with title='Không có Vulnerability phù hợp' %}{% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel__head"><h2>Application</h2><a class="small" href="?type=applications&q={{ q|urlencode }}">Xem {{ app_count }} kết quả</a></div>
+      {% include "core/_app_rows.html" with rows=app_results %}
+    </section>
+    <section class="panel">
+      <div class="panel__head"><h2>Engagement</h2><a class="small" href="?type=engagements&q={{ q|urlencode }}">Xem {{ eng_count }} kết quả</a></div>
+      {% include "core/_eng_rows.html" with rows=eng_results %}
+    </section>
+  </div>
+{% elif kind == 'vulnerabilities' %}
+  {% include "components/vuln_filters.html" with keep_type='vulnerabilities' extended=True show_engagement=True %}
+  <section class="panel">
+    {% if page.object_list %}{% include "components/vuln_table.html" with rows=page.object_list show_engagement=vfilter.internal %}{% include "components/pager.html" %}
+    {% else %}{% include "components/empty.html" with title='Không có kết quả' text='Thử từ khóa khác hoặc bỏ bớt bộ lọc.' reset_url='?type=vulnerabilities' %}{% endif %}
+  </section>
+{% elif kind == 'applications' %}
+  <form class="filters" method="get">
+    <input type="hidden" name="type" value="applications">
+    <div class="field filters__q"><label for="aq">Mã, tên hoặc đội phụ trách</label><input id="aq" type="search" name="q" value="{{ q }}"></div>
+    <div class="field"><label for="acrit">Mức quan trọng</label>
+      <select id="acrit" name="criticality" data-autosubmit><option value="">Tất cả</option>
+        <option value="tier1" {% if request.GET.criticality == 'tier1' %}selected{% endif %}>Tier 1</option>
+        <option value="tier2" {% if request.GET.criticality == 'tier2' %}selected{% endif %}>Tier 2</option>
+        <option value="tier3" {% if request.GET.criticality == 'tier3' %}selected{% endif %}>Tier 3</option></select></div>
+    <div class="field"><label for="ateam">Đội phụ trách</label><input id="ateam" type="text" name="team" value="{{ request.GET.team|default:'' }}"></div>
+    <div class="filters__actions"><button class="btn btn--primary" type="submit">Lọc</button><a class="btn" href="?type=applications">Đặt lại</a></div>
+  </form>
+  <section class="panel">{% include "core/_app_rows.html" with rows=page.object_list %}{% include "components/pager.html" %}</section>
+{% else %}
+  <form class="filters" method="get">
+    <input type="hidden" name="type" value="engagements">
+    <div class="field filters__q"><label for="eq">Tên engagement hoặc application</label><input id="eq" type="search" name="q" value="{{ q }}"></div>
+    <div class="field"><label for="eapp">Application</label>
+      <select id="eapp" name="application" data-autosubmit><option value="">Tất cả</option>
+      {% for a in application_options %}<option value="{{ a.pk }}" {% if request.GET.application == a.pk|stringformat:'s' %}selected{% endif %}>{{ a.app_code }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="efrom">Từ ngày</label><input id="efrom" type="date" name="from" value="{{ request.GET.from|default:'' }}"></div>
+    <div class="field"><label for="eto">Đến ngày</label><input id="eto" type="date" name="to" value="{{ request.GET.to|default:'' }}"></div>
+    <div class="filters__actions"><button class="btn btn--primary" type="submit">Lọc</button><a class="btn" href="?type=engagements">Đặt lại</a></div>
+  </form>
+  <section class="panel">{% include "core/_eng_rows.html" with rows=page.object_list %}{% include "components/pager.html" %}</section>
+{% endif %}
+{% endblock %}

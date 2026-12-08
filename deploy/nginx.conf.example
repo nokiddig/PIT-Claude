@@ -1,0 +1,34 @@
+# Example reverse proxy for Vulntrack behind TLS. Adjust server_name and certificate paths.
+# In .env set: DJANGO_DEBUG=0, SECURE_COOKIES=1, BEHIND_TLS_PROXY=1,
+#              DJANGO_ALLOWED_HOSTS=vulntrack.example.com,
+#              DJANGO_CSRF_TRUSTED_ORIGINS=https://vulntrack.example.com, SITE_URL=https://vulntrack.example.com
+# and remove the `./backend:/app/backend` development mount from docker-compose.yml.
+
+server {
+    listen 80;
+    server_name vulntrack.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name vulntrack.example.com;
+
+    ssl_certificate     /etc/ssl/vulntrack/fullchain.pem;
+    ssl_certificate_key /etc/ssl/vulntrack/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Evidence uploads are limited by the app (ATTACHMENT_MAX_MB, default 20); leave a little headroom.
+    client_max_body_size 25m;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;   # overwrite, never append client-supplied values
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 90s;
+    }
+}

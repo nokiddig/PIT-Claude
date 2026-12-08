@@ -1,0 +1,76 @@
+{# Shared filter bar for Vulnerability lists. `vfilter` is a VulnerabilityFilter. #}
+<form class="filters" method="get">
+  {% if keep_type %}<input type="hidden" name="type" value="{{ keep_type }}">{% endif %}
+  <div class="field filters__q">
+    <label for="f-q">Mã, tiêu đề hoặc tag</label>
+    <input id="f-q" type="search" name="q" value="{{ vfilter.q }}" placeholder="VD: PAY-012, IDOR…">
+  </div>
+  {% if not hide_app %}
+  <div class="field">
+    <label for="f-app">Application</label>
+    <select id="f-app" name="application" data-autosubmit>
+      <option value="">Tất cả</option>
+      {% for a in vfilter.application_options %}<option value="{{ a.pk }}" {% if vfilter.application == a.pk|stringformat:'s' %}selected{% endif %}>{{ a.app_code }} · {{ a.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  {% if show_engagement and vfilter.internal %}
+  <div class="field">
+    <label for="f-eng">Engagement</label>
+    <select id="f-eng" name="engagement" data-autosubmit>
+      <option value="">Tất cả</option>
+      {% for e in vfilter.engagement_options %}<option value="{{ e.pk }}" {% if vfilter.engagement == e.pk|stringformat:'s' %}selected{% endif %}>{{ e.application.app_code }} · {{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="field">
+    <label for="f-status">Trạng thái</label>
+    <select id="f-status" name="status" data-autosubmit>
+      <option value="">Tất cả</option>
+      {% for v, l in vfilter.status_options %}<option value="{{ v }}" {% if vfilter.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sev">Mức độ</label>
+    <select id="f-sev" name="severity" data-autosubmit>
+      <option value="">Tất cả</option>
+      <option value="critical" {% if vfilter.severity == 'critical' %}selected{% endif %}>Critical</option>
+      <option value="high" {% if vfilter.severity == 'high' %}selected{% endif %}>High</option>
+      <option value="medium" {% if vfilter.severity == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if vfilter.severity == 'low' %}selected{% endif %}>Low</option>
+      <option value="info" {% if vfilter.severity == 'info' %}selected{% endif %}>Info</option>
+    </select>
+  </div>
+  {% if extended %}
+  <div class="field">
+    <label for="f-tag">Tag</label>
+    <select id="f-tag" name="tag" data-autosubmit>
+      <option value="">Tất cả</option>
+      {% for t in vfilter.tag_options %}<option value="{{ t.pk }}" {% if vfilter.tag == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-assignee">Người xử lý</label>
+    <select id="f-assignee" name="assignee" data-autosubmit>
+      <option value="">Tất cả</option>
+      <option value="me" {% if vfilter.assignee == 'me' %}selected{% endif %}>Được giao cho tôi</option>
+      <option value="none" {% if vfilter.assignee == 'none' %}selected{% endif %}>Chưa phân công</option>
+      {% for u in assignees %}<option value="{{ u.pk }}" {% if vfilter.assignee == u.pk|stringformat:'s' %}selected{% endif %}>{{ u.full_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sort">Sắp xếp</label>
+    <select id="f-sort" name="sort" data-autosubmit>
+      {% for k, l in sorts.items %}<option value="{{ k }}" {% if vfilter.sort == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <span class="field__label">&nbsp;</span>
+    <label class="check"><input type="checkbox" name="overdue" value="1" data-autosubmit {% if vfilter.overdue %}checked{% endif %}> Chỉ quá hạn</label>
+  </div>
+  {% endif %}
+  <div class="filters__actions">
+    <button class="btn btn--primary" type="submit">{% icon 'filter' 'icon--s' %} Lọc</button>
+    {% if vfilter.is_filtered %}<a class="btn" href="?{% if keep_type %}type={{ keep_type }}{% endif %}">Đặt lại</a>{% endif %}
+  </div>
+</form>

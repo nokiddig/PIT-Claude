@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Người dùng · Quản trị{% endblock %}
+{% block content %}
+{% url 'vtadmin:user_create' as create_url %}
+{% include "vtadmin/_head.html" with title='Người dùng' text='Tạo tài khoản, đổi vai trò toàn cục, vô hiệu hóa. Quyền trên từng application quản lý ở mục Applications.' action_url=create_url action_label='Tạo người dùng' %}
+<form class="filters" method="get">
+  <div class="field filters__q"><label for="uq">Tên đăng nhập, email hoặc họ tên</label><input id="uq" type="search" name="q" value="{{ q }}"></div>
+  <div class="field"><label for="urole">Vai trò</label><select id="urole" name="role" data-autosubmit><option value="">Tất cả</option>{% for v, l in roles %}<option value="{{ v }}" {% if role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="ustate">Trạng thái</label><select id="ustate" name="state" data-autosubmit>
+    <option value="">Tất cả</option>
+    <option value="active" {% if state == 'active' %}selected{% endif %}>Đang hoạt động</option>
+    <option value="inactive" {% if state == 'inactive' %}selected{% endif %}>Đã vô hiệu hóa</option>
+    <option value="unverified" {% if state == 'unverified' %}selected{% endif %}>Chưa xác minh email</option></select></div>
+  <div class="filters__actions"><button class="btn btn--primary" type="submit">Lọc</button>{% if is_filtered %}<a class="btn" href="?">Đặt lại</a>{% endif %}</div>
+</form>
+<section class="panel">
+{% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Họ tên</th><th scope="col">Tên đăng nhập</th><th scope="col">Email</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Đăng nhập gần nhất</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+    <tbody>
+    {% for u in page.object_list %}
+      <tr>
+        <td class="t-title"><a href="{% url 'vtadmin:user_edit' u.pk %}">{{ u.full_name }}</a></td>
+        <td class="nowrap">{{ u.username }}</td>
+        <td>{{ u.email }}{% if u.pending_email %}<br><span class="small muted">Chờ xác minh: {{ u.pending_email }}</span>{% endif %}</td>
+        <td><span class="chip">{{ u.get_global_role_display }}</span></td>
+        <td class="nowrap">{% if not u.is_active %}<span class="status-dot status-dot--off">Đã vô hiệu hóa</span>{% elif not u.email_verified_at %}<span class="status-dot status-dot--warn">Chưa xác minh</span>{% else %}<span class="status-dot status-dot--on">Hoạt động</span>{% endif %}</td>
+        <td class="nowrap small muted">{{ u.last_login|vdatetime|default:'Chưa đăng nhập' }}</td>
+        <td class="nowrap"><a class="btn btn--s" href="{% url 'vtadmin:user_edit' u.pk %}">Sửa</a> <a class="btn btn--s" href="{% url 'vtadmin:user_status' u.pk %}">{% if u.is_active %}Vô hiệu hóa{% else %}Kích hoạt{% endif %}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+{% else %}
+  {% include "components/empty.html" with icon='users' title='Không có người dùng phù hợp' reset_url='?' %}
+{% endif %}
+</section>
+{% endblock %}

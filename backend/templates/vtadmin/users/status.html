@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Trạng thái {{ target.username }} · Quản trị{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'vtadmin:users' %}">Người dùng</a> {% icon 'chevron-right' 'icon--s' %} <a href="{% url 'vtadmin:user_edit' target.pk %}">{{ target.username }}</a> {% icon 'chevron-right' 'icon--s' %} <span>Trạng thái</span></nav>
+<div class="page-head"><div class="page-head__text">
+  <h1>{% if target.is_active %}Vô hiệu hóa {{ target.full_name }}{% else %}Kích hoạt lại {{ target.full_name }}{% endif %}</h1>
+  <p>Vô hiệu hóa đăng xuất tài khoản khỏi mọi phiên và bỏ các phân công chưa đóng. Dữ liệu, bình luận và lịch sử vẫn được giữ.</p>
+</div></div>
+<div class="cols cols--main-side">
+  <form method="post" class="panel form-panel" novalidate data-confirm="Xác nhận đổi trạng thái tài khoản {{ target.username }}?">
+    {% csrf_token %}
+    <div class="panel__body">
+      {% include "components/form_errors.html" %}
+      {% include "components/field.html" with field=form.is_active %}
+    </div>
+    <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:user_edit' target.pk %}">Hủy</a><button class="btn btn--primary" type="submit">Lưu trạng thái</button></div>
+  </form>
+  {% include "vtadmin/users/_impact.html" %}
+</div>
+{% endblock %}

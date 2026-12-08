@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Giao diện{% endblock %}
+{% block content %}
+<div class="page-head"><div class="page-head__text">
+  <div class="crumbs"><a href="{% url 'accounts:profile' %}">Hồ sơ cá nhân</a></div>
+  <h1>Giao diện</h1>
+  <p>Lựa chọn được lưu theo tài khoản và áp dụng trên mọi thiết bị bạn đăng nhập.</p>
+</div></div>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <section class="panel">
+    <div class="panel__head"><h2>Chủ đề màu</h2></div>
+    <div class="panel__body">
+      <div class="theme-grid" role="radiogroup" aria-label="Chủ đề màu">
+        {% for choice in form.ui_theme %}
+        <label class="theme-card">
+          {{ choice.tag }}
+          <div class="mini{% if choice.data.value == 'system' %} mini--system{% endif %}" {% if choice.data.value != 'system' %}data-theme="{{ choice.data.value }}"{% endif %}>
+            <div class="mini__side"><i></i><i></i><i></i><i></i></div>
+            <div class="mini__main">
+              <div class="mini__title"></div>
+              <div class="mini__row sevc-critical"></div>
+              <div class="mini__row sevc-high"></div>
+              <div class="mini__row sevc-low"></div>
+              <div class="mini__btn"></div>
+            </div>
+          </div>
+          <span class="theme-card__name">{{ choice.choice_label }} <span class="theme-card__check">{% icon 'check' %}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+      <p class="field__help mt">“Theo hệ thống” dùng Hồ sơ sáng hoặc Phòng lab tối theo cài đặt của máy. “Bản vẽ” có lưới nền kiểu bản vẽ kỹ thuật. “Tương phản cao” dành cho màn hình ngoài trời hoặc người cần độ tương phản tối đa.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel__head"><h2>Mật độ hiển thị</h2></div>
+    <div class="panel__body">
+      {% include "components/field.html" with field=form.ui_density %}
+      <p class="field__help">“Gọn” giảm chiều cao ô nhập và khoảng cách bảng để xem nhiều báo cáo hơn trên một màn hình.</p>
+    </div>
+  </section>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">{% icon 'check' %} Áp dụng giao diện</button></div>
+</form>
+{% endblock %}

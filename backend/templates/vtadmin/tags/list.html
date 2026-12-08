@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Tags · Quản trị{% endblock %}
+{% block content %}
+{% include "vtadmin/_head.html" with title='Tags' text='Danh mục tag dùng chung cho mọi application. Tên không phân biệt hoa thường.' %}
+<div class="cols cols--main-side">
+  <section class="panel">
+    {% if tags %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">Tag</th><th scope="col">Màu</th><th scope="col" class="num">Đang dùng</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+      <tbody>
+      {% for t in tags %}
+        <tr>
+          <td><span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span></td>
+          <td class="small muted">{{ t.color_hex }}</td>
+          <td class="num">{{ t.usage }}</td>
+          <td class="nowrap"><a class="btn btn--s" href="{% url 'vtadmin:tag_edit' t.pk %}">Sửa</a>
+            <form class="inline-form" method="post" action="{% url 'vtadmin:tag_delete' t.pk %}" data-confirm="Xóa tag {{ t.name }}? Tag sẽ bị gỡ khỏi {{ t.usage }} báo cáo.">{% csrf_token %}<button class="btn btn--s btn--danger" type="submit">Xóa</button></form></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      {% include "components/empty.html" with icon='tag' title='Chưa có tag' text='Tạo tag ở khung bên cạnh hoặc nhập tên tag mới khi soạn báo cáo.' %}
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'plus' %} Tạo tag</h2></div>
+    <form class="panel__body stack stack--tight" method="post" novalidate>
+      {% csrf_token %}
+      {% include "components/form_errors.html" %}
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.color_hex %}
+      <button class="btn btn--primary" type="submit">Tạo tag</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

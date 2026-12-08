@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Vulnerability · Quản trị{% endblock %}
+{% block content %}
+{% include "vtadmin/_head.html" with title='Quản lý Vulnerability' text='Tra cứu toàn bộ báo cáo trong application đang hoạt động, lọc theo người xử lý bất kỳ.' %}
+{% include "components/vuln_filters.html" with extended=True show_engagement=True %}
+<section class="panel">
+  {% if page.object_list %}
+    {% include "components/vuln_table.html" with rows=page.object_list show_engagement=True show_tags=True %}
+    {% include "components/pager.html" %}
+  {% else %}
+    {% include "components/empty.html" with title='Không có báo cáo phù hợp' reset_url='?' %}
+  {% endif %}
+</section>
+{% endblock %}

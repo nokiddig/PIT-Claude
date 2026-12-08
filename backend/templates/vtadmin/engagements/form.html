@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sửa {{ engagement.name }} · Quản trị{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'vtadmin:engagements' %}">Engagements</a> {% icon 'chevron-right' 'icon--s' %} <span>{{ engagement.name }}</span></nav>
+<div class="page-head"><div class="page-head__text">
+  <h1>Sửa engagement</h1>
+  <p>Thuộc application <strong>{{ engagement.application.app_code }}</strong> (không đổi được). Trạng thái: {{ engagement.get_status_display }}.</p>
+</div></div>
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.name span=True %}
+      {% include "components/field.html" with field=form.start_date %}
+      {% include "components/field.html" with field=form.end_date %}
+      {% include "components/field.html" with field=form.scope span=True %}
+      {% include "components/field.html" with field=form.final_comment span=True %}
+    </div>
+  </div>
+  <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:engagements' %}">Hủy</a><button class="btn btn--primary" type="submit">Lưu thay đổi</button></div>
+</form>
+{% endblock %}

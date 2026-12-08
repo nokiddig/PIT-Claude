@@ -1,0 +1,25 @@
+{# Markdown editor: textarea + toolbar + server preview; optional inline image upload. #}
+<div class="field{% if field.errors %} field--invalid{% endif %} span-all">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="muted">(tùy chọn)</span>{% endif %}</label>
+  <div class="md-editor" data-md data-preview-url="{% url 'core:markdown_preview' %}"{% if upload_url %} data-upload-url="{{ upload_url }}"{% endif %}>
+    <div class="md-toolbar" role="toolbar" aria-label="Định dạng {{ field.label }}">
+      <button type="button" data-md-action="bold" title="Đậm" aria-label="Đậm">{% icon 'bold' 'icon--s' %}</button>
+      <button type="button" data-md-action="italic" title="Nghiêng" aria-label="Nghiêng">{% icon 'italic' 'icon--s' %}</button>
+      <button type="button" data-md-action="heading" title="Tiêu đề" aria-label="Tiêu đề">{% icon 'heading' 'icon--s' %}</button>
+      <button type="button" data-md-action="list" title="Danh sách" aria-label="Danh sách">{% icon 'list-ul' 'icon--s' %}</button>
+      <button type="button" data-md-action="code" title="Code block" aria-label="Code block">{% icon 'code' 'icon--s' %}</button>
+      <button type="button" data-md-action="link" title="Liên kết" aria-label="Liên kết">{% icon 'link' 'icon--s' %}</button>
+      <button type="button" data-md-action="image" title="{% if upload_url %}Tải ảnh lên và chèn{% else %}Chèn ảnh HTTPS{% endif %}" aria-label="Chèn ảnh">{% icon 'image' 'icon--s' %}</button>
+      <span class="md-toolbar__tabs">
+        <button type="button" data-md-action="write" aria-pressed="true">Soạn</button>
+        <button type="button" data-md-action="preview" aria-pressed="false">Xem trước</button>
+      </span>
+    </div>
+    <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="md" rows="{{ rows|default:8 }}"{% if field.field.required %} required{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
+    <div class="md-preview prose" hidden></div>
+    {% if upload_url %}<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-md-file hidden>{% endif %}
+    <div class="md-status" aria-live="polite">Markdown. Ảnh chỉ nhận liên kết https://{% if upload_url %} hoặc ảnh tải lên{% endif %}.</div>
+  </div>
+  {% if field.help_text %}<p class="field__help">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="field__error">{% icon 'alert' 'icon--s' %} {{ e }}</p>{% endfor %}
+</div>

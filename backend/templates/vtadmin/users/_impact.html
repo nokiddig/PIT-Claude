@@ -1,0 +1,7 @@
+<section class="panel">
+  <div class="panel__head"><h2>{% icon 'apps' %} Quyền trên application</h2></div>
+  {% if impact.memberships %}
+  <ul class="list">{% for m in impact.memberships %}<li><div class="list__main"><a class="list__title" href="{% url 'vtadmin:app_members' m.application_id %}">{{ m.application.app_code }} · {{ m.application.name }}</a>{% if m.application.status != 'active' %}<span class="list__sub">Application đã lưu trữ</span>{% endif %}</div><span class="chip">{{ m.get_app_role_display }}</span></li>{% endfor %}</ul>
+  {% else %}<div class="panel__body"><p class="small muted">Chưa có membership nào.</p></div>{% endif %}
+  <div class="panel__foot"><span class="small">Phân công chưa đóng: <strong>{{ impact.open_assignments }}</strong></span></div>
+</section>

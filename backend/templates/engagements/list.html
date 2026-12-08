@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Engagement{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Engagement</h1>
+    <p>Các đợt kiểm thử của application bạn được xem, mới nhất trước.</p>
+  </div>
+  {% if can_create %}<div class="actions"><a class="btn btn--primary" href="{% url 'engagements:create' %}">{% icon 'plus' %} Tạo engagement</a></div>{% endif %}
+</div>
+<section class="panel">
+{% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Tên</th><th scope="col">Application</th><th scope="col">Bắt đầu</th><th scope="col">Kết thúc</th><th scope="col">Giai đoạn</th><th scope="col" class="num">Báo cáo</th></tr></thead>
+    <tbody>
+    {% for e in page.object_list %}
+      <tr>
+        <td class="t-title"><a href="{% url 'engagements:detail' e.pk %}">{{ e.name }}</a></td>
+        <td class="nowrap"><a href="{% url 'applications:detail' e.application_id %}">{{ e.application.app_code }}</a></td>
+        <td class="nowrap">{{ e.start_date|vdate }}</td>
+        <td class="nowrap">{% if e.end_date %}{{ e.end_date|vdate }}{% else %}<span class="muted">Chưa xác định</span>{% endif %}</td>
+        <td><span class="chip{% if e.phase == 'running' %} chip--accent{% endif %}">{{ e.phase_label }}</span></td>
+        <td class="num">{{ e.vuln_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+{% else %}
+  {% include "components/empty.html" with icon='flag' title='Chưa có engagement' text='Engagement do Lead hoặc Admin tạo trên trang application.' %}
+{% endif %}
+</section>
+{% endblock %}

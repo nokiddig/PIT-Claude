@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Chào {{ user.full_name }}</h1>
+    <p>Tình trạng các application bạn phụ trách hôm nay.</p>
+  </div>
+  <div class="actions">
+    {% if user.is_admin %}<a class="btn" href="{% url 'vtadmin:app_create' %}">{% icon 'apps' %} Tạo application</a>{% endif %}
+    {% if user.is_admin or user.is_lead %}<a class="btn" href="{% url 'engagements:create' %}">{% icon 'flag' %} Tạo engagement</a>{% endif %}
+    <a class="btn btn--primary" href="{% url 'findings:create' %}" data-open-create data-dialog-url="{% url 'findings:create' %}">{% icon 'plus' %} Tạo Vulnerability</a>
+  </div>
+</div>
+
+<div class="overview">
+  {% include "core/_severity_overview.html" %}
+  <section class="panel">
+    <div class="panel__head"><h2>Hàng chờ của nhóm</h2></div>
+    <div class="panel__body">
+      <div class="queues">
+        <a class="queue" href="{% url 'findings:list' %}?status=draft"><span class="queue__n">{{ draft_count }}</span><span class="small muted">Nháp chờ duyệt</span></a>
+        <a class="queue" href="{% url 'findings:list' %}?status=in_review"><span class="queue__n">{{ review_count }}</span><span class="small muted">Chờ retest</span></a>
+        <a class="queue{% if overdue_count %} queue--danger{% endif %}" href="{% url 'core:search' %}?type=vulnerabilities&overdue=1"><span class="queue__n">{{ overdue_count }}</span><span class="small muted">Quá hạn</span></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cols">
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'flag' %} Engagement đang diễn ra</h2><a class="small" href="{% url 'engagements:list' %}">Tất cả</a></div>
+    {% if running_engagements %}
+    <ul class="list">
+      {% for e in running_engagements %}
+      <li>
+        <div class="list__main">
+          <a class="list__title" href="{% url 'engagements:detail' e.pk %}">{{ e.name }}</a>
+          <span class="list__sub">{{ e.application.app_code }}, từ {{ e.start_date|vdate }}{% if e.end_date %} đến {{ e.end_date|vdate }}{% endif %}</span>
+        </div>
+        <span class="count">{{ e.vuln_count }} báo cáo</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='flag' title='Không có đợt nào đang diễn ra' text='Engagement sắp tới và đã kết thúc nằm ở mục Engagements.' %}
+    {% endif %}
+    {% if upcoming_engagements %}
+    <div class="panel__foot"><span class="small muted">Sắp diễn ra: {% for e in upcoming_engagements %}<a href="{% url 'engagements:detail' e.pk %}">{{ e.name }}</a> ({{ e.start_date|vdate }}){% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'clock' %} Chờ retest</h2><a class="small" href="{% url 'findings:list' %}?status=in_review">Tất cả</a></div>
+    {% if review_queue %}
+    <ul class="list">
+      {% for v in review_queue %}
+      <li class="spine sevc-{{ v.severity }}">
+        <div class="list__main"><a class="list__title" href="{% url 'findings:detail' v.pk %}"><span class="vcode">{{ v.vuln_code }}</span> {{ v.title }}</a>
+        <span class="list__sub">{% if v.assigned_to %}{{ v.assigned_to.full_name }}{% else %}Chưa phân công{% endif %}</span></div>
+        {% severity v.severity %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='check' title='Không có báo cáo chờ retest' %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'edit' %} Nháp gần đây</h2><a class="small" href="{% url 'findings:list' %}?status=draft">Tất cả</a></div>
+    {% if drafts %}
+    <ul class="list">
+      {% for v in drafts %}
+      <li class="spine sevc-{{ v.severity }}">
+        <div class="list__main"><a class="list__title" href="{% url 'findings:detail' v.pk %}"><span class="vcode">{{ v.vuln_code }}</span> {{ v.title }}</a>
+        <span class="list__sub">{{ v.application.app_code }}, cập nhật {{ v.updated_at|ago }}</span></div>
+        {% severity v.severity %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='edit' title='Không có bản nháp' %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>{% icon 'alert' %} Quá hạn</h2></div>
+    {% if overdue %}
+    <ul class="list">
+      {% for v in overdue %}
+      <li class="spine sevc-{{ v.severity }}">
+        <div class="list__main"><a class="list__title" href="{% url 'findings:detail' v.pk %}"><span class="vcode">{{ v.vuln_code }}</span> {{ v.title }}</a>
+        <span class="list__sub overdue">Hạn {{ v.due_date|vdate }}, {% if v.assigned_to %}{{ v.assigned_to.full_name }}{% else %}chưa phân công{% endif %}</span></div>
+        {% status v.status %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      {% include "components/empty.html" with icon='check' title='Không có báo cáo quá hạn' %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

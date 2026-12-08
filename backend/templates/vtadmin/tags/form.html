@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sửa tag {{ tag.name }} · Quản trị{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'vtadmin:tags' %}">Tags</a> {% icon 'chevron-right' 'icon--s' %} <span>{{ tag.name }}</span></nav>
+<div class="page-head"><div class="page-head__text"><h1>Sửa tag</h1><p>Đang dùng trên {{ usage }} báo cáo; đổi tên hoặc màu áp dụng cho tất cả.</p></div></div>
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.color_hex %}
+    </div>
+  </div>
+  <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:tags' %}">Hủy</a><button class="btn btn--primary" type="submit">Lưu tag</button></div>
+</form>
+{% endblock %}

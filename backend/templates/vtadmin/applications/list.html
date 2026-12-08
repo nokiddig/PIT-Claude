@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Applications · Quản trị{% endblock %}
+{% block content %}
+{% url 'vtadmin:app_create' as create_url %}
+{% include "vtadmin/_head.html" with title='Quản lý applications' text='Gồm cả application đã lưu trữ. Lưu trữ ẩn application cùng engagement và báo cáo của nó khỏi mọi người dùng.' action_url=create_url action_label='Tạo application' %}
+<form class="filters" method="get">
+  <div class="field filters__q"><label for="aq">Mã hoặc tên</label><input id="aq" type="search" name="q" value="{{ q }}"></div>
+  <div class="field"><label for="ateam">Đội phụ trách</label><input id="ateam" type="text" name="team" value="{{ team }}"></div>
+  <div class="field"><label for="acrit">Mức quan trọng</label><select id="acrit" name="criticality" data-autosubmit><option value="">Tất cả</option>{% for v, l in criticalities %}<option value="{{ v }}" {% if criticality == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="astatus">Trạng thái</label><select id="astatus" name="status" data-autosubmit><option value="">Tất cả</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="filters__actions"><button class="btn btn--primary" type="submit">Lọc</button>{% if is_filtered %}<a class="btn" href="?">Đặt lại</a>{% endif %}</div>
+</form>
+<section class="panel">
+{% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Mã</th><th scope="col">Tên</th><th scope="col">Đội phụ trách</th><th scope="col">Mức quan trọng</th><th scope="col">Trạng thái</th><th scope="col" class="num">Thành viên</th><th scope="col" class="num">Báo cáo</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead>
+    <tbody>
+    {% for a in page.object_list %}
+      <tr{% if a.status == 'archived' %} class="is-archived"{% endif %}>
+        <td class="vcode">{% if a.status == 'active' %}<a href="{% url 'applications:detail' a.pk %}">{{ a.app_code }}</a>{% else %}{{ a.app_code }}{% endif %}</td>
+        <td class="t-title">{{ a.name }}</td>
+        <td>{{ a.owner_team|default:'—' }}</td>
+        <td><span class="chip">{{ a.get_criticality_display }}</span></td>
+        <td class="nowrap"><span class="status-dot{% if a.status == 'archived' %} status-dot--off{% endif %}">{{ a.get_status_display }}</span></td>
+        <td class="num">{{ a.member_count }}</td>
+        <td class="num">{{ a.vuln_count }}</td>
+        <td class="nowrap">
+          <a class="btn btn--s" href="{% url 'vtadmin:app_edit' a.pk %}">Sửa</a>
+          <a class="btn btn--s" href="{% url 'vtadmin:app_members' a.pk %}">Thành viên</a>
+          {% if a.status == 'active' %}
+          <form class="inline-form" method="post" action="{% url 'vtadmin:app_set_status' a.pk 'archived' %}" data-confirm="Lưu trữ {{ a.app_code }}? Application, engagement và {{ a.vuln_count }} báo cáo sẽ bị ẩn khỏi mọi người dùng cho tới khi khôi phục.">{% csrf_token %}<button class="btn btn--s btn--danger" type="submit">{% icon 'archive' 'icon--s' %} Lưu trữ</button></form>
+          {% else %}
+          <form class="inline-form" method="post" action="{% url 'vtadmin:app_set_status' a.pk 'active' %}">{% csrf_token %}<button class="btn btn--s" type="submit">{% icon 'restore' 'icon--s' %} Khôi phục</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+{% else %}
+  {% include "components/empty.html" with icon='apps' title='Không có application phù hợp' reset_url='?' %}
+{% endif %}
+</section>
+{% endblock %}

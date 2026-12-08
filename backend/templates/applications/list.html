@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Application{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Application</h1>
+    <p>{% if user.is_admin %}Toàn bộ application đang hoạt động.{% else %}Các application bạn được cấp quyền.{% endif %}</p>
+  </div>
+  {% if user.is_admin %}<div class="actions"><a class="btn btn--primary" href="{% url 'vtadmin:app_create' %}">{% icon 'plus' %} Tạo application</a></div>{% endif %}
+</div>
+<form class="filters" method="get">
+  <div class="field filters__q"><label for="aq">Mã, tên hoặc đội phụ trách</label><input id="aq" type="search" name="q" value="{{ q }}"></div>
+  <div class="filters__actions"><button class="btn btn--primary" type="submit">{% icon 'search' 'icon--s' %} Tìm</button>{% if q %}<a class="btn" href="?">Đặt lại</a>{% endif %}</div>
+</form>
+<section class="panel">
+{% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Mã</th><th scope="col">Tên</th><th scope="col">Đội phụ trách</th><th scope="col">Mức quan trọng</th><th scope="col">Vai trò của bạn</th><th scope="col" class="num">Đang mở</th><th scope="col" class="num">Engagement</th></tr></thead>
+    <tbody>
+    {% for a in page.object_list %}{% with acc=access|get_item:a.pk %}
+      <tr>
+        <td><a class="vcode" href="{% url 'applications:detail' a.pk %}">{{ a.app_code }}</a></td>
+        <td class="t-title"><a href="{% url 'applications:detail' a.pk %}">{{ a.name }}</a></td>
+        <td>{{ a.owner_team|default:'—' }}</td>
+        <td><span class="chip">{{ a.get_criticality_display }}</span></td>
+        <td class="nowrap">{% if acc.work_role %}{{ acc.work_role|approle }}{% elif user.is_admin %}Admin{% else %}—{% endif %}{% if acc.is_owner %} <span class="chip chip--accent">Đầu mối</span>{% endif %}</td>
+        <td class="num">{{ a.open_count }}</td>
+        <td class="num">{{ a.engagement_count }}</td>
+      </tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+{% elif q %}
+  {% include "components/empty.html" with icon='apps' title='Không có application phù hợp' reset_url='?' %}
+{% else %}
+  {% include "components/empty.html" with icon='apps' title='Chưa có application nào' text='Bạn sẽ thấy application tại đây khi Lead hoặc Admin thêm bạn vào nhóm của application đó.' %}
+{% endif %}
+</section>
+{% endblock %}

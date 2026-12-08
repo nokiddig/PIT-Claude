@@ -1,0 +1,11 @@
+{% if messages %}
+<div class="messages" role="status">
+  {% for m in messages %}
+  <div class="msg msg--{{ m.tags|default:'info' }}">
+    {% if m.tags == 'success' %}{% icon 'check' %}{% elif m.tags == 'error' or m.tags == 'warning' %}{% icon 'alert' %}{% else %}{% icon 'message' %}{% endif %}
+    <div>{{ m }}</div>
+    <button type="button" class="btn btn--ghost btn--s msg__close" data-dismiss aria-label="Ẩn thông báo">{% icon 'x' 'icon--s' %}</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

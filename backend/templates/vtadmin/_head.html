@@ -1,0 +1,5 @@
+{# Admin page header. Variables: title, text, and optional action_url/action_label. #}
+<div class="page-head">
+  <div class="page-head__text"><h1>{{ title }}</h1>{% if text %}<p>{{ text }}</p>{% endif %}</div>
+  {% if action_url %}<div class="actions"><a class="btn btn--primary" href="{{ action_url }}">{% icon 'plus' %} {{ action_label }}</a></div>{% endif %}
+</div>

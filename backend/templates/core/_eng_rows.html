@@ -1,0 +1,6 @@
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Tên</th><th>Application</th><th>Bắt đầu</th><th>Kết thúc</th><th>Giai đoạn</th></tr></thead>
+  <tbody>{% for e in rows %}<tr><td class="t-title"><a href="{% url 'engagements:detail' e.pk %}">{{ e.name }}</a></td><td>{{ e.application.app_code }}</td><td class="nowrap">{{ e.start_date|vdate }}</td><td class="nowrap">{{ e.end_date|vdate|default:'Chưa xác định' }}</td><td><span class="chip{% if e.phase == 'running' %} chip--accent{% endif %}">{{ e.phase_label }}</span></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}{% include "components/empty.html" with icon='flag' title='Không có engagement phù hợp' %}{% endif %}

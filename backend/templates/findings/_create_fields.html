@@ -1,0 +1,19 @@
+{# Body of the create dialog; also embedded by create.html. #}
+<form method="post" id="create-form" action="{% if fixed_engagement %}{% url 'engagements:vuln_create' fixed_engagement.pk %}{% else %}{% url 'findings:create' %}{% endif %}" novalidate>
+  {% csrf_token %}
+  {% include "components/form_errors.html" %}
+  <div class="form-grid">
+    {% if fixed_engagement %}
+      {{ form.engagement }}
+      <div class="field span-all"><span class="field__label">Engagement</span><p class="field__static">{{ fixed_engagement.application.app_code }} · {{ fixed_engagement.name }}</p></div>
+    {% else %}
+      {% include "components/field.html" with field=form.engagement span=True %}
+    {% endif %}
+    {% include "components/field.html" with field=form.title %}
+    {% include "components/field.html" with field=form.severity %}
+    {% include "components/md_field.html" with field=form.description rows=7 %}
+    {% include "components/field.html" with field=form.tags span=True %}
+    {% include "components/field.html" with field=form.new_tags span=True %}
+  </div>
+  <p class="small muted mt">Báo cáo được lưu ở trạng thái Draft; Developer chỉ thấy sau khi bạn chuyển sang New.</p>
+</form>

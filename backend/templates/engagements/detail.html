@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ engagement.name }}{% endblock %}
+{% block content %}
+{% with app=engagement.application %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'applications:detail' app.pk %}">{{ app.app_code }}</a> {% icon 'chevron-right' 'icon--s' %} <span>Engagement</span></nav>
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>{{ engagement.name }}</h1>
+    <p><span class="chip{% if engagement.phase == 'running' %} chip--accent{% endif %}">{{ engagement.phase_label }}</span>
+      <span class="muted">{{ engagement.start_date|vdate }} đến {{ engagement.end_date|vdate|default:'chưa xác định' }}, {{ total }} báo cáo</span></p>
+  </div>
+  <div class="actions">
+    {% if access.can_manage_engagements %}<a class="btn" href="{% url 'engagements:edit' engagement.pk %}">{% icon 'edit' %} Sửa</a>{% endif %}
+    {% if access.can_export %}
+    <form method="post" action="{% url 'engagements:export' engagement.pk %}">{% csrf_token %}<button class="btn" type="submit">{% icon 'download' %} Xuất Excel</button></form>
+    {% endif %}
+    {% if access.can_create_vulnerability %}<a class="btn btn--primary" href="{% url 'engagements:vuln_create' engagement.pk %}" data-open-create data-dialog-url="{% url 'engagements:vuln_create' engagement.pk %}">{% icon 'plus' %} Tạo Vulnerability</a>{% endif %}
+  </div>
+</div>
+
+{% if access.can_create_vulnerability and engagement.phase == 'finished' %}
+<div class="note">{% icon 'clock' %} Đợt kiểm thử đã kết thúc ngày {{ engagement.end_date|vdate }}. Bạn vẫn có thể bổ sung báo cáo phát hiện muộn.</div>
+{% endif %}
+
+{% if access.can_see_internal_engagement_fields %}
+<div class="cols">
+  <section class="panel"><div class="panel__head"><h2>Phạm vi kiểm thử</h2><span class="small muted">{% icon 'eye-off' 'icon--s' %} Nội bộ</span></div>
+    <div class="panel__body">{% if engagement.scope %}<div class="prose prose--pre">{{ engagement.scope|linebreaks }}</div>{% else %}<p class="muted small">Chưa ghi phạm vi.</p>{% endif %}</div></section>
+  <section class="panel"><div class="panel__head"><h2>Nhận xét tổng kết</h2><span class="small muted">{% icon 'eye-off' 'icon--s' %} Nội bộ</span></div>
+    <div class="panel__body">{% if engagement.final_comment %}<div class="prose">{{ engagement.final_comment|linebreaks }}</div>{% else %}<p class="muted small">Chưa có nhận xét. Ghi khi kết thúc đợt.</p>{% endif %}</div></section>
+</div>
+{% endif %}
+
+<section class="panel mt">
+  <div class="panel__head"><h2>{% icon 'bug' %} Báo cáo trong đợt</h2><span class="count">{{ page.paginator.count }} kết quả</span></div>
+  <div class="panel__body">{% include "components/vuln_filters.html" with hide_app=True %}</div>
+  {% if page.object_list %}
+    {% include "components/vuln_table.html" with rows=page.object_list hide_app=True %}
+    {% include "components/pager.html" %}
+  {% elif vfilter.is_filtered %}
+    {% include "components/empty.html" with title='Không có báo cáo phù hợp bộ lọc' reset_url='?' %}
+  {% else %}
+    {% include "components/empty.html" with icon='bug' title='Đợt này chưa có báo cáo' %}
+  {% endif %}
+</section>
+{% endwith %}
+{% endblock %}

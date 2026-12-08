@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Vulnerability{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Vulnerability</h1>
+    <p>{% if user.is_internal %}Mọi báo cáo trong application bạn được xem, kể cả bản nháp.{% else %}Báo cáo đã công bố trong application bạn được cấp quyền.{% endif %}</p>
+  </div>
+  {% if can_create %}<div class="actions"><a class="btn btn--primary" href="{% url 'findings:create' %}" data-open-create data-dialog-url="{% url 'findings:create' %}">{% icon 'plus' %} Tạo Vulnerability</a></div>{% endif %}
+</div>
+{% include "components/vuln_filters.html" with extended=True show_engagement=True %}
+<section class="panel">
+  {% if page.object_list %}
+    {% include "components/vuln_table.html" with rows=page.object_list show_engagement=vfilter.internal %}
+    {% include "components/pager.html" %}
+  {% elif vfilter.is_filtered %}
+    {% include "components/empty.html" with title='Không có báo cáo phù hợp bộ lọc' text='Bỏ bớt điều kiện lọc hoặc đổi từ khóa.' reset_url='?' %}
+  {% else %}
+    {% include "components/empty.html" with icon='bug' title='Chưa có báo cáo nào' text='Báo cáo xuất hiện ở đây khi được tạo trong một engagement bạn được xem.' %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}{{ vuln.vuln_code }} · {{ vuln.title }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn">
+  <a href="{% url 'applications:detail' vuln.application_id %}">{{ vuln.application.app_code }}</a> {% icon 'chevron-right' 'icon--s' %}
+  {% if engagement_link %}<a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a> {% icon 'chevron-right' 'icon--s' %}{% endif %}
+  <span>{{ vuln.vuln_code }}</span>
+</nav>
+
+<div class="classbar sevc-{{ vuln.severity }}">
+  <span class="classbar__item"><span>Mức độ</span> {{ vuln.get_severity_display }}</span>
+  {% if vuln.cvss_score is not None %}<span class="classbar__item"><span>CVSS</span> {{ vuln.cvss_score }}</span>{% endif %}
+  <span class="classbar__item"><span>Application</span> {{ vuln.application.app_code }}</span>
+  {% if vuln.is_draft %}<span class="classbar__draft">{% icon 'eye-off' 'icon--s' %} Bản nháp, Developer chưa thấy</span>{% endif %}
+</div>
+<header class="vhead">
+  <div class="vhead__top">
+    <div>
+      <div class="vhead__code">{{ vuln.vuln_code }}</div>
+      <h1>{{ vuln.title }}</h1>
+    </div>
+    {% if can_edit %}<div class="actions"><a class="btn" href="{% url 'findings:edit' vuln.pk %}">{% icon 'edit' %} Sửa báo cáo</a></div>{% endif %}
+  </div>
+  {% with step=vuln.track_step %}
+  <ol class="track" aria-label="Tiến trình xử lý">
+    <li class="{% if vuln.is_draft %}{% elif step > 0 %}is-done{% else %}is-current{% endif %}"{% if step == 0 and not vuln.is_draft %} aria-current="step"{% endif %}><span class="track__dot"></span>New</li>
+    <li class="{% if step > 1 %}is-done{% elif step == 1 %}is-current{% endif %}"{% if step == 1 %} aria-current="step"{% endif %}><span class="track__dot"></span>In progress</li>
+    <li class="{% if step > 2 %}is-done{% elif step == 2 %}is-current{% endif %}"{% if step == 2 %} aria-current="step"{% endif %}><span class="track__dot"></span>In review</li>
+    <li class="{% if step == 3 %}is-current{% endif %}"{% if step == 3 %} aria-current="step"{% endif %}><span class="track__dot"></span>{% if vuln.status == 'wont_fix' %}Won't fix{% else %}Fixed{% endif %}</li>
+  </ol>
+  {% endwith %}
+  <div class="vhead__meta">
+    {% status vuln.status %}
+    <span>Người xử lý: {% if vuln.assigned_to %}{% person vuln.assigned_to %}{% else %}<strong>chưa phân công</strong>{% endif %}</span>
+    <span{% if vuln.is_overdue %} class="overdue"{% endif %}>Hạn: {% if vuln.due_date %}{{ vuln.due_date|vdatetime }}{% if vuln.is_overdue %} (quá hạn){% endif %}{% else %}chưa đặt{% endif %}</span>
+    <span>Tạo {{ vuln.created_at|vdate }} bởi {% person vuln.created_by %}</span>
+    <span>Cập nhật {{ vuln.updated_at|vdatetime }}</span>
+  </div>
+</header>
+
+<div class="cols cols--main-side">
+  <div class="stack">
+    <article class="panel report">
+      {% if vuln.affected_assets %}
+      <section><h2>Tài sản bị ảnh hưởng</h2><ul class="assets">{% for a in vuln.affected_assets %}<li>{{ a }}</li>{% endfor %}</ul></section>
+      {% endif %}
+      <section><h2>Mô tả</h2><div class="prose">{{ vuln.description|markdown }}</div></section>
+      {% if vuln.technical_details %}<section><h2>Chi tiết kỹ thuật</h2><div class="prose">{{ vuln.technical_details|markdown }}</div></section>{% endif %}
+      {% if vuln.poc %}<section><h2>Proof of Concept</h2><div class="prose">{{ vuln.poc|markdown }}</div></section>{% endif %}
+      {% if vuln.impact %}<section><h2>Tác động</h2><div class="prose">{{ vuln.impact|markdown }}</div></section>{% endif %}
+      {% if vuln.recommendation %}<section><h2>Khuyến nghị</h2><div class="prose">{{ vuln.recommendation|markdown }}</div></section>{% endif %}
+      {% if vuln.cvss_vector %}<section><h2>CVSS vector</h2><code class="code">{{ vuln.cvss_vector }}</code></section>{% endif %}
+      {% if vuln.final_comment %}<section class="report__final"><h2>Final comment</h2><div class="prose">{{ vuln.final_comment|linebreaks }}</div></section>{% endif %}
+    </article>
+
+    <section class="panel" id="evidence">
+      <div class="panel__head"><h2>{% icon 'clip' %} Minh chứng</h2></div>
+      <div class="panel__body stack">
+        {% for value, label, items in groups %}{% if items %}
+        <div>
+          <h3 class="subhead">{{ label }} <span class="count">{{ items|length }}</span></h3>
+          {% if items %}
+          <ul class="files">
+            {% for a in items %}
+            <li>
+              {% if a.is_image %}{% icon 'image' %}{% else %}{% icon 'file' %}{% endif %}
+              <div><a class="files__name" href="{{ a.content_url }}" target="_blank" rel="noopener">{{ a.file_name }}</a>
+              <span class="files__meta">{{ a.size|filesizeformat }}, {{ a.uploaded_by.full_name }}, {{ a.created_at|vdatetime }}</span></div>
+              {% if a.can_delete %}
+              <form method="post" action="{% url 'attachments:delete' a.pk %}" data-confirm="Gỡ tệp {{ a.file_name }}? Tệp được giữ lại trong lưu trữ để kiểm tra, nhưng không còn hiển thị.">
+                {% csrf_token %}<button class="btn btn--ghost btn--icon btn--s" type="submit" aria-label="Gỡ {{ a.file_name }}">{% icon 'trash' 'icon--s' %}</button>
+              </form>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endif %}{% empty %}{% endfor %}
+        {% if not has_files %}<p class="small muted">Chưa có minh chứng. PoC, ảnh chụp và bằng chứng retest tải lên ở đây.</p>{% endif %}
+      </div>
+      {% if upload_form %}
+      <form class="panel__foot upload-row" method="post" enctype="multipart/form-data" action="{% url 'findings:upload' vuln.pk %}">
+        {% csrf_token %}
+        <div class="field"><label for="up-file">Tệp</label><input id="up-file" type="file" name="file" required></div>
+        <div class="field"><label for="up-section">Mục</label>
+          <select id="up-section" name="section">{% for v, l in upload_form.fields.section.choices %}<option value="{{ v }}"{% if v == 'retest_evidence' and vuln.status == 'in_review' %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <button class="btn" type="submit">{% icon 'upload' 'icon--s' %} Tải lên</button>
+        <p class="small muted span-all">PNG, JPEG, GIF, WebP, PDF, ZIP, MP4 hoặc tệp văn bản, tối đa {{ max_upload_mb }} MB. Loại tệp được xác định theo nội dung, không theo đuôi.</p>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="panel" id="comments">
+      <div class="panel__head"><h2>{% icon 'message' %} Bình luận</h2><span class="count">{{ comments|length }}</span></div>
+      {% for c in comments %}
+      <div class="comment{% if c.is_internal %} comment--internal{% endif %}" id="c-{{ c.pk }}">
+        <div class="comment__head">{% person c.user %} <span>{{ c.created_at|vdatetime }}</span>
+          {% if c.is_internal %}<span class="chip chip--warn">{% icon 'eye-off' 'icon--s' %} Nội bộ</span>{% endif %}
+          {% if c.is_edit %}<span title="Sửa lúc {{ c.updated_at|vdatetime }}">đã chỉnh sửa</span>{% endif %}
+          {% if c.user_id == user.pk %}<a class="comment__edit" href="{% url 'findings:comment_edit' c.pk %}">Sửa</a>{% endif %}
+        </div>
+        <div class="comment__body">{{ c.content }}</div>
+      </div>
+      {% empty %}
+      <div class="panel__body"><p class="small muted">Chưa có bình luận.</p></div>
+      {% endfor %}
+      <form class="panel__foot panel__foot--form" method="post" action="{% url 'findings:comment_add' vuln.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "components/field.html" with field=comment_form.content %}
+        <div class="row-between">
+          {% if access.can_write_internal_comment %}{% include "components/field.html" with field=comment_form.is_internal %}{% else %}<span></span>{% endif %}
+          <button class="btn btn--primary" type="submit">{% icon 'message' 'icon--s' %} Gửi bình luận</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="history">
+      <div class="panel__head"><h2>{% icon 'clock' %} Lịch sử trạng thái</h2></div>
+      <div class="panel__body">
+        {% if logs %}
+        <ol class="timeline">
+          {% for log in logs %}
+          <li>
+            <div class="timeline__head">{% if log.old_status %}{% status log.old_status %} {% icon 'chevron-right' 'icon--s' %}{% endif %} {% status log.new_status %}
+              <span class="muted">{{ log.changed_by.full_name }}, {{ log.changed_at|vdatetime }}</span></div>
+            {% if log.note %}<div class="timeline__note">{{ log.note }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}<p class="small muted">Chưa có thay đổi trạng thái.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    {% if status_form %}
+    <section class="panel" id="status">
+      <div class="panel__head"><h2>{% icon 'check' %} Đổi trạng thái</h2></div>
+      <form class="panel__body stack stack--tight" method="post" action="{% url 'findings:status' vuln.pk %}" data-status-form novalidate>
+        {% csrf_token %}
+        {{ status_form.revision }}
+        {% include "components/form_errors.html" with form=status_form %}
+        {% include "components/field.html" with field=status_form.status %}
+        <p class="warn" data-warn-when="draft" hidden>{% icon 'eye-off' 'icon--s' %} Về Draft sẽ ẩn báo cáo và các bình luận của nó khỏi Developer.</p>
+        {% if not has_retest %}<p class="warn" data-warn-when="fixed" hidden>{% icon 'alert' 'icon--s' %} Chưa có bằng chứng retest. Nên tải lên ở mục Minh chứng trước khi đóng.</p>{% endif %}
+        {% if vuln.is_closed %}<p class="warn" data-warn-when="new in_progress in_review" hidden>{% icon 'restore' 'icon--s' %} Mở lại báo cáo đã đóng; Final comment cũ được giữ trong lịch sử.</p>{% endif %}
+        <div data-final-comment>{% include "components/field.html" with field=status_form.final_comment %}</div>
+        {% include "components/field.html" with field=status_form.note %}
+        <button class="btn btn--primary" type="submit">Cập nhật trạng thái</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if assign_form %}
+    <section class="panel" id="assign">
+      <div class="panel__head"><h2>{% icon 'user' %} Phân công</h2></div>
+      <form class="panel__body stack stack--tight" method="post" action="{% url 'findings:assign' vuln.pk %}" novalidate>
+        {% csrf_token %}
+        {{ assign_form.revision }}
+        {% include "components/field.html" with field=assign_form.assignee %}
+        {% include "components/field.html" with field=assign_form.due_date %}
+        <p class="small muted">Gợi ý hạn theo SLA mức {{ vuln.get_severity_display }}: {{ sla_days }} ngày.{% if access.is_coordinator %} Chọn Developer · Viewer sẽ nâng họ lên Maintainer.{% endif %}</p>
+        {% if assign_form.fields.assignee.choices|length < 2 %}<p class="small warn">Application chưa có Developer phù hợp. <a href="{% url 'applications:detail' vuln.application_id %}#members">Thêm thành viên</a>.</p>{% endif %}
+        <button class="btn btn--primary" type="submit">Lưu phân công</button>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <div class="panel__head"><h2>{% icon 'tag' %} Tags</h2></div>
+      <div class="panel__body">{% if tags %}<div class="tags">{% for t in tags %}<span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span>{% endfor %}</div>{% else %}<p class="small muted">Chưa gắn tag.</p>{% endif %}</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head"><h2>{% icon 'users' %} Liên hệ</h2></div>
+      <dl class="kv panel__body">
+        <dt>Người báo cáo</dt><dd>{% person contacts.reporter %}</dd>
+        <dt>Đầu mối</dt><dd>{% for u in contacts.owners %}{% person u %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">Chưa chỉ định</span>{% endfor %}</dd>
+        <dt>Developer</dt><dd>{% for u in contacts.developers %}{% person u %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">Chưa có</span>{% endfor %}</dd>
+      </dl>
+    </section>
+
+    {% if engagement_link and access.is_internal %}
+    <section class="panel"><div class="panel__body small"><span class="muted">Engagement:</span> <a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a></div></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

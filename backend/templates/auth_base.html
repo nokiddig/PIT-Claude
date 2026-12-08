@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="{{ ui_theme }}" data-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Vulntrack{% endblock %} | Vulntrack</title>
+  <link rel="icon" href="{% static 'vulntrack/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vulntrack/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'vulntrack/css/app.css' %}">
+  <script src="{% static 'vulntrack/js/app.js' %}" defer></script>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth__side" aria-hidden="true">
+    <span class="brand"><span class="brand__mark">{% icon 'shield' %}</span> Vulntrack</span>
+    <p class="auth__lede">Từ phát hiện đến retest, mỗi lỗ hổng có một hồ sơ và một người chịu trách nhiệm.</p>
+    <ul class="auth__ledger">
+      <li class="sevc-critical"><b>PAY-014</b> SQL injection ở bộ lọc giao dịch <span class="muted">In review</span></li>
+      <li class="sevc-high"><b>CRM-007</b> IDOR khi xem hồ sơ khách hàng <span class="muted">In progress</span></li>
+      <li class="sevc-medium"><b>MOB-021</b> Token lưu trong SharedPreferences <span class="muted">New</span></li>
+      <li class="sevc-low"><b>HR-003</b> Thiếu header bảo mật <span class="muted">Fixed</span></li>
+    </ul>
+  </aside>
+  <main class="auth__main">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+    <form class="auth__theme" method="post" action="{% url 'accounts:appearance' %}">
+      {% csrf_token %}
+      <input type="hidden" name="ui_density" value="comfortable">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% icon 'palette' 'icon--s' %}
+      <label for="auth-theme">Giao diện</label>
+      <select id="auth-theme" name="ui_theme" data-autosubmit>
+        {% for value, label in themes %}<option value="{{ value }}" {% if value == ui_theme %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn--s" type="submit">Áp dụng</button></noscript>
+    </form>
+  </main>
+</div>
+</body>
+</html>

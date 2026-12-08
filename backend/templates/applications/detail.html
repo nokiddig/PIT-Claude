@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ app.app_code }} · {{ app.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'applications:list' %}">Application</a> {% icon 'chevron-right' 'icon--s' %} <span>{{ app.app_code }}</span></nav>
+<div class="page-head">
+  <div class="page-head__text">
+    <h1><span class="vcode">{{ app.app_code }}</span> {{ app.name }}</h1>
+    <p><span class="chip">{{ app.get_criticality_display }}</span>{% if app.owner_team %} <span class="muted">Đội phụ trách: {{ app.owner_team }}</span>{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if user.is_admin %}<a class="btn" href="{% url 'vtadmin:app_edit' app.pk %}">{% icon 'edit' %} Sửa thông tin</a>{% endif %}
+    {% if access.can_manage_engagements %}<a class="btn" href="{% url 'applications:engagement_create' app.pk %}">{% icon 'flag' %} Tạo engagement</a>{% endif %}
+    {% if access.can_create_vulnerability %}<a class="btn btn--primary" href="{% url 'findings:create' %}?application={{ app.pk }}" data-open-create data-dialog-url="{% url 'findings:create' %}?application={{ app.pk }}">{% icon 'plus' %} Tạo Vulnerability</a>{% endif %}
+  </div>
+</div>
+
+<div class="cols cols--main-side">
+  <div class="stack">
+    {% if app.description %}
+    <section class="panel"><div class="panel__head"><h2>Mô tả</h2></div><div class="panel__body prose">{{ app.description|linebreaks }}</div></section>
+    {% endif %}
+
+    <section class="panel">
+      <div class="panel__head"><h2>{% icon 'flag' %} Engagement</h2>{% if access.can_manage_engagements %}<a class="btn btn--s" href="{% url 'applications:engagement_create' app.pk %}">{% icon 'plus' 'icon--s' %} Tạo engagement</a>{% endif %}</div>
+      {% if engagements %}
+      <ul class="list">
+        {% for e in engagements %}
+        <li>
+          <div class="list__main"><a class="list__title" href="{% url 'engagements:detail' e.pk %}">{{ e.name }}</a>
+          <span class="list__sub">{{ e.start_date|vdate }} đến {{ e.end_date|vdate|default:'chưa xác định' }}</span></div>
+          <span class="chip{% if e.phase == 'running' %} chip--accent{% endif %}">{{ e.phase_label }}</span>
+          <span class="count">{{ e.vuln_count }} báo cáo</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        {% include "components/empty.html" with icon='flag' title='Chưa có engagement' text='Mỗi đợt kiểm thử của application là một engagement; báo cáo được gắn vào engagement khi tạo.' %}
+      {% endif %}
+    </section>
+
+  </div>
+
+  <aside class="stack">
+    <section class="panel">
+      <div class="panel__head"><h2>{% icon 'shield' %} Đầu mối</h2></div>
+      {% if owners %}
+      <ul class="list">{% for u in owners %}<li>{% person u %}{% if access.is_internal %}<span class="small muted">{{ u.email }}</span>{% endif %}</li>{% endfor %}</ul>
+      {% else %}
+        <div class="panel__body"><p class="muted small">Chưa chỉ định đầu mối. Admin có thể thêm ở mục quản trị.</p></div>
+      {% endif %}
+    </section>
+
+    <section class="panel" id="members">
+      <div class="panel__head"><h2>{% icon 'users' %} {% if access.is_internal %}Nhóm làm việc{% else %}Developer{% endif %}</h2>{% if user.is_admin %}<a class="small" href="{% url 'vtadmin:app_members' app.pk %}">Quản lý</a>{% endif %}</div>
+      {% if team %}
+      <ul class="list">
+        {% for m in team %}<li><div class="list__main">{% person m.user %}</div><span class="chip">{{ m.get_app_role_display }}</span></li>{% endfor %}
+      </ul>
+      {% else %}
+        <div class="panel__body"><p class="muted small">Chưa có thành viên.</p></div>
+      {% endif %}
+      {% if member_form %}
+      <div class="panel__foot panel__foot--form">
+        <form method="post" action="{% url 'applications:member_add' app.pk %}" class="stack stack--tight">
+          {% csrf_token %}
+          <strong class="small">Thêm thành viên</strong>
+          {% include "components/field.html" with field=member_form.email %}
+          {% include "components/field.html" with field=member_form.app_role %}
+          <button class="btn btn--primary" type="submit">{% icon 'plus' 'icon--s' %} Thêm</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+<section class="panel mt" id="vulnerabilities">
+      <div class="panel__head"><h2>{% icon 'bug' %} Vulnerability</h2><span class="count">{{ page.paginator.count }} kết quả</span></div>
+      <div class="panel__body">{% include "components/vuln_filters.html" with hide_app=True show_engagement=True %}</div>
+      {% if page.object_list %}
+        {% include "components/vuln_table.html" with rows=page.object_list hide_app=True show_engagement=access.is_internal %}
+        {% include "components/pager.html" %}
+      {% elif vfilter.is_filtered %}
+        {% include "components/empty.html" with title='Không có báo cáo phù hợp bộ lọc' reset_url='?' %}
+      {% else %}
+        {% include "components/empty.html" with icon='bug' title='Chưa có báo cáo' text='Báo cáo xuất hiện ở đây sau khi được tạo trong một engagement.' %}
+      {% endif %}
+    </section>
+{% endblock %}

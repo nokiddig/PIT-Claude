@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% block title %}Gửi lại email xác minh{% endblock %}
+{% block content %}
+<h1>Gửi lại email xác minh</h1>
+{% if sent %}
+  <p class="lead">Nếu tài khoản tồn tại và chưa xác minh, email mới đã được gửi. Mỗi giờ gửi lại tối đa 3 lần.</p>
+  <div class="auth__foot"><a href="{% url 'accounts:login' %}">Về trang đăng nhập</a></div>
+{% else %}
+  <p class="lead">Nhập tên đăng nhập hoặc email đã đăng ký.</p>
+  <form method="post" class="form-stack" novalidate>
+    {% csrf_token %}
+    {% include "components/field.html" with field=form.identifier %}
+    <button class="btn btn--primary" type="submit">Gửi email</button>
+  </form>
+{% endif %}
+{% endblock %}

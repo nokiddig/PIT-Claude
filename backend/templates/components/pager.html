@@ -1,0 +1,12 @@
+{% if page.paginator.count %}
+<div class="pager">
+  <span>{{ page.start_index }}–{{ page.end_index }} / {{ page.paginator.count }}</span>
+  {% if page.has_other_pages %}
+  <div class="pager__links">
+    {% if page.has_previous %}<a class="btn btn--s" href="{% querystring page=page.previous_page_number %}">{% icon 'chevron-left' 'icon--s' %} Trước</a>{% endif %}
+    <span class="btn btn--s btn--ghost" aria-current="page">Trang {{ page.number }}/{{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn--s" href="{% querystring page=page.next_page_number %}">Sau {% icon 'chevron-right' 'icon--s' %}</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}

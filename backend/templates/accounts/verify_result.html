@@ -1,0 +1,19 @@
+{% extends "auth_base.html" %}
+{% block title %}Xác minh email{% endblock %}
+{% block content %}
+{% if status == 'ok' %}
+  <h1>Đã xác minh email</h1>
+  <p class="lead">Tài khoản {{ verified_user.username }} đã sẵn sàng. Đăng nhập để tiếp tục.</p>
+{% elif status == 'changed' %}
+  <h1>Đã đổi email</h1>
+  <p class="lead">Email chính của tài khoản giờ là <strong>{{ verified_user.email }}</strong>. Các phiên đăng nhập cũ đã kết thúc; đăng nhập lại bằng tên đăng nhập hoặc email mới.</p>
+{% elif status == 'taken' %}
+  <h1>Email đã có người dùng</h1>
+  <p class="lead">Địa chỉ này vừa được gắn với tài khoản khác. Chọn email khác trong hồ sơ.</p>
+{% else %}
+  <h1>Liên kết không hợp lệ</h1>
+  <p class="lead">Liên kết đã hết hạn (72 giờ), đã được dùng hoặc bị sửa. Gửi lại email xác minh để nhận liên kết mới.</p>
+  <div class="auth__foot"><a href="{% url 'accounts:resend_verification' %}">Gửi lại email xác minh</a></div>
+{% endif %}
+<p><a class="btn btn--primary" href="{% url 'accounts:login' %}">Đăng nhập</a></p>
+{% endblock %}

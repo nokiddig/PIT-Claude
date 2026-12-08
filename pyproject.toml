@@ -1,0 +1,24 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "BLE"]
+ignore = [
+  "S101",   # assert in tests
+  "S105",   # demo seed passwords are documented on purpose
+  "S106",
+  "S308",   # mark_safe only used on sanitised Markdown / fixed SVG markup
+  "S311",   # random is used for demo data, not security
+  "DJ001",
+  "DJ008",  # through/log models do not need __str__
+  "B904",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Demo report content (Vietnamese prose, HTTP requests); wrapping it would only hurt readability.
+"**/management/commands/_demo_data.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]

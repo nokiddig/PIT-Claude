@@ -1,0 +1,6 @@
+<div class="empty">
+  {% icon icon|default:'search' %}
+  <strong>{{ title }}</strong>
+  {% if text %}<p>{{ text }}</p>{% endif %}
+  {% if reset_url %}<a class="btn btn--s" href="{{ reset_url }}">Xóa bộ lọc</a>{% endif %}
+</div>

@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block content %}
+<h1>Tạo tài khoản</h1>
+<p class="lead">Tài khoản mới có vai trò Developer và chưa thấy dữ liệu nào cho đến khi Lead hoặc Admin thêm bạn vào application.</p>
+<form method="post" class="form-stack" novalidate>
+  {% csrf_token %}
+  {% include "components/form_errors.html" %}
+  {% include "components/field.html" with field=form.full_name %}
+  {% include "components/field.html" with field=form.username %}
+  {% include "components/field.html" with field=form.email %}
+  {% include "components/field.html" with field=form.password1 %}
+  {% include "components/field.html" with field=form.password2 %}
+  <button class="btn btn--primary" type="submit">Đăng ký</button>
+</form>
+<div class="auth__foot"><span>Đã có tài khoản? <a href="{% url 'accounts:login' %}">Đăng nhập</a></span></div>
+{% endblock %}

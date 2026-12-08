@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Không tìm thấy{% endblock %}
+{% block content %}
+<div class="errpage"><div>
+  <div class="errpage__code">404</div>
+  <h1>Không tìm thấy trang</h1>
+  <p class="muted">Liên kết sai, dữ liệu đã được lưu trữ hoặc nằm ngoài phạm vi bạn được xem.</p>
+  <a class="btn btn--primary" href="{% url 'core:home' %}">Về trang chủ</a>
+</div></div>
+{% endblock %}
