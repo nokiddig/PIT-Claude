@@ -2,11 +2,12 @@
 
 import io
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from apps.core.tests.factories import World, make_comment
+from apps.core.tests.factories import World, make_comment, make_vuln
+from apps.findings import exports
 from apps.findings.models import VulnStatus
 
 HOST = {"HTTP_HOST": "localhost"}
@@ -217,14 +218,148 @@ class ExportTests(ViewTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment;", response["Content-Disposition"])
 
-    def test_formulas_are_written_as_text_and_drafts_included(self):
-        self.w.new.title = "=HYPERLINK(\"http://evil\",\"x\")"
-        self.w.new.save(update_fields=["title"])
+
+# Column positions in the exported sheet (STT, ID, TÊN LỖ HỔNG, MÔ TẢ, MỨC ĐỘ ẢNH HƯỞNG,
+# TÀI NGUYÊN BỊ ẢNH HƯỞNG, MINH CHỨNG, MỨC ĐỘ NGHIÊM TRỌNG, YÊU CẦU XỬ LÝ).
+NO, CODE, TITLE, DESCRIPTION, IMPACT, ASSETS, POC, SEVERITY, RECOMMENDATION = range(9)
+
+
+class ExportLayoutTests(ViewTestCase):
+    """Report layout: Times New Roman 12, upper-case pink header, bordered table, plain text, severity colours."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        w = cls.w
+        cls.fixed_low = make_vuln(w.engagement, w.tester, status=VulnStatus.FIXED, severity="low")
+        cls.critical = make_vuln(
+            w.engagement, w.tester, status=VulnStatus.IN_PROGRESS, severity="critical",
+            title="SQL injection ở bộ lọc giao dịch",
+            description="Tham số `q` không được **lọc**.",
+            technical_details="Truy vấn ghép chuỗi:\n\n```sql\nSELECT 1\n```",
+            impact="Lộ *toàn bộ* dữ liệu giao dịch.",
+            affected_assets=["https://pay.example.com/search", "10.0.0.5"],
+            poc="1. Mở trang tìm kiếm\n2. Nhập `' OR 1=1--`",
+            recommendation="Dùng **truy vấn tham số hóa**.",
+        )
+        cls.info = make_vuln(w.engagement, w.tester, status=VulnStatus.NEW, severity="info")
+        cls.wont_fix_medium = make_vuln(w.engagement, w.tester, status=VulnStatus.WONT_FIX, severity="medium")
+
+    def sheet(self):
         self.as_user(self.w.lead)
-        wb = load_workbook(io.BytesIO(self.post(self.url()).content))
-        rows = list(wb.active.iter_rows(min_row=2))
-        codes = [r[0].value for r in rows]
-        self.assertIn(self.w.draft.vuln_code, codes)
-        title_cell = next(r[1] for r in rows if r[0].value == self.w.new.vuln_code)
-        self.assertEqual(title_cell.data_type, "s")
-        self.assertTrue(title_cell.value.startswith("="))
+        response = self.post(reverse("engagements:export", args=[self.w.engagement.pk]))
+        self.assertEqual(response.status_code, 200)
+        return load_workbook(io.BytesIO(response.content)).active
+
+    def row_of(self, vuln):
+        return next(r for r in self.sheet().iter_rows(min_row=2) if r[CODE].value == vuln.vuln_code)
+
+    def test_header_is_upper_case_on_light_pink(self):
+        header = next(self.sheet().iter_rows(max_row=1))
+        self.assertEqual([c.value for c in header], [
+            "STT", "ID", "TÊN LỖ HỔNG", "MÔ TẢ", "MỨC ĐỘ ẢNH HƯỞNG", "TÀI NGUYÊN BỊ ẢNH HƯỞNG",
+            "MINH CHỨNG", "MỨC ĐỘ NGHIÊM TRỌNG", "YÊU CẦU XỬ LÝ",
+        ])
+        for cell in header:
+            self.assertEqual(cell.value, cell.value.upper())
+            self.assertEqual(cell.fill.fgColor.rgb, "FF" + exports.HEADER_FILL)
+            self.assertTrue(cell.font.bold)
+
+    def test_every_table_cell_is_times_new_roman_12_with_borders(self):
+        rows = list(self.sheet().iter_rows())
+        self.assertEqual(len(rows), 6)  # header + 5 published reports
+        for row in rows:
+            self.assertEqual(len(row), 9)
+            for cell in row:
+                self.assertEqual((cell.font.name, cell.font.sz), ("Times New Roman", 12), cell.coordinate)
+                for side in (cell.border.left, cell.border.right, cell.border.top, cell.border.bottom):
+                    self.assertEqual(side.style, "thin", cell.coordinate)
+
+    def test_drafts_and_other_engagements_excluded_sorted_by_severity(self):
+        rows = list(self.sheet().iter_rows(min_row=2, values_only=True))
+        self.assertEqual([r[CODE] for r in rows], [
+            self.critical.vuln_code, self.w.new.vuln_code, self.wont_fix_medium.vuln_code,
+            self.fixed_low.vuln_code, self.info.vuln_code,
+        ])
+        self.assertEqual([r[NO] for r in rows], [1, 2, 3, 4, 5])
+        self.assertNotIn(self.w.draft.vuln_code, [r[CODE] for r in rows])
+
+    def test_content_columns_are_plain_text(self):
+        values = [c.value for c in self.row_of(self.critical)]
+        self.assertEqual(values[TITLE], "SQL injection ở bộ lọc giao dịch")
+        self.assertEqual(values[DESCRIPTION],
+                         "Tham số q không được lọc.\n\nChi tiết kỹ thuật:\nTruy vấn ghép chuỗi:\n\nSELECT 1")
+        self.assertEqual(values[IMPACT], "Lộ toàn bộ dữ liệu giao dịch.")
+        self.assertEqual(values[ASSETS], "https://pay.example.com/search\n10.0.0.5")
+        self.assertEqual(values[POC], "1. Mở trang tìm kiếm\n2. Nhập ' OR 1=1--")
+        self.assertEqual(values[SEVERITY], "Critical")
+        self.assertEqual(values[RECOMMENDATION], "Dùng truy vấn tham số hóa.")
+
+    def test_severity_cells_are_coloured_per_level(self):
+        fills = {r[CODE].value: r[SEVERITY].fill.fgColor.rgb for r in self.sheet().iter_rows(min_row=2)}
+        expected = {
+            self.critical.vuln_code: "critical", self.w.new.vuln_code: "high",
+            self.wont_fix_medium.vuln_code: "medium", self.fixed_low.vuln_code: "low", self.info.vuln_code: "info",
+        }
+        for code, severity in expected.items():
+            self.assertEqual(fills[code], "FF" + exports.SEVERITY_STYLES[severity][0], severity)
+        self.assertEqual(len(set(fills.values())), 5)
+
+    def test_rows_grow_with_their_content(self):
+        sheet = self.sheet()
+        height = {r[CODE].value: sheet.row_dimensions[r[CODE].row].height for r in sheet.iter_rows(min_row=2)}
+        self.assertEqual(height[self.fixed_low.vuln_code], exports.LINE_HEIGHT)  # every cell fits on one line
+        # The description is the tallest cell: 6 lines (text, blank, label, text, blank, code).
+        self.assertEqual(height[self.critical.vuln_code], 6 * exports.LINE_HEIGHT)
+        self.assertGreater(sheet.row_dimensions[1].height, exports.LINE_HEIGHT)  # MỨC ĐỘ NGHIÊM TRỌNG wraps
+
+    def test_long_text_raises_the_row_up_to_the_excel_limit(self):
+        self.critical.poc = "Gửi request tới máy chủ thanh toán. " * 40
+        self.critical.save(update_fields=["poc"])
+        row = self.row_of(self.critical)
+        height = row[0].parent.row_dimensions[row[0].row].height
+        self.assertGreater(height, 6 * exports.LINE_HEIGHT)
+        self.critical.poc = "dòng\n" * 500
+        self.critical.save(update_fields=["poc"])
+        row = self.row_of(self.critical)
+        self.assertEqual(row[0].parent.row_dimensions[row[0].row].height, exports.MAX_ROW_HEIGHT)
+
+    def test_formulas_are_written_as_text(self):
+        self.w.new.title = "=HYPERLINK(\"http://evil\",\"x\")"
+        self.w.new.recommendation = "=1+1"
+        self.w.new.save(update_fields=["title", "recommendation"])
+        row = self.row_of(self.w.new)
+        for cell in (row[TITLE], row[RECOMMENDATION]):
+            self.assertEqual(cell.data_type, "s")
+            self.assertTrue(cell.value.startswith("="))
+
+
+    def test_control_characters_do_not_break_the_export(self):
+        self.critical.poc = "```\n\x1b[31mERROR\x1b[0m\x07 stack\n```"
+        self.critical.save(update_fields=["poc"])
+        self.assertEqual(self.row_of(self.critical)[POC].value, "[31mERROR[0m stack")
+
+    def test_text_longer_than_an_excel_cell_is_cut(self):
+        self.critical.poc = "A" * 40_000
+        self.critical.save(update_fields=["poc"])
+        cell = self.row_of(self.critical)[POC]
+        self.assertLessEqual(len(cell.value), 32_767)
+        self.assertTrue(cell.value.endswith(exports.TRUNCATED))
+
+
+class ExportLineCountTests(SimpleTestCase):
+    def test_line_breaks_and_wrapping(self):
+        self.assertEqual(exports.line_count("", 60), 1)
+        self.assertEqual(exports.line_count("a\nb\n\nc", 10), 4)
+        short, long = exports.line_count("từ " * 10, 60), exports.line_count("từ " * 100, 60)
+        self.assertEqual(short, 1)
+        self.assertGreaterEqual(long, 4)  # ~4 real lines of Times New Roman; the estimate must not be lower
+
+    def test_words_longer_than_the_column_break_anywhere(self):
+        url = "https://pay.example.com/" + "a" * 300
+        self.assertGreater(exports.line_count(url, 32), 8)
+
+    def test_upper_case_and_bold_need_more_room(self):
+        text = "nghiêm trọng " * 6
+        self.assertGreater(exports.line_count(text.upper(), 30), exports.line_count(text, 30))
+        self.assertGreaterEqual(exports.line_count(text.upper(), 30, bold=True), exports.line_count(text.upper(), 30))

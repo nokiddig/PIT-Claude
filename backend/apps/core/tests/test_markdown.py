@@ -35,3 +35,49 @@ class MarkdownTests(SimpleTestCase):
     def test_attachment_ids_are_collected(self):
         text = f"![a](/attachments/{UUID.upper()}/content) và /attachments/{UUID}/content"
         self.assertEqual(markdown.attachment_ids(text), {UUID})
+
+
+class PlainTextTests(SimpleTestCase):
+    """Exports show what the preview shows, without Markdown syntax."""
+
+    def test_markdown_syntax_is_removed_like_the_preview(self):
+        source = (
+            "## Bước tái hiện\n\n"
+            "Gửi **request** tới `/api/pay` theo [tài liệu](https://docs.example.com/a) &amp; kiểm tra\n"
+            "kết quả.  \nDòng mới\n\n"
+            "- Mục *một*\n- Mục ~~hai~~\n  1. Con\n\n"
+            "> Trích dẫn\n\n"
+            "| Tham số | Giá trị |\n|---|---|\n| id | 1 |\n\n"
+            "```http\nGET /x HTTP/1.1\nHost: a\n```\n\n"
+            f"![Ảnh lỗi](/attachments/{UUID}/content)"
+        )
+        self.assertEqual(markdown.to_plain_text(source), "\n".join([
+            "Bước tái hiện",
+            "",
+            "Gửi request tới /api/pay theo tài liệu (https://docs.example.com/a) & kiểm tra kết quả.",
+            "Dòng mới",
+            "",
+            "• Mục một",
+            "• Mục hai",
+            "   1. Con",
+            "",
+            "Trích dẫn",
+            "",
+            "Tham số | Giá trị",
+            "id | 1",
+            "",
+            "GET /x HTTP/1.1",
+            "Host: a",
+            "",
+            "[Ảnh: Ảnh lỗi]",
+        ]))
+
+    def test_link_equal_to_its_text_is_not_repeated(self):
+        self.assertEqual(markdown.to_plain_text("Xem <https://a.example.com/x>"), "Xem https://a.example.com/x")
+
+    def test_raw_html_and_escapes_stay_as_the_preview_shows_them(self):
+        self.assertEqual(markdown.to_plain_text("<b>x</b> \\*y\\*"), "<b>x</b> *y*")
+
+    def test_empty(self):
+        self.assertEqual(markdown.to_plain_text(""), "")
+        self.assertEqual(markdown.to_plain_text(None), "")

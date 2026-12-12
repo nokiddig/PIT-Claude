@@ -13,8 +13,10 @@ Mở từ [Engagements](engagements.md), tổng quan, chi tiết application ho�
 
 ## Thông tin và thao tác
 
-- Nút **Xuất báo cáo Excel** tải tệp `.xlsx` đối với Admin, Lead và Pentester có quyền xem đợt kiểm thử đang hoạt động. Tệp chứa tất cả Vulnerability có `engagement_id` của đợt và cùng application, gồm nháp và báo cáo đã đóng. Bộ lọc và phân trang trên màn hình không làm thay đổi nội dung tệp.
-- Các cột gồm mã, tiêu đề, application, mức độ, trạng thái, reporter, người xử lý, hạn và kết luận. Ghi văn bản dưới dạng ô chuỗi. Nếu chưa có Vulnerability, tệp vẫn có hàng tiêu đề. Backend kiểm tra lại quyền trước khi tạo tệp.
+- Nút **Xuất báo cáo Excel** tải tệp `.xlsx` đối với Admin, Lead và Pentester có quyền xem đợt kiểm thử đang hoạt động. Tệp chứa tất cả Vulnerability đã công bố có `engagement_id` của đợt và cùng application, gồm báo cáo đã đóng, không gồm nháp (DEC-23). Bộ lọc và phân trang trên màn hình không làm thay đổi nội dung tệp.
+- Các cột theo thứ tự: STT, ID (mã báo cáo), TÊN LỖ HỔNG, MÔ TẢ (mô tả kèm chi tiết kỹ thuật), MỨC ĐỘ ẢNH HƯỞNG (tác động), TÀI NGUYÊN BỊ ẢNH HƯỞNG, MINH CHỨNG (Proof of Concept), MỨC ĐỘ NGHIÊM TRỌNG và YÊU CẦU XỬ LÝ (khuyến nghị). Dòng sắp theo mức nghiêm trọng giảm dần rồi theo mã.
+- Định dạng: Times New Roman cỡ 12, hàng tiêu đề in hoa trên nền hồng nhạt, mọi ô của bảng có viền. Chiều cao mỗi hàng được ghi sẵn theo nội dung dài nhất của hàng (Excel không tự giãn khi mở tệp), tối đa 409pt theo giới hạn của Excel. Ô mức độ nghiêm trọng tô màu theo mức (Critical, High, Medium, Low; Info màu nhạt). Nội dung Markdown được ghi như phần xem trước, không còn ký tự định dạng; ảnh thay bằng `[Ảnh: chú thích]`, liên kết kèm địa chỉ trong ngoặc.
+- Ghi văn bản dưới dạng ô chuỗi. Ô dài hơn giới hạn của Excel (32.767 ký tự) bị cắt kèm ghi chú. Nếu chưa có Vulnerability, tệp vẫn có hàng tiêu đề. Backend kiểm tra lại quyền trước khi tạo tệp.
 
 - Hiển thị tên engagement, application liên kết, ngày bắt đầu và ngày kết thúc nếu có. Nhóm nội bộ xem thêm phạm vi và nhận xét tổng kết. Liên kết application dẫn về trang chi tiết tương ứng.
 - Liệt kê Vulnerability của engagement với liên kết đến [Chi tiết Vulnerability](vulnerability-details.md). Báo cáo cũ chưa gắn engagement vẫn xem được từ application tương ứng.

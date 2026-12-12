@@ -77,6 +77,81 @@ def render(text):
     )
 
 
+def _inline_text(children):
+    parts, links = [], []
+    for tok in children or ():
+        if tok.type in ("text", "text_special", "code_inline"):
+            parts.append(tok.content)
+        elif tok.type == "softbreak":
+            parts.append(" ")  # the preview joins soft line breaks into one line
+        elif tok.type == "hardbreak":
+            parts.append("\n")
+        elif tok.type == "image":
+            parts.append(f"[Ảnh: {tok.content}]" if tok.content else "[Ảnh]")
+        elif tok.type == "link_open":
+            links.append((len(parts), tok.attrGet("href") or ""))
+        elif tok.type == "link_close" and links:
+            start, href = links.pop()
+            # A file has no clickable link, so keep the target unless the text already shows it.
+            if href.startswith(("https://", "http://")) and href != "".join(parts[start:]):
+                parts.append(f" ({href})")
+    return "".join(parts)
+
+
+def to_plain_text(text):
+    """What the preview shows, as plain text without Markdown syntax (for Excel cells and other exports)."""
+    if not text:
+        return ""
+    lines, lists, row = [], [], None
+    marker, gap = None, False
+    indent = "   "
+
+    def emit(block):
+        nonlocal marker, gap
+        if gap and lines:
+            lines.append("")
+        gap = False
+        depth = len(lists)
+        rest = indent * depth
+        first = f"{indent * (depth - 1)}{marker} " if marker else rest
+        marker = None
+        for i, line in enumerate(block.split("\n")):
+            lines.append((first if i == 0 else rest) + line)
+
+    for tok in _parser.parse(text):
+        kind = tok.type
+        if kind == "bullet_list_open":
+            lists.append(None)
+        elif kind == "ordered_list_open":
+            lists.append(int(tok.attrGet("start") or 1))
+        elif kind in ("bullet_list_close", "ordered_list_close"):
+            lists.pop()
+        elif kind == "list_item_open":
+            number = lists[-1]
+            marker = "•" if number is None else f"{number}."
+            if number is not None:
+                lists[-1] = number + 1
+        elif kind == "list_item_close":
+            marker = None  # an empty item must not lend its bullet to the next block
+        elif kind == "tr_open":
+            row = []
+        elif kind == "tr_close":
+            emit(" | ".join(row))
+            row = None
+        elif kind == "inline":
+            content = _inline_text(tok.children)
+            if row is not None:
+                row.append(content)
+            else:
+                emit(content)
+        elif kind in ("fence", "code_block"):
+            emit(tok.content.rstrip("\n"))
+        # Top-level blocks are separated by a blank line, as the preview separates them with a margin.
+        if tok.level == 0 and (tok.nesting == -1 or kind in ("fence", "code_block", "hr")):
+            gap = True
+    return "\n".join(line.rstrip() for line in lines).strip("\n")
+
+
 def attachment_ids(*texts):
     ids = set()
     for text in texts:

@@ -105,7 +105,7 @@ def engagement_edit(request, pk):
 @login_required
 @require_POST
 def engagement_export(request, pk):
-    """Excel with every report of the engagement, drafts and closed included (AC-16)."""
+    """Excel with every published report of the engagement, closed included, drafts excluded (DEC-23, AC-16)."""
     engagement = get_engagement_or_404(request.user, pk)
     if not AppAccess(request.user, engagement.application).can_export:
         raise PermissionDenied
