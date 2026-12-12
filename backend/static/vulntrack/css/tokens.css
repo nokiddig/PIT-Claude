@@ -53,6 +53,7 @@
   --gap: 16px; --gap-s: 8px; --gap-l: 24px;
   --pad-cell: 12px 14px;
   --sidebar-w: 232px;
+  --content-max: 2400px;       /* fills screens up to 2560px; stops tables stretching on ultra-wide monitors */
   --ease: cubic-bezier(.2,.7,.2,1);
 }
 
