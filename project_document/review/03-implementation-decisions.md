@@ -36,7 +36,7 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 
 | Mã | Quyết định | Nguồn / lý do |
 |---|---|---|
-| DEC-15 | Đăng nhập bằng tên đăng nhập hoặc **email đã xác minh** (không phân biệt hoa thường). Sai 10 lần / 15 phút theo IP + định danh thì khóa tạm. Mật khẩu tối thiểu 10 ký tự. Phiên 12 giờ. | authentication.md, review F-02 |
+| DEC-15 | Đăng nhập bằng tên đăng nhập hoặc **email đã xác minh** (không phân biệt hoa thường). Sai 10 lần / 15 phút theo IP + định danh thì khóa tạm. Mật khẩu tối thiểu 8 ký tự (trước đây 10; hạ theo yêu cầu chủ dự án ngày 2026-12-12, vẫn giữ kiểm tra mật khẩu phổ biến, toàn số và giống thông tin cá nhân). Phiên 12 giờ. | authentication.md, review F-02 |
 | DEC-16 | Tự đăng ký tạo Developer chưa xác minh, không membership. Đăng ký bằng email đã tồn tại không báo lỗi (gửi email thông báo cho chủ email) để không lộ tài khoản. Có thể giới hạn domain bằng `REGISTRATION_ALLOWED_DOMAINS` hoặc tắt bằng `REGISTRATION_OPEN=0`. | review B-05 |
 | DEC-17 | Admin tạo tài khoản → hệ thống gửi liên kết đặt mật khẩu (72 giờ). Đặt mật khẩu qua liên kết đó đồng thời xác minh email. | review D-01 |
 | DEC-18 | `username` bất biến (trigger PostgreSQL). Đổi email: email cũ giữ hiệu lực tới khi email mới được xác minh; xác minh xong tăng `session_epoch` để đăng xuất mọi phiên cũ. | review E-03, AC-10 |

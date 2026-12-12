@@ -13,16 +13,46 @@
   }
 
   /* ---------------------------------------------------------------- navigation */
+  // Same breakpoint as app.css. Narrow screens open the sidebar as an overlay for the current page only;
+  // wider screens collapse it in place and remember that in a cookie (core.context_processors.NAV_COOKIE)
+  // so the server renders the next page already collapsed.
+  const narrowNav = window.matchMedia("(max-width: 860px)");
+
+  function syncNavToggle(shell) {
+    const expanded = narrowNav.matches ? shell.classList.contains("nav-open") : !shell.classList.contains("nav-collapsed");
+    document.querySelectorAll("[data-nav-toggle]").forEach((b) => b.setAttribute("aria-expanded", String(expanded)));
+  }
+
+  function toggleNav(shell) {
+    if (narrowNav.matches) {
+      shell.classList.toggle("nav-open");
+    } else {
+      const collapsed = shell.classList.toggle("nav-collapsed");
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = "vt_nav=" + (collapsed ? "collapsed; max-age=31536000" : "; max-age=0") +
+        "; path=/; SameSite=Lax" + secure;
+    }
+    syncNavToggle(shell);
+  }
+
+  const navShell = document.querySelector(".shell");
+  if (navShell) {
+    syncNavToggle(navShell);
+    narrowNav.addEventListener("change", () => {
+      navShell.classList.remove("nav-open");
+      syncNavToggle(navShell);
+    });
+  }
+
   document.addEventListener("click", (event) => {
-    const toggle = event.target.closest("[data-nav-toggle]");
-    if (toggle) {
-      const shell = document.querySelector(".shell");
-      const open = shell.classList.toggle("nav-open");
-      toggle.setAttribute("aria-expanded", String(open));
+    if (navShell && event.target.closest("[data-nav-toggle]")) {
+      toggleNav(navShell);
       return;
     }
-    const shell = document.querySelector(".shell.nav-open");
-    if (shell && !event.target.closest(".sidebar")) shell.classList.remove("nav-open");
+    if (navShell && navShell.classList.contains("nav-open") && !event.target.closest(".sidebar")) {
+      navShell.classList.remove("nav-open");
+      syncNavToggle(navShell);
+    }
 
     const close = event.target.closest("[data-dismiss]");
     if (close) close.closest(".msg").remove();

@@ -40,7 +40,7 @@ class RegisterForm(forms.Form):
     )
     email = forms.EmailField(label="Email", max_length=254)
     password1 = forms.CharField(label="Mật khẩu", widget=forms.PasswordInput, strip=False,
-                                help_text="Tối thiểu 10 ký tự, không quá phổ biến, không chỉ gồm số.")
+                                help_text="Tối thiểu 8 ký tự, không quá phổ biến, không chỉ gồm số.")
     password2 = forms.CharField(label="Nhập lại mật khẩu", widget=forms.PasswordInput, strip=False)
 
     def clean_username(self):

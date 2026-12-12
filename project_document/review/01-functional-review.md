@@ -154,7 +154,7 @@ Ghi chú kỹ thuật cho người triển khai: FK ghép `(engagement_id, appli
 | Mã | Mức | Vấn đề | Đề xuất |
 |---|---|---|---|
 | F-01 | TB | Mục tiêu vận hành (50 người dùng đồng thời, 100.000 báo cáo, RPO 15 phút, PITR) lệch xa quy mô thực tế 5–10 người. Kéo theo worker, hàng đợi, S3, export bất đồng bộ. | Xem Bước 2. |
-| F-02 | TB | Chưa định nghĩa: chính sách mật khẩu, khóa sau nhiều lần đăng nhập sai, thời gian hết phiên, 2FA cho Admin. | Bổ sung mục "Bảo mật tài khoản". Bản dựng: mật khẩu ≥ 10 ký tự theo validator Django, giới hạn tần suất đăng nhập, phiên hết hạn sau 12 giờ. |
+| F-02 | TB | Chưa định nghĩa: chính sách mật khẩu, khóa sau nhiều lần đăng nhập sai, thời gian hết phiên, 2FA cho Admin. | Bổ sung mục "Bảo mật tài khoản". Bản dựng: mật khẩu ≥ 8 ký tự theo validator Django (DEC-15), giới hạn tần suất đăng nhập, phiên hết hạn sau 12 giờ. |
 | F-03 | TB | Chưa có con số giới hạn tệp: dung lượng tối đa, định dạng cho phép, thời gian lưu minh chứng. | Bản dựng: 20 MB, ảnh PNG/JPEG/GIF/WebP, PDF, TXT/LOG/JSON/XML, ZIP, MP4; kiểm tra chữ ký tệp. |
 | F-04 | TB | Múi giờ, ngôn ngữ, định dạng ngày chưa chốt. Nhãn trạng thái tiếng Anh, giao diện tiếng Việt. | Bản dựng: `Asia/Ho_Chi_Minh`, `dd/mm/yyyy`, giao diện tiếng Việt, giữ nhãn trạng thái/mức độ tiếng Anh như thuật ngữ nghề. |
 | F-05 | Thấp | Tham chiếu hỏng: `project_document/ui-demo/index.html` (prototype), `frontend/static/vulntrack/controls.css`, `app-overrides.css` không tồn tại trong repo. | Bổ sung hoặc bỏ tham chiếu. |

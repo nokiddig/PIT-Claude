@@ -3,6 +3,8 @@ from django.conf import settings
 from apps.accounts.models import Density, Theme
 
 THEME_COOKIE = "vt_theme"
+# Set by app.js when the desktop sidebar is collapsed; read here so the page renders collapsed without a flash.
+NAV_COOKIE = "vt_nav"
 
 
 def ui(request):
@@ -18,5 +20,6 @@ def ui(request):
         "ui_theme": theme,
         "ui_density": density,
         "themes": Theme.choices,
+        "nav_collapsed": request.COOKIES.get(NAV_COOKIE) == "collapsed",
         "registration_open": settings.REGISTRATION_OPEN,
     }

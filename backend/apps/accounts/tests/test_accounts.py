@@ -1,9 +1,13 @@
+from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from apps.accounts import services
+from apps.accounts.forms import RegisterForm
 from apps.accounts.models import User
 from apps.accounts.tokens import make_email_token
 from apps.core.exceptions import BusinessRuleError
@@ -104,6 +108,48 @@ class RegistrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         user.refresh_from_db()
         self.assertIsNotNone(user.email_verified_at)
+
+
+class PasswordPolicyTests(TestCase):
+    """DEC-15: mật khẩu tối thiểu 8 ký tự, dùng chung cho đăng ký, đặt lại/đặt lần đầu và đổi mật khẩu."""
+
+    EIGHT = "Kx7#mQ2p"
+
+    def setUp(self):
+        cache.clear()
+
+    def open_reset_form(self, user):
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        url = reverse("accounts:password_reset_confirm", args=[uid, default_token_generator.make_token(user)])
+        return self.client.get(url, follow=True, **HOST)  # Django moves the token into the session
+
+    def submit_reset(self, user, password):
+        form_url = self.open_reset_form(user).redirect_chain[-1][0]
+        return self.client.post(form_url, {"new_password1": password, "new_password2": password}, **HOST)
+
+    def test_reset_page_states_eight_characters(self):
+        self.assertContains(self.open_reset_form(make_user("developer")), "tối thiểu 8 ký tự")
+
+    def test_reset_accepts_eight_characters(self):
+        user = make_user("developer")
+        response = self.submit_reset(user, self.EIGHT)
+        self.assertRedirects(response, reverse("accounts:password_reset_complete"), fetch_redirect_response=False)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(self.EIGHT))
+
+    def test_reset_rejects_seven_characters(self):
+        user = make_user("developer")
+        response = self.submit_reset(user, self.EIGHT[:7])
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_registration_accepts_eight_characters(self):
+        form = RegisterForm(data={"full_name": "Dev Mới", "username": "new.dev", "email": "new.dev@example.com",
+                                  "password1": self.EIGHT, "password2": self.EIGHT})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIn("8 ký tự", form.fields["password1"].help_text)
 
 
 class AppearanceTests(TestCase):

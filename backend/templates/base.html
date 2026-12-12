@@ -15,7 +15,7 @@
 <body>
 {% block body %}
 {% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
-<div class="shell">
+<div class="shell{% if nav_collapsed %} nav-collapsed{% endif %}">
   <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
     <a class="brand" href="{% url 'core:home' %}">
       <span class="brand__mark">{% icon 'shield' %}</span>
@@ -42,7 +42,7 @@
 
   <div class="main">
     <header class="topbar">
-      <button class="btn btn--ghost btn--icon topbar__menu-btn" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu">{% icon 'menu' %}</button>
+      <button class="btn btn--ghost btn--icon topbar__menu-btn" type="button" data-nav-toggle aria-controls="sidebar" aria-expanded="{% if nav_collapsed %}false{% else %}true{% endif %}" aria-label="Ẩn/hiện thanh bên" title="Ẩn/hiện thanh bên">{% icon 'menu' %}</button>
       <form class="topbar__search" action="{% url 'core:search' %}" method="get" role="search">
         {% icon 'search' %}
         <label class="sr-only" for="global-q">Tìm Vulnerability, application, engagement</label>
