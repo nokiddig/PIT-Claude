@@ -61,6 +61,10 @@
   --control-h: 36px; --gap: 12px; --gap-s: 6px; --gap-l: 18px; --pad-cell: 7px 10px; --lh: 1.45;
 }
 
+/* --auth-side-*: brand panel on the sign-in pages. It stays dark in every theme: light themes use
+   their ink colour, dark themes go one step below --bg (with an edge line, since the step is small).
+   Text and muted text on it are >= 5.7:1, including on the sample-report rows. */
+
 /* Hồ sơ sáng: cool audit-paper grey, ink navy, stamp-indigo accent. */
 :root, [data-theme="light"] {
   color-scheme: light;
@@ -77,6 +81,7 @@
   --backdrop: rgb(20 32 51 / .45);
   --code-bg: #f1f3f7;
   --grid: none;
+  --auth-side-bg: #142033; --auth-side-ink: #eceff3; --auth-side-muted: #a3afc0; --auth-side-edge: transparent;
 }
 
 /* Phòng lab tối: graphite night shift, periwinkle accent. */
@@ -95,6 +100,7 @@
   --backdrop: rgb(0 0 0 / .6);
   --code-bg: #121a23;
   --grid: none;
+  --auth-side-bg: #0a0f15; --auth-side-ink: #e6ecf3; --auth-side-muted: #8e9bac; --auth-side-edge: #2a3646;
 }
 
 /* Bản vẽ: engineering blueprint, cyan-white linework on a faint grid. */
@@ -114,6 +120,7 @@
   --code-bg: #0a1d34;
   --grid: linear-gradient(rgb(143 227 255 / .045) 1px, transparent 1px) 0 0 / 24px 24px,
           linear-gradient(90deg, rgb(143 227 255 / .045) 1px, transparent 1px) 0 0 / 24px 24px;
+  --auth-side-bg: #081a30; --auth-side-ink: #eaf3ff; --auth-side-muted: #93b0d1; --auth-side-edge: #2a5280;
 }
 
 /* Tương phản cao: black on white, solid rules, heavy focus ring. */
@@ -131,6 +138,7 @@
   --backdrop: rgb(0 0 0 / .6);
   --code-bg: #f0f0f0;
   --grid: none;
+  --auth-side-bg: #000000; --auth-side-ink: #ffffff; --auth-side-muted: #d4d4d4; --auth-side-edge: transparent;
 }
 
 /* Theo hệ thống: follow the OS between the two everyday themes. */
@@ -149,5 +157,6 @@
     --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
     --backdrop: rgb(0 0 0 / .6);
     --code-bg: #121a23;
+    --auth-side-bg: #0a0f15; --auth-side-ink: #e6ecf3; --auth-side-muted: #8e9bac; --auth-side-edge: #2a3646;
   }
 }

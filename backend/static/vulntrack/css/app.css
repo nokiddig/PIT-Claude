@@ -384,12 +384,14 @@ dialog.dialog[open] { animation: dialog-in .16s var(--ease); }
 
 /* ------------------------------------------------------------------ auth pages */
 .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); }
-.auth__side { padding: 48px; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink); color: var(--bg); position: relative; overflow: hidden; }
-.auth__side .brand { color: var(--bg); }
-.auth__side .brand__mark { background: var(--bg); color: var(--ink); }
+.auth__side { padding: 48px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+  background-color: var(--auth-side-bg); background-image: var(--grid); color: var(--auth-side-ink); border-right: 1px solid var(--auth-side-edge); }
+.auth__side .brand { color: var(--auth-side-ink); }
+.auth__side .brand__mark { background: var(--auth-side-ink); color: var(--auth-side-bg); }
+.auth__side .muted { color: var(--auth-side-muted); }
 .auth__lede { max-width: 30ch; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
 .auth__ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
-.auth__ledger li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r); background: color-mix(in srgb, var(--bg) 8%, transparent);
+.auth__ledger li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r); background: color-mix(in srgb, var(--auth-side-ink) 8%, transparent);
   box-shadow: inset 4px 0 0 var(--sev); font-size: var(--fs-s); }
 .auth__ledger b { font-variant-numeric: tabular-nums; }
 .auth__main { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; background: var(--surface); }
