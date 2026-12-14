@@ -16,11 +16,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    restart: unless-stopped
 
   mailpit:
     image: axllent/mailpit:latest
     ports:
       - "127.0.0.1:8025:8025"
+    restart: unless-stopped
 
   web:
     build:
@@ -40,10 +42,11 @@ services:
       - ./backend:/app/backend
       - ./pyproject.toml:/app/pyproject.toml:ro
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${WEB_BIND:-127.0.0.1}:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
