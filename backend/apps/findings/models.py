@@ -20,6 +20,8 @@ class VulnStatus(models.TextChoices):
 
 
 CLOSED_STATUSES = frozenset({VulnStatus.FIXED, VulnStatus.WONT_FIX})
+# DEC-09: closing needs a note; that note becomes the Final comment.
+CLOSING_NOTE_REQUIRED = "Nhập ghi chú kết luận khi chuyển sang Fixed hoặc Won't fix."
 OPEN_PUBLISHED_STATUSES = frozenset({VulnStatus.NEW, VulnStatus.IN_PROGRESS, VulnStatus.IN_REVIEW})
 # Order used for sorting and the progress track (review E-10).
 STATUS_ORDER = [s.value for s in VulnStatus]

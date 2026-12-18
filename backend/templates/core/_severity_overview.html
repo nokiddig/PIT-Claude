@@ -1,5 +1,5 @@
 <section class="panel">
-  <div class="panel__head"><h2>Báo cáo đang mở</h2><a class="small" href="{% url 'findings:list' %}">Xem danh sách</a></div>
+  <div class="panel__head"><h2>Lỗ hổng đang active</h2><a class="small" href="{% url 'findings:list' %}">Xem danh sách</a></div>
   <div class="panel__body">
     <div class="figure"><span class="figure__value">{{ open_total }}</span><span class="figure__label">đã công bố, chưa đóng{% if overdue_count %}, <span class="overdue">{{ overdue_count }} quá hạn</span>{% endif %}</span></div>
     {% if open_total %}

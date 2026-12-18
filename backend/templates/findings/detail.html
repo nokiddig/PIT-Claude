@@ -32,9 +32,9 @@
   <div class="vhead__meta">
     {% status vuln.status %}
     <span>Người xử lý: {% if vuln.assigned_to %}{% person vuln.assigned_to %}{% else %}<strong>chưa phân công</strong>{% endif %}</span>
-    <span{% if vuln.is_overdue %} class="overdue"{% endif %}>Hạn: {% if vuln.due_date %}{{ vuln.due_date|vdatetime }}{% if vuln.is_overdue %} (quá hạn){% endif %}{% else %}chưa đặt{% endif %}</span>
-    <span>Tạo {{ vuln.created_at|vdate }} bởi {% person vuln.created_by %}</span>
-    <span>Cập nhật {{ vuln.updated_at|vdatetime }}</span>
+    <span{% if vuln.is_overdue %} class="overdue"{% endif %}>Hạn: {% if vuln.due_date %}{{ vuln.due_date|vdate }}{% if vuln.is_overdue %} (quá hạn){% endif %}{% else %}chưa đặt{% endif %}</span>
+    {% if engagement_link and access.is_internal %}<span>Engagement: <a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a></span>{% endif %}
+    <span class="vhead__tags">Tags: {% if tags %}<span class="tags">{% for t in tags %}<span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span>{% endfor %}</span>{% else %}chưa gắn{% endif %}</span>
   </div>
 </header>
 
@@ -115,25 +115,24 @@
       </form>
     </section>
 
-    <section class="panel" id="history">
-      <div class="panel__head"><h2>{% icon 'clock' %} Lịch sử trạng thái</h2></div>
-      <div class="panel__body">
-        {% if logs %}
-        <ol class="timeline">
-          {% for log in logs %}
-          <li>
-            <div class="timeline__head">{% if log.old_status %}{% status log.old_status %} {% icon 'chevron-right' 'icon--s' %}{% endif %} {% status log.new_status %}
-              <span class="muted">{{ log.changed_by.full_name }}, {{ log.changed_at|vdatetime }}</span></div>
-            {% if log.note %}<div class="timeline__note">{{ log.note }}</div>{% endif %}
-          </li>
-          {% endfor %}
-        </ol>
-        {% else %}<p class="small muted">Chưa có thay đổi trạng thái.</p>{% endif %}
-      </div>
-    </section>
   </div>
 
   <aside class="stack">
+    <section class="panel" id="history">
+      <div class="panel__head"><h2>{% icon 'clock' %} Lịch sử trạng thái</h2>{% if logs %}<span class="count">{{ logs|length }}</span>{% endif %}</div>
+      <div class="panel__body">
+        {% if logs %}
+          {% if older_logs %}
+          <details class="history-older">
+            <summary>Xem {{ older_logs|length }} thay đổi trước</summary>
+            <ol class="timeline">{% for log in older_logs %}{% include "findings/_status_log.html" %}{% endfor %}</ol>
+          </details>
+          {% endif %}
+          <ol class="timeline">{% for log in recent_logs %}{% include "findings/_status_log.html" %}{% endfor %}</ol>
+        {% else %}<p class="small muted">Chưa có thay đổi trạng thái.</p>{% endif %}
+      </div>
+    </section>
+
     {% if status_form %}
     <section class="panel" id="status">
       <div class="panel__head"><h2>{% icon 'check' %} Đổi trạng thái</h2></div>
@@ -145,8 +144,7 @@
         <p class="warn" data-warn-when="draft" hidden>{% icon 'eye-off' 'icon--s' %} Về Draft sẽ ẩn báo cáo và các bình luận của nó khỏi Developer.</p>
         {% if not has_retest %}<p class="warn" data-warn-when="fixed" hidden>{% icon 'alert' 'icon--s' %} Chưa có bằng chứng retest. Nên tải lên ở mục Minh chứng trước khi đóng.</p>{% endif %}
         {% if vuln.is_closed %}<p class="warn" data-warn-when="new in_progress in_review" hidden>{% icon 'restore' 'icon--s' %} Mở lại báo cáo đã đóng; Final comment cũ được giữ trong lịch sử.</p>{% endif %}
-        <div data-final-comment>{% include "components/field.html" with field=status_form.final_comment %}</div>
-        {% include "components/field.html" with field=status_form.note %}
+        {% include "components/field.html" with field=status_form.note conditional=True %}
         <button class="btn btn--primary" type="submit">Cập nhật trạng thái</button>
       </form>
     </section>
@@ -168,11 +166,6 @@
     {% endif %}
 
     <section class="panel">
-      <div class="panel__head"><h2>{% icon 'tag' %} Tags</h2></div>
-      <div class="panel__body">{% if tags %}<div class="tags">{% for t in tags %}<span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span>{% endfor %}</div>{% else %}<p class="small muted">Chưa gắn tag.</p>{% endif %}</div>
-    </section>
-
-    <section class="panel">
       <div class="panel__head"><h2>{% icon 'users' %} Liên hệ</h2></div>
       <dl class="kv panel__body">
         <dt>Người báo cáo</dt><dd>{% person contacts.reporter %}</dd>
@@ -180,10 +173,6 @@
         <dt>Developer</dt><dd>{% for u in contacts.developers %}{% person u %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">Chưa có</span>{% endfor %}</dd>
       </dl>
     </section>
-
-    {% if engagement_link and access.is_internal %}
-    <section class="panel"><div class="panel__body small"><span class="muted">Engagement:</span> <a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a></div></section>
-    {% endif %}
   </aside>
 </div>
 {% endblock %}

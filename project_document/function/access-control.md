@@ -49,11 +49,11 @@ Trong bảng này, **nhóm xử lý** gồm Admin, Lead có membership trên app
 |---|---|---|---|
 | Tạo mới | `draft` | Nhóm xử lý | Lưu tác giả và bản ghi trạng thái đầu tiên với `old_status = NULL`. |
 | Bất kỳ trạng thái khác đích | `draft`, `new`, `in_progress`, `in_review` | Nhóm xử lý | Chọn trạng thái và bấm **Cập nhật trạng thái**. Khi mở lại từ `fixed` hoặc `wont_fix`, kết luận và mốc đóng hiện hành được xóa. Kết luận của lần đóng xem trong lịch sử. |
-| Bất kỳ trạng thái khác đích | `fixed` hoặc `wont_fix` | Nhóm xử lý | Bắt buộc nhập **Final comment**. Lưu kết luận vào `final_comment` và lịch sử. Chỉ `fixed` đặt `fixed_at`. |
+| Bất kỳ trạng thái khác đích | `fixed` hoặc `wont_fix` | Nhóm xử lý | Bắt buộc nhập **Ghi chú**; ghi chú này là kết luận (Final comment), được lưu vào `final_comment` và lịch sử. Chỉ `fixed` đặt `fixed_at`. |
 | `new` | `in_progress` | Maintainer | Bắt đầu xử lý báo cáo được giao. |
 | `in_progress` | `in_review` | Maintainer | Đưa báo cáo được giao sang chờ kiểm tra lại. |
 
-Backend kiểm tra membership theo application, trạng thái hiện hành, quyền và điều kiện trước khi ghi. Form có một nút cập nhật, chỉ yêu cầu Final comment khi đóng báo cáo. Backend lưu trạng thái, dấu thời gian, kết luận và `vuln_status_logs` trong cùng giao dịch. Nếu revision đã thay đổi, hệ thống trả `409` và hiển thị trạng thái mới nhất.
+Backend kiểm tra membership theo application, trạng thái hiện hành, quyền và điều kiện trước khi ghi. Form có một ô Ghi chú và một nút cập nhật; ô Ghi chú chỉ bắt buộc khi đóng báo cáo và khi đó trở thành Final comment. Backend lưu trạng thái, dấu thời gian, kết luận và `vuln_status_logs` trong cùng giao dịch. Nếu revision đã thay đổi, hệ thống trả `409` và hiển thị trạng thái mới nhất.
 
 ## Kiểm tra quyền ở API
 

@@ -38,10 +38,10 @@ HEADER_FILL = "FADADD"  # light pink
 # (fill, text) per severity. The four main levels reuse the app's light-theme colours (tokens.css) so the
 # file matches what users see on screen; Info is a pale neutral so it does not compete with them.
 SEVERITY_STYLES = {
-    "critical": ("8F1D52", "FFFFFF"),
-    "high": ("D9480F", "FFFFFF"),
-    "medium": ("D2A92A", "1D1600"),
-    "low": ("2F6DB5", "FFFFFF"),
+    "critical": ("C2410C", "FFFFFF"),
+    "high": ("D2A92A", "1D1600"),
+    "medium": ("2F6DB5", "FFFFFF"),
+    "low": ("454E5B", "FFFFFF"),
     "info": ("E7E6E6", "000000"),
 }
 CELL_LIMIT = 32_767  # Excel rejects longer cell text

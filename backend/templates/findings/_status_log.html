@@ -1,0 +1,6 @@
+{# One status history entry; included by findings/detail.html. #}
+<li>
+  <div class="timeline__head">{% if log.old_status %}{% status log.old_status %} {% icon 'chevron-right' 'icon--s' %}{% endif %} {% status log.new_status %}
+    <span class="muted">{{ log.changed_by.full_name }}, {{ log.changed_at|vdatetime }}</span></div>
+  {% if log.note %}<div class="timeline__note">{{ log.note }}</div>{% endif %}
+</li>

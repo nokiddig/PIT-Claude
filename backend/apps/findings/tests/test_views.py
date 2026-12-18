@@ -1,14 +1,18 @@
 """Four cases per endpoint (AGENTS.md step 4): anonymous, out of scope (404), visible but read-only (403), allowed."""
 
 import io
+import re
+from pathlib import Path
 
+from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import load_workbook
 
 from apps.core.tests.factories import World, make_comment, make_vuln
-from apps.findings import exports
-from apps.findings.models import VulnStatus
+from apps.findings import exports, services
+from apps.findings.models import Tag, Vulnerability, VulnStatus, VulnStatusLog
 
 HOST = {"HTTP_HOST": "localhost"}
 
@@ -68,6 +72,88 @@ class DetailViewTests(ViewTestCase):
         self.assertIsNotNone(response.context["assign_form"])
 
 
+class DetailLayoutTests(ViewTestCase):
+    """Header without creation/update stamps; status history sits above the status form (DEC-29)."""
+
+    def url(self, vuln):
+        return reverse("findings:detail", args=[vuln.pk])
+
+    def test_header_meta_drops_created_and_updated(self):
+        self.as_user(self.w.lead)
+        html = self.get(self.url(self.w.new)).content.decode()
+        meta = re.search(r'<div class="vhead__meta">(.*?)</div>', html, re.S).group(1)
+        self.assertIn("Người xử lý", meta)
+        self.assertNotIn("Cập nhật", meta)
+        self.assertNotIn("bởi", meta)
+        self.assertNotIn(self.w.tester.full_name, meta)  # the reporter still shows under "Liên hệ"
+        self.assertIn(self.w.tester.full_name, html)
+
+    def meta_and_aside(self, user):
+        self.as_user(user)
+        html = self.get(self.url(self.w.new)).content.decode()
+        meta = re.search(r'<div class="vhead__meta">(.*?)</div>', html, re.S).group(1)
+        aside = re.search(r'<aside class="stack">(.*?)</aside>', html, re.S).group(1)
+        return meta, aside
+
+    def test_header_meta_shows_due_date_without_time(self):
+        due = services.due_date_from(timezone.localdate() + timezone.timedelta(days=10))
+        Vulnerability.objects.filter(pk=self.w.new.pk).update(due_date=due)
+        meta, _ = self.meta_and_aside(self.w.lead)
+        self.assertIn(f"Hạn: {timezone.localtime(due):%d/%m/%Y}", meta)
+        self.assertNotIn("23:59", meta)
+
+    def test_header_meta_holds_engagement_and_tags(self):
+        self.w.new.tags.add(Tag.objects.create(name="Xác thực", color_hex="#2b45c4"))
+        meta, aside = self.meta_and_aside(self.w.lead)
+        self.assertIn(reverse("engagements:detail", args=[self.w.engagement.pk]), meta)
+        self.assertIn(self.w.engagement.name, meta)
+        self.assertIn("Xác thực", meta)
+        self.assertNotIn(self.w.engagement.name, aside)
+        self.assertNotIn("Tags</h2>", aside)
+
+    def test_developer_meta_shows_tags_but_not_engagement_panel_info(self):
+        # Unchanged visibility: the side panel that held the engagement link was internal-only.
+        self.w.new.tags.add(Tag.objects.create(name="Thanh toán", color_hex="#17734a"))
+        meta, _ = self.meta_and_aside(self.w.viewer)
+        self.assertIn("Thanh toán", meta)
+        self.assertNotIn("Engagement:", meta)
+
+    def test_untagged_report_says_so(self):
+        meta, _ = self.meta_and_aside(self.w.lead)
+        self.assertIn("Tags: chưa gắn", " ".join(meta.split()))
+
+    def test_history_is_in_the_side_column_above_the_status_form(self):
+        self.as_user(self.w.tester)
+        html = self.get(self.url(self.w.new)).content.decode()
+        aside = html.index('<aside class="stack">')  # the page's side column, not the navigation sidebar
+        history, status = html.index('id="history"'), html.index('id="status"')
+        self.assertLess(aside, history)
+        self.assertLess(history, status)
+
+    def test_long_history_collapses_older_entries(self):
+        for i in range(6):
+            VulnStatusLog.objects.create(vulnerability=self.w.new, changed_by=self.w.tester,
+                                         old_status=VulnStatus.NEW, new_status=VulnStatus.IN_PROGRESS,
+                                         note=f"Lượt {i}")
+        self.as_user(self.w.lead)
+        response = self.get(self.url(self.w.new))
+        self.assertEqual(len(response.context["recent_logs"]), 5)
+        self.assertEqual(len(response.context["older_logs"]), 3)  # draft, publish, first loop entry
+        self.assertContains(response, "Xem 3 thay đổi trước")
+        self.assertContains(response, "Lượt 5")
+
+    def test_template_comments_do_not_leak_into_the_page(self):
+        # Django's {# #} is single-line only; a multi-line one renders as text under every form field.
+        self.as_user(self.w.lead)
+        self.assertNotContains(self.get(self.url(self.w.new)), "{#")
+
+    def test_short_history_is_not_collapsed(self):
+        self.as_user(self.w.lead)
+        response = self.get(self.url(self.w.new))
+        self.assertEqual(response.context["older_logs"], [])
+        self.assertNotContains(response, "thay đổi trước")
+
+
 class StatusViewTests(ViewTestCase):
     def url(self):
         return reverse("findings:status", args=[self.w.new.pk])
@@ -99,11 +185,30 @@ class StatusViewTests(ViewTestCase):
         response = self.post(self.url(), {"status": "in_progress", "revision": self.w.new.revision - 1})
         self.assertEqual(response.status_code, 409)
 
-    def test_missing_final_comment_returns_422_and_keeps_input(self):
+    def test_closing_without_note_returns_422_and_keeps_choice(self):
         self.as_user(self.w.tester)
-        response = self.post(self.url(), self.data("fixed", note="ghi chú giữ lại"))
+        response = self.post(self.url(), self.data("wont_fix", note="   "))
         self.assertEqual(response.status_code, 422)
-        self.assertContains(response, "ghi chú giữ lại", status_code=422)
+        form = response.context["status_form"]
+        self.assertTrue(form.has_error("note"))
+        self.assertEqual(form["status"].value(), "wont_fix")
+        self.w.new.refresh_from_db()
+        self.assertEqual(self.w.new.status, VulnStatus.NEW)
+
+    def test_closing_note_becomes_final_comment(self):
+        self.as_user(self.w.tester)
+        response = self.post(self.url(), self.data("fixed", note="Retest đạt, đã vá ở bản 2.3"))
+        self.assertEqual(response.status_code, 302)
+        self.w.new.refresh_from_db()
+        self.assertEqual(self.w.new.status, VulnStatus.FIXED)
+        self.assertEqual(self.w.new.final_comment, "Retest đạt, đã vá ở bản 2.3")
+        self.assertEqual(self.w.new.status_logs.last().note, "Retest đạt, đã vá ở bản 2.3")
+
+    def test_status_form_has_no_separate_final_comment_field(self):
+        self.as_user(self.w.tester)
+        response = self.get(reverse("findings:detail", args=[self.w.new.pk]))
+        self.assertNotIn("final_comment", response.context["status_form"].fields)
+        self.assertNotContains(response, 'name="final_comment"')
 
 
 class AssignViewTests(ViewTestCase):
@@ -363,3 +468,17 @@ class ExportLineCountTests(SimpleTestCase):
         text = "nghiêm trọng " * 6
         self.assertGreater(exports.line_count(text.upper(), 30), exports.line_count(text, 30))
         self.assertGreaterEqual(exports.line_count(text.upper(), 30, bold=True), exports.line_count(text.upper(), 30))
+
+
+class SeverityColourTests(SimpleTestCase):
+    """The Excel export repeats the light theme's severity colours; this keeps the two from drifting apart."""
+
+    def light_theme_tokens(self):
+        css = Path(finders.find("vulntrack/css/tokens.css")).read_text(encoding="utf-8")
+        block = re.search(r':root, \[data-theme="light"\] \{(.*?)\n\}', css, re.S).group(1)
+        return {m[1]: m[2].upper() for m in re.finditer(r"--sev-([a-z]+(?:-ink)?):\s*#([0-9a-fA-F]{6})", block)}
+
+    def test_excel_severity_cells_use_the_light_theme_colours(self):
+        tokens = self.light_theme_tokens()
+        for level in ("critical", "high", "medium", "low"):
+            self.assertEqual(exports.SEVERITY_STYLES[level], (tokens[level], tokens[f"{level}-ink"]), level)

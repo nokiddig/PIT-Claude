@@ -29,6 +29,7 @@ from .forms import AssignForm, CommentForm, StatusForm, UploadForm, VulnCreateFo
 from .models import CLOSED_STATUSES, SLA_DAYS, STATUS_ORDER, VulnComment, VulnStatus
 
 DIALOG_HEADER = "X-Vulntrack-Dialog"
+HISTORY_VISIBLE = 5  # status history entries shown before the rest fold away
 
 
 @login_required
@@ -127,6 +128,10 @@ def _detail_context(request, vuln, *, status_form=None, assign_form=None, commen
     if not access.is_internal:
         comments = comments.filter(is_internal=False)
         logs = logs.exclude(new_status=VulnStatus.DRAFT)  # review B-03
+    logs = list(logs)
+    # The history sits in the side column above the status form (DEC-29): the latest entries stay in view,
+    # older ones fold away so a long history does not push the form down.
+    older_logs, recent_logs = logs[:-HISTORY_VISIBLE], logs[-HISTORY_VISIBLE:]
     attachments = list(vuln.attachments.filter(deleted_at__isnull=True, is_inline=False)
                        .select_related("uploaded_by"))
     for attachment in attachments:
@@ -157,6 +162,7 @@ def _detail_context(request, vuln, *, status_form=None, assign_form=None, commen
     engagement_link = vuln.engagement if vuln.engagement and vuln.engagement.status == RecordStatus.ACTIVE else None
     return {
         "vuln": vuln, "access": access, "comments": comments, "logs": logs, "groups": groups,
+        "recent_logs": recent_logs, "older_logs": older_logs,
         "has_retest": has_retest, "has_files": has_files, "status_form": status_form, "assign_form": assign_form,
         "comment_form": comment_form, "upload_form": upload_form, "contacts": _contacts(vuln),
         "engagement_link": engagement_link, "tags": vuln.tags.all(),
@@ -242,7 +248,7 @@ def vulnerability_status(request, pk):
     data = form.cleaned_data
     try:
         vuln = services.change_status(request.user, vuln.pk, new_status=data["status"], revision=data["revision"],
-                                      note=data["note"], final_comment=data["final_comment"])
+                                      note=data["note"])
     except ConflictError as exc:
         messages.error(request, exc.message)
         return _rerender(request, vuln, 409)

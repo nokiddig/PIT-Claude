@@ -302,6 +302,8 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .vhead__code { font-size: var(--fs-m); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
 .vhead__meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; color: var(--muted); font-size: var(--fs-s); align-items: center; }
 .vhead__meta a { color: var(--ink-2); }
+.vhead__tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vhead__tags .tags { display: contents; }
 
 .track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 6px 0 4px; list-style: none; padding: 0; }
 .track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: var(--fs-xs);
@@ -340,6 +342,10 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .timeline__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-s); }
 .timeline__note { margin-top: 6px; font-size: var(--fs-s); color: var(--ink-2); white-space: pre-wrap; background: var(--surface-2);
   padding: 8px 10px; border-radius: var(--r-s); }
+/* Status history in the side column: older entries fold away above the latest ones. */
+.history-older > summary { cursor: pointer; width: fit-content; margin-bottom: 12px; font-size: var(--fs-s); color: var(--accent); }
+.history-older > summary:hover { color: var(--accent-hover); }
+.history-older[open] > summary { margin-bottom: 14px; }
 
 .comment { padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .comment--internal { background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--warn) 6%, transparent) 10px 20px); }
@@ -393,6 +399,7 @@ dialog.dialog[open] { animation: dialog-in .16s var(--ease); }
 .auth__ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
 .auth__ledger li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r); background: color-mix(in srgb, var(--auth-side-ink) 8%, transparent);
   box-shadow: inset 4px 0 0 var(--sev); font-size: var(--fs-s); }
+.auth__ledger .sevc-low { --sev: var(--auth-side-sev-low); }
 .auth__ledger b { font-variant-numeric: tabular-nums; }
 .auth__main { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; background: var(--surface); }
 .auth__main h1 { margin-bottom: 6px; }

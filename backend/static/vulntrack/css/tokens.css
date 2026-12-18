@@ -2,9 +2,10 @@
    A theme is one block of custom properties. To add a theme: add a block here and a value in
    accounts.models.Theme. Templates never hard-code colours.
 
-   Severity palettes were validated with the dataviz palette checker (CVD separation, normal-vision
-   floor, lightness band) against each theme's surface. Severity is never shown by colour alone:
-   every swatch sits next to its text label. */
+   Severity hues (DEC-28): Critical orange, High yellow, Medium blue, Low grey, Info green. Each theme
+   has its own steps, checked against its surface: badge text >= 4.5:1 (Info excepted, unchanged),
+   adjacent levels OKLab ΔE >= 15 for normal vision and >= 10 under protan/deutan/tritan simulation.
+   Severity is never shown by colour alone: every swatch sits next to its text label. */
 
 @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("../fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");
@@ -63,7 +64,9 @@
 
 /* --auth-side-*: brand panel on the sign-in pages. It stays dark in every theme: light themes use
    their ink colour, dark themes go one step below --bg (with an edge line, since the step is small).
-   Text and muted text on it are >= 5.7:1, including on the sample-report rows. */
+   Text and muted text on it are >= 5.7:1, including on the sample-report rows.
+   --auth-side-sev-low: light themes' Low grey is too dark for that panel, so its row stripe takes a
+   light grey (7.8:1 on the light-theme panel); dark themes already use the same grey. */
 
 /* Hồ sơ sáng: cool audit-paper grey, ink navy, stamp-indigo accent. */
 :root, [data-theme="light"] {
@@ -74,14 +77,15 @@
   --accent: #2b45c4; --accent-hover: #2239a8; --accent-ink: #ffffff; --accent-soft: #e3e8fb; --accent-line: #b9c4f3;
   --focus: #2b45c4;
   --ok: #17734a; --ok-soft: #e1f2e9; --warn: #9a5800; --warn-soft: #fbefd9; --danger: #b42318; --danger-soft: #fde7e5;
-  --sev-critical: #8f1d52; --sev-high: #d9480f; --sev-medium: #d2a92a; --sev-low: #2f6db5; --sev-info: #4a9b6e;
-  --sev-critical-ink: #ffffff; --sev-high-ink: #ffffff; --sev-medium-ink: #1d1600; --sev-low-ink: #ffffff; --sev-info-ink: #ffffff;
+  --sev-critical: #c2410c; --sev-high: #d2a92a; --sev-medium: #2f6db5; --sev-low: #454e5b; --sev-info: #4a9b6e;
+  --sev-critical-ink: #ffffff; --sev-high-ink: #1d1600; --sev-medium-ink: #ffffff; --sev-low-ink: #ffffff; --sev-info-ink: #ffffff;
   --shadow: 0 1px 2px rgb(20 32 51 / .06);
   --shadow-pop: 0 12px 32px rgb(20 32 51 / .18), 0 2px 6px rgb(20 32 51 / .08);
   --backdrop: rgb(20 32 51 / .45);
   --code-bg: #f1f3f7;
   --grid: none;
   --auth-side-bg: #142033; --auth-side-ink: #eceff3; --auth-side-muted: #a3afc0; --auth-side-edge: transparent;
+  --auth-side-sev-low: #aab4c1;
 }
 
 /* Phòng lab tối: graphite night shift, periwinkle accent. */
@@ -93,8 +97,8 @@
   --accent: #8aa9ff; --accent-hover: #a7beff; --accent-ink: #0f151d; --accent-soft: #232f48; --accent-line: #3c4f7c;
   --focus: #8aa9ff;
   --ok: #4cc38a; --ok-soft: #173126; --warn: #e3a64a; --warn-soft: #34281a; --danger: #ff7b72; --danger-soft: #3a1e1e;
-  --sev-critical: #c04a96; --sev-high: #d04a22; --sev-medium: #b39c33; --sev-low: #4c8edc; --sev-info: #3fa77c;
-  --sev-critical-ink: #ffffff; --sev-high-ink: #ffffff; --sev-medium-ink: #141000; --sev-low-ink: #ffffff; --sev-info-ink: #04140c;
+  --sev-critical: #d44511; --sev-high: #e8c55a; --sev-medium: #4c8edc; --sev-low: #aab4c1; --sev-info: #3fa77c;
+  --sev-critical-ink: #ffffff; --sev-high-ink: #141000; --sev-medium-ink: #0b1420; --sev-low-ink: #0f151d; --sev-info-ink: #04140c;
   --shadow: 0 1px 0 rgb(0 0 0 / .3);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
   --backdrop: rgb(0 0 0 / .6);
@@ -112,8 +116,8 @@
   --accent: #8fe3ff; --accent-hover: #b6edff; --accent-ink: #0c223d; --accent-soft: #17436b; --accent-line: #3c7aa8;
   --focus: #8fe3ff;
   --ok: #5fd3a0; --ok-soft: #123d3a; --warn: #f0b860; --warn-soft: #3a3326; --danger: #ff8f87; --danger-soft: #45262f;
-  --sev-critical: #c04a96; --sev-high: #d04a22; --sev-medium: #b39c33; --sev-low: #4c8edc; --sev-info: #3fa77c;
-  --sev-critical-ink: #ffffff; --sev-high-ink: #ffffff; --sev-medium-ink: #141000; --sev-low-ink: #ffffff; --sev-info-ink: #04140c;
+  --sev-critical: #d44511; --sev-high: #e8c55a; --sev-medium: #4c8edc; --sev-low: #aab4c1; --sev-info: #3fa77c;
+  --sev-critical-ink: #ffffff; --sev-high-ink: #141000; --sev-medium-ink: #0b1420; --sev-low-ink: #0f151d; --sev-info-ink: #04140c;
   --shadow: 0 0 0 1px rgb(143 227 255 / .06);
   --shadow-pop: 0 16px 40px rgb(3 12 24 / .6);
   --backdrop: rgb(3 12 24 / .65);
@@ -132,8 +136,8 @@
   --accent: #0030b8; --accent-hover: #00238a; --accent-ink: #ffffff; --accent-soft: #e6ebff; --accent-line: #0030b8;
   --focus: #c4007a;
   --ok: #005a2b; --ok-soft: #e3f5ea; --warn: #6b3d00; --warn-soft: #fff0d6; --danger: #9e0000; --danger-soft: #ffe5e5;
-  --sev-critical: #8f1d52; --sev-high: #c23f0c; --sev-medium: #d2a92a; --sev-low: #2f6db5; --sev-info: #3d8a5e;
-  --sev-critical-ink: #ffffff; --sev-high-ink: #ffffff; --sev-medium-ink: #000000; --sev-low-ink: #ffffff; --sev-info-ink: #ffffff;
+  --sev-critical: #b83c0b; --sev-high: #d2a92a; --sev-medium: #2f6db5; --sev-low: #404853; --sev-info: #3d8a5e;
+  --sev-critical-ink: #ffffff; --sev-high-ink: #000000; --sev-medium-ink: #ffffff; --sev-low-ink: #ffffff; --sev-info-ink: #ffffff;
   --shadow: none; --shadow-pop: 0 0 0 2px #000;
   --backdrop: rgb(0 0 0 / .6);
   --code-bg: #f0f0f0;
@@ -151,8 +155,8 @@
     --accent: #8aa9ff; --accent-hover: #a7beff; --accent-ink: #0f151d; --accent-soft: #232f48; --accent-line: #3c4f7c;
     --focus: #8aa9ff;
     --ok: #4cc38a; --ok-soft: #173126; --warn: #e3a64a; --warn-soft: #34281a; --danger: #ff7b72; --danger-soft: #3a1e1e;
-    --sev-critical: #c04a96; --sev-high: #d04a22; --sev-medium: #b39c33; --sev-low: #4c8edc; --sev-info: #3fa77c;
-    --sev-critical-ink: #ffffff; --sev-high-ink: #ffffff; --sev-medium-ink: #141000; --sev-low-ink: #ffffff; --sev-info-ink: #04140c;
+    --sev-critical: #d44511; --sev-high: #e8c55a; --sev-medium: #4c8edc; --sev-low: #aab4c1; --sev-info: #3fa77c;
+    --sev-critical-ink: #ffffff; --sev-high-ink: #141000; --sev-medium-ink: #0b1420; --sev-low-ink: #0f151d; --sev-info-ink: #04140c;
     --shadow: 0 1px 0 rgb(0 0 0 / .3);
     --shadow-pop: 0 16px 40px rgb(0 0 0 / .55);
     --backdrop: rgb(0 0 0 / .6);

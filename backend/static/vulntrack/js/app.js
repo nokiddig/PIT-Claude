@@ -83,9 +83,10 @@
     const select = form.querySelector('select[name="status"]');
     if (!select) return;
     const value = select.value;
+    // Closing makes the note mandatory (it becomes the Final comment); tell assistive tech too.
     const closing = value === "fixed" || value === "wont_fix";
-    const fc = form.querySelector("[data-final-comment]");
-    if (fc) fc.hidden = !closing;
+    const note = form.querySelector('textarea[name="note"]');
+    if (note) note.setAttribute("aria-required", String(closing));
     form.querySelectorAll("[data-warn-when]").forEach((el) => {
       el.hidden = el.dataset.warnWhen.split(" ").indexOf(value) === -1;
     });

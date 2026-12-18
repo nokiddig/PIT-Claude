@@ -15,7 +15,7 @@ from apps.core.markdown import attachment_ids
 from apps.core.permissions import AppAccess
 from apps.engagements.models import Engagement
 
-from .models import CLOSED_STATUSES, Tag, VulnComment, Vulnerability, VulnStatus, VulnStatusLog
+from .models import CLOSED_STATUSES, CLOSING_NOTE_REQUIRED, Tag, VulnComment, Vulnerability, VulnStatus, VulnStatusLog
 
 CONTENT_FIELDS = ("description", "technical_details", "poc", "impact", "recommendation")
 
@@ -152,7 +152,8 @@ def update_report(actor, vuln_id, *, revision, data, tag_ids=(), new_tags=()):
     return vuln
 
 
-def change_status(actor, vuln_id, *, new_status, revision, note="", final_comment=""):
+def change_status(actor, vuln_id, *, new_status, revision, note=""):
+    """Move a report to another status. Closing requires `note`, which becomes the Final comment (DEC-09)."""
     with transaction.atomic():
         actor = _reload_actor(actor)
         vuln, access = _lock_vulnerability(actor, vuln_id)
@@ -166,25 +167,21 @@ def change_status(actor, vuln_id, *, new_status, revision, note="", final_commen
         old_status = vuln.status
         note = (note or "").strip()
         if new_status in CLOSED_STATUSES:
-            final_comment = (final_comment or "").strip()
-            if not final_comment:
-                raise BusinessRuleError("Nhập Final comment khi đóng báo cáo.", field="final_comment")
-            vuln.final_comment = final_comment
+            if not note:
+                raise BusinessRuleError(CLOSING_NOTE_REQUIRED, field="note")
+            vuln.final_comment = note
             vuln.closed_at = now
             vuln.fixed_at = now if new_status == VulnStatus.FIXED else None
-            log_note = final_comment if not note else f"{final_comment}\n\n{note}"
-        else:
-            if old_status in CLOSED_STATUSES:
-                vuln.final_comment = ""
-                vuln.fixed_at = None
-                vuln.closed_at = None
-            log_note = note
+        elif old_status in CLOSED_STATUSES:
+            vuln.final_comment = ""
+            vuln.fixed_at = None
+            vuln.closed_at = None
         vuln.status = new_status
         _touch(vuln)
         vuln.save()
         VulnStatusLog.objects.create(
             vulnerability=vuln, changed_by=actor, old_status=old_status, new_status=new_status,
-            note=log_note, changed_at=now,
+            note=note, changed_at=now,
         )
     return vuln
 

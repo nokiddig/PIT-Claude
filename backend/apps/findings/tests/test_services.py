@@ -55,16 +55,23 @@ class ChangeStatusTests(TestCase):
             services.change_status(self.w.tester, self.w.new.pk, new_status="in_progress",
                                    revision=self.w.new.revision + 1)
 
-    def test_closing_requires_final_comment_and_sets_timestamps(self):
-        with self.assertRaises(BusinessRuleError):
-            self.change(self.w.tester, self.w.new, VulnStatus.FIXED, final_comment="  ")
-        vuln = self.change(self.w.tester, self.w.new, VulnStatus.FIXED, final_comment="Retest đạt")
+    def test_closing_requires_a_note_that_becomes_the_final_comment(self):
+        # DEC-09: one note field; when closing it is mandatory and is the report's conclusion.
+        with self.assertRaises(BusinessRuleError) as caught:
+            self.change(self.w.tester, self.w.new, VulnStatus.FIXED, note="  ")
+        self.assertEqual(caught.exception.field, "note")
+        vuln = self.change(self.w.tester, self.w.new, VulnStatus.FIXED, note=" Retest đạt ")
+        self.assertEqual(vuln.final_comment, "Retest đạt")
         self.assertIsNotNone(vuln.closed_at)
         self.assertIsNotNone(vuln.fixed_at)
         self.assertEqual(vuln.status_logs.last().note, "Retest đạt")
 
+    def test_note_is_optional_when_not_closing(self):
+        vuln = self.change(self.w.maint, self.w.new, VulnStatus.IN_PROGRESS)
+        self.assertEqual((vuln.final_comment, vuln.status_logs.last().note), ("", ""))
+
     def test_reopening_clears_closure(self):
-        self.change(self.w.tester, self.w.new, VulnStatus.WONT_FIX, final_comment="Chấp nhận rủi ro")
+        self.change(self.w.tester, self.w.new, VulnStatus.WONT_FIX, note="Chấp nhận rủi ro")
         vuln = self.change(self.w.lead, self.w.new, VulnStatus.IN_PROGRESS)
         self.assertEqual(vuln.final_comment, "")
         self.assertIsNone(vuln.closed_at)
@@ -77,7 +84,7 @@ class ChangeStatusTests(TestCase):
 
     def test_maintainer_cannot_skip_to_fixed(self):
         with self.assertRaises(PermissionDenied):
-            self.change(self.w.maint, self.w.new, VulnStatus.FIXED, final_comment="xong")
+            self.change(self.w.maint, self.w.new, VulnStatus.FIXED, note="xong")
 
     def test_developer_cannot_reach_a_draft(self):
         with self.assertRaises(Http404):

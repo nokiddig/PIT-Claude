@@ -5,7 +5,7 @@ from django import forms
 
 from apps.attachments.models import AttachmentSection
 
-from .models import CLOSED_STATUSES, Severity, Tag, VulnStatus
+from .models import CLOSED_STATUSES, CLOSING_NOTE_REQUIRED, Severity, Tag, VulnStatus
 
 CVSS_VECTOR_RE = re.compile(r"^CVSS:(3\.[01]|4\.0)/[A-Za-z]{1,3}:[A-Za-z]{1,3}(/[A-Za-z]{1,3}:[A-Za-z]{1,3})*$")
 
@@ -112,10 +112,11 @@ class VulnEditForm(TagFieldsMixin):
 class StatusForm(forms.Form):
     revision = forms.IntegerField(widget=forms.HiddenInput)
     status = forms.ChoiceField(label="Trạng thái mới")
-    final_comment = forms.CharField(label="Final comment", required=False, widget=forms.Textarea(attrs={"rows": 3}),
-                                    help_text="Bắt buộc khi chuyển sang Fixed hoặc Won't fix.")
-    note = forms.CharField(label="Ghi chú", required=False, widget=forms.Textarea(attrs={"rows": 2}),
-                           help_text="Lưu vào lịch sử trạng thái, VD: lý do retest không đạt.")
+    # DEC-09: one note field. Closing (Fixed, Won't fix) makes it mandatory and it becomes the Final comment.
+    note = forms.CharField(label="Ghi chú", required=False, widget=forms.Textarea(attrs={"rows": 3}),
+                           help_text="Bắt buộc khi chuyển sang Fixed hoặc Won't fix: ghi chú này là kết luận "
+                                     "(Final comment) của báo cáo. Các trạng thái khác không bắt buộc. "
+                                     "Mọi ghi chú được lưu vào lịch sử trạng thái.")
 
     def __init__(self, *args, targets, **kwargs):
         super().__init__(*args, **kwargs)
@@ -124,8 +125,8 @@ class StatusForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if data.get("status") in CLOSED_STATUSES and not (data.get("final_comment") or "").strip():
-            self.add_error("final_comment", "Nhập Final comment khi đóng báo cáo.")
+        if data.get("status") in CLOSED_STATUSES and not (data.get("note") or "").strip():
+            self.add_error("note", CLOSING_NOTE_REQUIRED)
         return data
 
 
