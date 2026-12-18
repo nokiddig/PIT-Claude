@@ -120,7 +120,8 @@ def _font_css(used: dict[int, set[int]]) -> str:
             if not cps:
                 continue
             remaining.difference_update(cps)
-            font = TTFont(face.path)
+            # Keep the font's own timestamp so rebuilding an unchanged diagram leaves the file byte-identical.
+            font = TTFont(face.path, recalcTimestamp=False)
             options = subset.Options()
             options.flavor = "woff2"
             options.name_IDs = ["*"]  # keep the copyright and OFL licence records

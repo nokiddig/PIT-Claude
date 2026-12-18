@@ -17,6 +17,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # keep project_document free of __pycache__
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from erd import erd  # noqa: E402
 from vtdiagram import (  # noqa: E402
     FAINT,
     INK,
@@ -147,15 +148,17 @@ USE_CASES = {
     "left": [
         ("guest", "Tài khoản (khách)", [
             (uc("Đăng ký tài khoản"), uc("Xác minh email", link=False), "«include»"),
+            # Signing in is what a guest does to become a user, so it cannot sit with the signed-in group.
+            uc("Đăng nhập"),
             uc("Đặt mật khẩu từ lời mời của Admin"),
             uc("Quên và đặt lại mật khẩu"),
         ]),
-        ("developer", "Developer", [
+        ("developer", "Sửa lỗi được giao (Developer)", [
             uc("Cập nhật tiến độ báo cáo được giao",
                sub="bắt đầu xử lý, gửi kiểm tra lại;\nchỉ dev_maintainer được giao"),
         ]),
         ("user", "Mọi người dùng đã đăng nhập", [
-            uc("Đăng nhập, đăng xuất"),
+            uc("Đăng xuất"),
             uc("Cập nhật hồ sơ, đổi mật khẩu"),
             uc("Chọn giao diện và mật độ"),
             uc("Xem trang chủ tổng quan"),
@@ -196,7 +199,7 @@ USE_CASES = {
 
 ACTOR_NOTES = {
     "guest": "chưa đăng nhập",
-    "user": "mọi vai trò",
+    "user": "tác nhân trừu tượng",
     "developer": "có membership",
     "admin": "toàn hệ thống",
     "lead": "có membership",
@@ -209,8 +212,9 @@ def use_case() -> Canvas:
     c = Canvas(W, 0, "Sơ đồ use case Vulntrack")
     c.header(
         "Sơ đồ use case",
-        "Mũi tên tam giác rỗng là quan hệ kế thừa: vai trò con làm được mọi use case của vai trò cha. Vì vậy "
-        "Admin bao trùm Lead, Lead bao trùm Pentester, và mọi vai trò đều có các use case dùng chung.",
+        "Mũi tên tam giác rỗng là quan hệ kế thừa: vai trò con làm được mọi use case của vai trò cha. Admin bao "
+        "trùm Lead, Lead bao trùm Pentester.\nNgười dùng là tác nhân trừu tượng gom các use case chung, không "
+        "phải một vai trò: mỗi tài khoản là Developer, Pentester, Lead hoặc Admin.",
     )
     bx0, bx1, by0 = 205, 1375, 150
     packages = {"left": (230, 780), "right": (800, 1350)}
@@ -297,7 +301,8 @@ def use_case() -> Canvas:
     inherits([(admin.x, admin.y + 80), lead.head_top])
     inherits([(lead.x, lead.y + 80), pent.head_top])
     route_y = bottom + 34
-    inherits([(pent.x, pent.y + 80), (pent.x, route_y), (40, route_y), (40, user.y), (user.x - 24, user.y)])
+    # x=24 keeps the climb clear of the abstract actor's caption.
+    inherits([(pent.x, pent.y + 80), (pent.x, route_y), (24, route_y), (24, user.y), (user.x - 24, user.y)])
 
     ly = route_y + 52
     inherits([(60, ly), (118, ly)])
@@ -659,6 +664,7 @@ DIAGRAMS = {
     "03-business-flow": business_flow,
     "04-vulnerability-lifecycle": lifecycle,
     "05-account-access-flow": access_flow,
+    "06-database-erd": erd,
 }
 
 

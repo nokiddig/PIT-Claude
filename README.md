@@ -13,11 +13,11 @@ make up      # tạo .env từ .env.example nếu chưa có, build và chạy db
 make seed    # nạp dữ liệu mẫu (thay dữ liệu mẫu cũ, không đụng dữ liệu khác)
 ```
 
-| Dịch vụ | Địa chỉ |
-|---|---|
-| Ứng dụng | http://localhost:8000 |
-| Mailpit (xem email xác minh, mời, đặt lại mật khẩu) | http://localhost:8025 |
-| PostgreSQL 17 | `127.0.0.1:55433`, user/db `vulntrack` |
+| Dịch vụ                                                  | Địa chỉ                                 |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| Ứng dụng                                                 | http://localhost:8000                      |
+| Mailpit (xem email xác minh, mời, đặt lại mật khẩu) | http://localhost:8025                      |
+| PostgreSQL 17                                              | `127.0.0.1:55433`, user/db `vulntrack` |
 
 Mã nguồn `./backend` được mount vào container và web chạy bằng server phát triển của Django, nên sửa Python, template, CSS/JS đều có hiệu lực khi tải lại trang. Image dùng cho triển khai chạy gunicorn.
 
@@ -34,16 +34,16 @@ Các trường hợp nên thử:
 
 ## Lệnh thường dùng
 
-| Lệnh | Tác dụng |
-|---|---|
-| `make up` / `make down` | Chạy / dừng (giữ dữ liệu) |
-| `make seed` | Nạp lại dữ liệu mẫu |
-| `make test` | Toàn bộ test trên PostgreSQL |
-| `make lint` / `make check` | Ruff / Django check + kiểm tra migration còn thiếu |
+| Lệnh                                          | Tác dụng                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `make up` / `make down`                    | Chạy / dừng (giữ dữ liệu)                                                      |
+| `make seed`                                  | Nạp lại dữ liệu mẫu                                                            |
+| `make test`                                  | Toàn bộ test trên PostgreSQL                                                     |
+| `make lint` / `make check`                 | Ruff / Django check + kiểm tra migration còn thiếu                               |
 | `make migrations ARGS="<app> --name <tên>"` | Sinh migration (chạy bằng UID của bạn để file ghi được vào `./backend`) |
-| `make migrate` | Áp dụng migration |
-| `make shell` / `make psql` / `make logs` | Django shell / psql / log web |
-| `make backup` | Sao lưu database và minh chứng vào `./backups` |
+| `make migrate`                               | Áp dụng migration                                                                 |
+| `make shell` / `make psql` / `make logs` | Django shell / psql / log web                                                       |
+| `make backup`                                | Sao lưu database và minh chứng vào `./backups`                                |
 
 ## Triển khai
 
@@ -70,11 +70,11 @@ docker compose exec -T web tar -C /data/private -xzf - < vulntrack-files-<thời
 
 ## Tài liệu
 
-| Tài liệu | Nội dung |
-|---|---|
-| [project_document/function/](project_document/function/) | Đặc tả nghiệp vụ, quyền, trang, tiêu chí nghiệm thu |
-| [review/01-functional-review.md](project_document/review/01-functional-review.md) | Điểm chưa hợp lý và use case cần bổ sung |
-| [review/02-architecture-assessment.md](project_document/review/02-architecture-assessment.md) | Đánh giá kiến trúc cho quy mô 5–10 người dùng đồng thời |
-| [review/03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) | Quyết định đã chốt (DEC-xx) và schema thật |
-| [project_document/diagrams/](project_document/diagrams/README.md) | Sơ đồ ngữ cảnh, use case, luồng nghiệp vụ, vòng đời trạng thái, luồng tài khoản và kiểm tra quyền |
-| [AGENTS.md](AGENTS.md) | Quy tắc bắt buộc cho AI agent và người đóng góp |
+| Tài liệu                                                                                     | Nội dung                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [project_document/function/](project_document/function/)                                        | Đặc tả nghiệp vụ, quyền, trang, tiêu chí nghiệm thu                                                                                   |
+| [review/01-functional-review.md](project_document/review/01-functional-review.md)               | Điểm chưa hợp lý và use case cần bổ sung                                                                                               |
+| [review/02-architecture-assessment.md](project_document/review/02-architecture-assessment.md)   | Đánh giá kiến trúc cho quy mô 5–10 người dùng đồng thời                                                                           |
+| [review/03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) | Quyết định đã chốt (DEC-xx) và schema thật                                                                                             |
+| [project_document/diagrams/](project_document/diagrams/README.md)                               | Sơ đồ ngữ cảnh, use case, luồng nghiệp vụ, vòng đời trạng thái, luồng tài khoản và kiểm tra quyền, quan hệ dữ liệu (ERD) |
+| [AGENTS.md](AGENTS.md)                                                                          | Quy tắc bắt buộc cho AI agent và người đóng góp                                                                                       |

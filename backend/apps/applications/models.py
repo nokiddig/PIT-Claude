@@ -13,9 +13,9 @@ app_code_validator = RegexValidator(
 
 
 class Criticality(models.TextChoices):
-    TIER1 = "tier1", "Tier 1 · Rất quan trọng"
-    TIER2 = "tier2", "Tier 2 · Quan trọng"
-    TIER3 = "tier3", "Tier 3 · Thấp"
+    TIER1 = "tier1", "Rất quan trọng"
+    TIER2 = "tier2", "Quan trọng"
+    TIER3 = "tier3", "Bình thường"
 
 
 class RecordStatus(models.TextChoices):
