@@ -92,6 +92,7 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 | `accounts/0002_username_immutable` | Trigger chặn đổi `username` (RunSQL, có `reverse_sql`) |
 | `findings/0002_engagement_composite_fk` | FK ghép engagement/application, CHECK `jsonb_typeof(affected_assets) = 'array'` |
 | `findings/0003_drop_duplicate_engagement_index` | Bỏ index tự sinh trùng với `idx_vulns_engagement` |
+| `applications/0002_alter_application_criticality` | Đổi nhãn hiển thị của mức quan trọng. Chỉ cập nhật trạng thái Django, không chạy SQL |
 
 ---
 

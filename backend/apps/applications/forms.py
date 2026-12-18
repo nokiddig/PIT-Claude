@@ -11,19 +11,24 @@ class ApplicationForm(forms.ModelForm):
             "app_code": "Mã application", "name": "Tên", "description": "Mô tả",
             "owner_team": "Đội phụ trách", "criticality": "Mức quan trọng",
         }
-        help_texts = {"app_code": "2–20 ký tự in hoa, dùng làm tiền tố mã báo cáo (VD: PAY → PAY-001). "
-                                  "Không đổi được sau khi tạo."}
+        help_texts = {"app_code": "2–20 ký tự: chữ, số, gạch dưới hoặc gạch ngang; chữ thường tự chuyển thành in hoa. "
+                                  "Dùng làm tiền tố mã báo cáo (VD: PAY → PAY-001), không đổi được sau khi tạo."}
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["criticality"].choices = Criticality.choices
-        if self.instance.pk:
-            self.fields["app_code"].disabled = True
+        if not self.creating:
+            self.fields["app_code"].disabled = True  # DEC-12: the code is already the prefix of report codes
+
+    @property
+    def creating(self):
+        # Not `instance.pk`: the UUID default gives an unsaved Application a pk too.
+        return self.instance._state.adding
 
     def clean_app_code(self):
         code = (self.cleaned_data.get("app_code") or "").strip().upper()
-        if not self.instance.pk and Application.objects.filter(app_code__iexact=code).exists():
+        if self.creating and Application.objects.filter(app_code__iexact=code).exists():
             raise forms.ValidationError("Mã application đã tồn tại.")
         return code
 
