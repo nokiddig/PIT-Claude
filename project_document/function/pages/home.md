@@ -9,6 +9,11 @@
 | Pentester | Xem tổng quan và mở chi tiết engagement theo membership. |
 | Developer | Xem và mở các applications được cấp quyền, báo cáo đã công bố gần đây và báo cáo được giao cho mình. Mở danh sách kết quả theo application hoặc bộ lọc «Được giao cho tôi». |
 
+## Bố cục cho nhóm nội bộ
+
+- Trên cùng là tổng quan báo cáo đã công bố chưa đóng theo mức độ, kèm số báo cáo quá hạn.
+- Bên dưới theo thứ tự: **Quá hạn**, **Chờ retest**, **Nháp gần đây**, **Engagement đang diễn ra** (DEC-30). Mỗi danh sách hiện tối đa 6 mục, có liên kết "Tất cả" tới danh sách đầy đủ; Quá hạn mở [Tìm kiếm](search.md) với bộ lọc quá hạn.
+
 ## Engagements cho nhóm nội bộ
 
 - Danh sách tổng quan gồm tên engagement, mã application, ngày bắt đầu và liên kết vào chi tiết. Dùng [Engagements](engagements.md) trên thanh bên để mở danh sách đầy đủ.

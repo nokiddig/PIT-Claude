@@ -51,9 +51,7 @@ def home(request):
     if user.is_internal:
         context.update({
             "drafts": base.filter(status=VulnStatus.DRAFT).order_by("-updated_at")[:6],
-            "draft_count": vulns.filter(status=VulnStatus.DRAFT).count(),
             "review_queue": base.filter(status=VulnStatus.IN_REVIEW).order_by("due_date", "-updated_at")[:6],
-            "review_count": vulns.filter(status=VulnStatus.IN_REVIEW).count(),
             "overdue": base.filter(overdue_q()).order_by("due_date")[:6],
             "running_engagements": visible_engagements(user)
             .filter(start_date__lte=today)

@@ -61,6 +61,7 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 | DEC-27 | CSP `default-src 'self'`; không script/style/handler inline. Ngoại lệ duy nhất: thuộc tính `style` chỉ đặt biến CSS (`--tag`, `--n`) cho màu tag và độ dài đoạn biểu đồ. | AGENTS.md §4.4 |
 | DEC-28 | Giao diện chọn theo tài khoản: chủ đề `system` / `light` (Hồ sơ sáng) / `dark` (Phòng lab tối) / `blueprint` (Bản vẽ) / `contrast` (Tương phản cao) và mật độ `comfortable` / `compact`. Thêm chủ đề = một khối `[data-theme]` trong `tokens.css` + một lựa chọn trong `accounts.models.Theme`. Màu mức độ (đổi 2026-12-18 theo yêu cầu chủ dự án): **Critical cam, High vàng, Medium xanh dương, Low xám, Info xanh lá** (Info giữ nguyên). Mỗi theme có sắc độ riêng trong `tokens.css`, đã kiểm tra trên nền của theme đó: chữ trên nhãn màu ≥ 4.5:1 (trừ Info, giữ như cũ), hai mức liền kề cách nhau ΔE OKLab ≥ 15 với mắt thường và ≥ 10 khi mô phỏng mù màu đỏ, lục, lam. Ô mức độ trong file Excel dùng màu của theme sáng (test giữ hai nơi khớp nhau). Mức độ luôn có nhãn chữ, không chỉ dùng màu. | AC-25, AC-26 |
 | DEC-29 | Trang chi tiết Vulnerability: phần đầu trang chỉ còn trạng thái, người xử lý, hạn (chỉ ngày, không giờ), engagement (liên kết, chỉ vai trò nội bộ, như ô cũ ở cột phải) và tags; ngày tạo, người tạo và thời điểm cập nhật đã có trong lịch sử trạng thái và mục Liên hệ. **Lịch sử trạng thái** nằm ở cột phải, ngay trên **Đổi trạng thái**; chỉ hiện 5 thay đổi gần nhất, các thay đổi cũ hơn gộp trong mục "Xem N thay đổi trước" (không cần JavaScript). | Yêu cầu người dùng 2026-12-18 | `templates/findings/detail.html`, `findings.views._detail_context` (`HISTORY_VISIBLE`) |
+| DEC-30 | Trang chủ của nhóm nội bộ (Admin, Lead, Pentester): bỏ khối **Hàng chờ của nhóm** (ba ô đếm nháp, chờ retest, quá hạn). Tổng quan theo mức độ chiếm cả hàng; bên dưới theo thứ tự **Quá hạn**, **Chờ retest**, **Nháp gần đây**, rồi **Engagement đang diễn ra**. Mỗi danh sách hiện tối đa 6 mục và có liên kết "Tất cả"; mục Quá hạn dẫn tới Tìm kiếm với bộ lọc quá hạn (thay cho ô đếm đã bỏ). Trang chủ Developer không đổi. | Yêu cầu người dùng 2026-12-18 | `templates/core/home_internal.html`, `core.views.home` |
 
 ---
 
@@ -104,6 +105,6 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 | D-02 Hủy bản nháp tạo nhầm | Chưa có. Tạm thời chuyển `Won't fix` kèm Final comment "Tạo nhầm". |
 | D-04 Thông báo (được giao việc, đổi trạng thái) | Chưa có email nghiệp vụ; chỉ có email tài khoản (xác minh, mời, đặt lại mật khẩu). |
 | D-07 Liên kết báo cáo trùng/tái xuất hiện | Chưa có. |
-| D-11 Dashboard số liệu theo thời gian | Mới có tổng quan báo cáo mở theo mức độ và các hàng chờ ở trang chủ. |
+| D-11 Dashboard số liệu theo thời gian | Mới có tổng quan báo cáo mở theo mức độ và các danh sách Quá hạn, Chờ retest, Nháp gần đây ở trang chủ (DEC-30). |
 | D-12 Xuất Excel theo application/bộ lọc | Chưa có; chỉ theo engagement (DEC-23). |
 | D-13 Thao tác hàng loạt | Chưa có. |

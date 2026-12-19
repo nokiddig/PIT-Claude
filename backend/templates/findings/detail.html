@@ -10,7 +10,7 @@
 <div class="classbar sevc-{{ vuln.severity }}">
   <span class="classbar__item"><span>Mức độ</span> {{ vuln.get_severity_display }}</span>
   {% if vuln.cvss_score is not None %}<span class="classbar__item"><span>CVSS</span> {{ vuln.cvss_score }}</span>{% endif %}
-  <span class="classbar__item"><span>Application</span> {{ vuln.application.app_code }}</span>
+  <span class="classbar__item"><span>Application</span> {{ vuln.application.app_code }} - {{ vuln.application.name }}</span>
   {% if vuln.is_draft %}<span class="classbar__draft">{% icon 'eye-off' 'icon--s' %} Bản nháp, Developer chưa thấy</span>{% endif %}
 </div>
 <header class="vhead">
@@ -30,10 +30,10 @@
   </ol>
   {% endwith %}
   <div class="vhead__meta">
-    {% status vuln.status %}
+    <span>Trạng thái: {%status vuln.status %}</span>
     <span>Người xử lý: {% if vuln.assigned_to %}{% person vuln.assigned_to %}{% else %}<strong>chưa phân công</strong>{% endif %}</span>
     <span{% if vuln.is_overdue %} class="overdue"{% endif %}>Hạn: {% if vuln.due_date %}{{ vuln.due_date|vdate }}{% if vuln.is_overdue %} (quá hạn){% endif %}{% else %}chưa đặt{% endif %}</span>
-    {% if engagement_link and access.is_internal %}<span>Engagement: <a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a></span>{% endif %}
+    {% if engagement_link and access.is_internal %}<span>Đợt kiểm thử: <a href="{% url 'engagements:detail' engagement_link.pk %}">{{ engagement_link.name }}</a></span>{% endif %}
     <span class="vhead__tags">Tags: {% if tags %}<span class="tags">{% for t in tags %}<span class="tag" style="--tag: {{ t.color_hex }}">{{ t.name }}</span>{% endfor %}</span>{% else %}chưa gắn{% endif %}</span>
   </div>
 </header>
@@ -82,11 +82,12 @@
       {% if upload_form %}
       <form class="panel__foot upload-row" method="post" enctype="multipart/form-data" action="{% url 'findings:upload' vuln.pk %}">
         {% csrf_token %}
-        <div class="field"><label for="up-file">Tệp</label><input id="up-file" type="file" name="file" required></div>
+        <div class="field"><label for="up-file">Tệp</label><input id="up-file" type="file" name="file" required>
+                <p class="small muted span-all">PNG, JPEG, GIF, WebP, PDF, ZIP, MP4 hoặc tệp văn bản, tối đa {{ max_upload_mb }} MB. Loại tệp được xác định theo nội dung.</p>
+        </div>
         <div class="field"><label for="up-section">Mục</label>
           <select id="up-section" name="section">{% for v, l in upload_form.fields.section.choices %}<option value="{{ v }}"{% if v == 'retest_evidence' and vuln.status == 'in_review' %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
         <button class="btn" type="submit">{% icon 'upload' 'icon--s' %} Tải lên</button>
-        <p class="small muted span-all">PNG, JPEG, GIF, WebP, PDF, ZIP, MP4 hoặc tệp văn bản, tối đa {{ max_upload_mb }} MB. Loại tệp được xác định theo nội dung, không theo đuôi.</p>
       </form>
       {% endif %}
     </section>

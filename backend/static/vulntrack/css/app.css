@@ -261,6 +261,8 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 
 /* ------------------------------------------------------------------ dashboard */
 .overview { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
+/* The internal home has only the severity panel here; let it take the full row. */
+.overview > :only-child { grid-column: 1 / -1; }
 .figure { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .figure__value { font-size: var(--fs-xxl); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
 .figure__label { color: var(--muted); }
@@ -275,12 +277,6 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .sevlist a { color: inherit; }
 .sevlist a:hover { text-decoration: none; }
 .sevlist__n { font-size: var(--fs-l); font-weight: 600; font-variant-numeric: tabular-nums; }
-.queues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.queue { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink); }
-.queue:hover { border-color: var(--accent-line); text-decoration: none; }
-.queue__n { font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
-.queue--danger .queue__n { color: var(--danger); }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); min-width: 0; }
 .list li:last-child { border-bottom: 0; }
@@ -508,7 +504,7 @@ dialog.dialog[open] { animation: dialog-in .16s var(--ease); }
   .shell.nav-open .sidebar { transform: none; }
   .topbar { padding: 10px 16px; }
   .content { padding: 18px 16px 48px; }
-  .cols, .cols--3, .form-grid, .form-grid--3, .queues { grid-template-columns: minmax(0, 1fr); }
+  .cols, .cols--3, .form-grid, .form-grid--3 { grid-template-columns: minmax(0, 1fr); }
   .sevlist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filters__q { grid-column: auto; }
   .auth { grid-template-columns: minmax(0, 1fr); }
