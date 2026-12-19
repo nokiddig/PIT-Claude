@@ -8,7 +8,7 @@
     <p><span class="chip">{{ app.get_criticality_display }}</span>{% if app.owner_team %} <span class="muted">Đội phụ trách: {{ app.owner_team }}</span>{% endif %}</p>
   </div>
   <div class="actions">
-    {% if user.is_admin %}<a class="btn" href="{% url 'vtadmin:app_edit' app.pk %}">{% icon 'edit' %} Sửa thông tin</a>{% endif %}
+    {% if access.can_edit_application %}<a class="btn" href="{% url 'applications:edit' app.pk %}">{% icon 'edit' %} Sửa thông tin</a>{% endif %}
     {% if access.can_manage_engagements %}<a class="btn" href="{% url 'applications:engagement_create' app.pk %}">{% icon 'flag' %} Tạo engagement</a>{% endif %}
     {% if access.can_create_vulnerability %}<a class="btn btn--primary" href="{% url 'findings:create' %}?application={{ app.pk }}" data-open-create data-dialog-url="{% url 'findings:create' %}?application={{ app.pk }}">{% icon 'plus' %} Tạo Vulnerability</a>{% endif %}
   </div>

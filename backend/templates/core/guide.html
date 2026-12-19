@@ -1,0 +1,247 @@
+{% extends layout %}
+{% block title %}Quick Guide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-head__text">
+    <h1>Quick Guide</h1>
+    <p>Hướng dẫn nhanh cho người mới: đăng nhập, vai trò, vòng đời một báo cáo lỗ hổng và các việc làm hằng ngày trên Vulntrack.</p>
+  </div>
+</div>
+
+{% if your_role %}
+<p class="guide-you">{% icon 'user' 'icon--s' %} <span>Bạn đang dùng vai trò <strong>{{ user.get_global_role_display }}</strong>.{% if your_role != 'admin' %} <a href="#role-{{ your_role }}">Xem việc của vai trò này</a>.{% endif %}</span></p>
+{% endif %}
+
+<div class="guide">
+  <nav class="guide__toc" aria-label="Mục lục hướng dẫn">
+    <ol>
+      <li><a href="#guide-start">Bắt đầu</a></li>
+      <li><a href="#guide-roles">Vai trò</a></li>
+      <li><a href="#guide-screen">Màn hình làm việc</a></li>
+      <li><a href="#guide-lifecycle">Vòng đời báo cáo</a></li>
+      <li><a href="#guide-tasks">Việc thường làm</a></li>
+      <li><a href="#guide-content">Nội dung, minh chứng, bình luận</a></li>
+      <li><a href="#guide-messages">Các trường hợp thường gặp</a></li>
+      <li><a href="#guide-safety">Lưu ý bảo mật</a></li>
+    </ol>
+  </nav>
+
+  <div class="guide__body">
+    <section class="panel guide-section" id="guide-start" aria-labelledby="guide-start-h">
+      <div class="panel__head"><h2 id="guide-start-h">{% icon 'flag' %} Bắt đầu</h2></div>
+      <div class="panel__body prose">
+        <p>Vulntrack lưu các lỗ hổng tìm thấy khi kiểm thử, theo từng application: lập báo cáo, lưu minh chứng, phân công sửa lỗi, kiểm tra lại (retest) và xuất Excel theo đợt kiểm thử.</p>
+        <dl class="guide-terms">
+          <dt>Application</dt><dd>Hệ thống được kiểm thử: web, server hoặc mobile app. Bạn chỉ thấy application mà mình là thành viên.</dd>
+          <dt>Engagement</dt><dd>Một đợt kiểm thử của một application, có phạm vi, ngày bắt đầu và ngày kết thúc.</dd>
+          <dt>Vulnerability</dt><dd>Một báo cáo lỗ hổng, có mã dạng <code>PAY-012</code>, mức độ, nội dung, minh chứng và lịch sử trạng thái.</dd>
+          <dt>Thành viên</dt><dd>Quyền của bạn trên từng application, do Admin hoặc Lead cấp. Không là thành viên thì không thấy dữ liệu của application đó.</dd>
+        </dl>
+
+        <h3>Đăng nhập</h3>
+        <ol>
+          <li>Mở trang <a href="{% url 'accounts:login' %}">Đăng nhập</a>, nhập tên đăng nhập hoặc email đã xác minh, rồi nhập mật khẩu.</li>
+          <li>Nhập sai 10 lần trong 15 phút thì đăng nhập bị khóa tạm. Chờ hết thời gian hoặc dùng <strong>Quên mật khẩu?</strong> để đặt lại qua email.</li>
+          <li>Phiên đăng nhập kéo dài tối đa 12 giờ. Khi tài khoản bị vô hiệu hóa hoặc đổi email, các phiên cũ bị đăng xuất.</li>
+        </ol>
+
+        <h3>Chưa có tài khoản</h3>
+        <ul>
+          <li>Admin tạo tài khoản cho bạn: bạn nhận email có liên kết đặt mật khẩu, hiệu lực 72 giờ. Đặt mật khẩu xong là email được xác minh.</li>
+          {% if registration_open %}
+          <li>Hoặc tự <a href="{% url 'accounts:register' %}">đăng ký bằng email</a>: nhập họ tên, tên đăng nhập, email và mật khẩu từ 8 ký tự, rồi bấm liên kết xác minh trong email. Tên đăng nhập không đổi được sau khi tạo.</li>
+          <li>Tài khoản tự đăng ký là <strong>Developer</strong> và chưa thấy application nào. Liên hệ phòng Hệ thống &amp; Hạ tầng để được xác nhận và thêm vào application cần làm.</li>
+          {% else %}
+          <li>Hệ thống không mở đăng ký tự do. Liên hệ phòng Hệ thống &amp; Hạ tầng để được cấp tài khoản.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-roles" aria-labelledby="guide-roles-h">
+      <div class="panel__head"><h2 id="guide-roles-h">{% icon 'users' %} Vai trò</h2></div>
+      <div class="panel__body">
+        <p class="prose">Quyền của bạn gồm <strong>vai trò</strong> của tài khoản và <strong>quyền thành viên</strong> trên từng application. Ngoài application của mình, bạn không thấy dữ liệu nào, kể cả Lead và Pentester.</p>
+        <div class="guide-roles">
+          <article id="role-lead" class="guide-role{% if your_role == 'lead' %} is-you{% endif %}">
+            <h3>Lead{% if your_role == 'lead' %} <span class="chip chip--accent">Bạn</span>{% endif %}</h3>
+            <p>Điều phối các application mình là thành viên.</p>
+            <ul>
+              <li>Sửa thông tin application (tên, mô tả, đội phụ trách, mức quan trọng).</li>
+              <li>Tạo và sửa engagement, thêm Developer vào application bằng email.</li>
+              <li>Duyệt và công bố báo cáo, phân công, đặt hạn, đổi trạng thái.</li>
+              <li>Sửa nội dung báo cáo, kể cả báo cáo đã đóng. Xuất Excel.</li>
+            </ul>
+          </article>
+          <article id="role-pentester" class="guide-role{% if your_role == 'pentester' %} is-you{% endif %}">
+            <h3>Pentester{% if your_role == 'pentester' %} <span class="chip chip--accent">Bạn</span>{% endif %}</h3>
+            <p>Kiểm thử các application được phân công.</p>
+            <ul>
+              <li>Tạo bản nháp, viết nội dung, tải minh chứng.</li>
+              <li>Phân công Developer, retest, đổi trạng thái và đóng báo cáo.</li>
+              <li>Xuất Excel. Không sửa nội dung báo cáo đã đóng.</li>
+            </ul>
+          </article>
+          <article id="role-developer" class="guide-role{% if your_role == 'developer' %} is-you{% endif %}">
+            <h3>Developer{% if your_role == 'developer' %} <span class="chip chip--accent">Bạn</span>{% endif %}</h3>
+            <p>Sửa lỗi trên các application được cấp quyền.</p>
+            <ul>
+              <li>Đọc báo cáo đã công bố, tải minh chứng, bình luận.</li>
+              <li>Với quyền <strong>Maintainer</strong> và được giao báo cáo: chuyển New sang In progress, rồi sang In review.</li>
+              <li>Không thấy bản nháp, bình luận nội bộ, phạm vi engagement và không xuất Excel.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-screen" aria-labelledby="guide-screen-h">
+      <div class="panel__head"><h2 id="guide-screen-h">{% icon 'apps' %} Màn hình làm việc</h2></div>
+      <div class="panel__body prose">
+        <dl class="guide-terms">
+          <dt>Thanh bên</dt><dd>Trang chủ, Applications, Engagements, Vulnerabilities, Tìm kiếm. Nút {% icon 'menu' 'icon--s' %} ở góc trái trên ẩn hoặc hiện thanh bên. Quick Guide nằm ở cuối thanh bên.</dd>
+          <dt>Ô tìm kiếm</dt><dd>Ở đầu mọi trang. Gõ mã báo cáo (ví dụ <code>PAY-003</code>), tiêu đề hoặc tên application rồi nhấn Enter.</dd>
+          <dt>Menu tài khoản</dt><dd>Góc phải trên: Hồ sơ cá nhân, Giao diện, Đăng xuất, và các ô màu để đổi nhanh giao diện.</dd>
+          <dt>Trang chủ</dt><dd>Admin, Lead, Pentester thấy tổng quan theo mức độ, rồi Quá hạn, Chờ retest, Nháp gần đây, Engagement đang diễn ra. Developer thấy báo cáo được giao cho mình, application của mình và cập nhật gần đây.</dd>
+          <dt>Mức độ</dt><dd><span class="guide-sev">{% severity 'critical' %} {% severity 'high' %} {% severity 'medium' %} {% severity 'low' %} {% severity 'info' %}</span> Từ cao xuống thấp, đánh giá theo độ phức tạp khi tái hiện, cách khai thác, quyền cần có và tác động tới hệ thống, người dùng. Chỉ lỗ hổng Info được phép không sửa mà không cần Lead hoặc Pentester xác nhận; mọi mức khác cần được xem xét và sửa.</dd>
+          <dt>Giao diện</dt><dd>Chọn Theo hệ thống, Hồ sơ sáng, Phòng lab tối, Bản vẽ hoặc Tương phản cao, và mật độ Thoáng hoặc Gọn ở <strong>Menu tài khoản › Giao diện</strong>. Lựa chọn lưu theo tài khoản.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-lifecycle" aria-labelledby="guide-lifecycle-h">
+      <div class="panel__head"><h2 id="guide-lifecycle-h">{% icon 'clock' %} Vòng đời báo cáo</h2></div>
+      <div class="panel__body">
+        <ol class="guide-flow">
+          <li>{% status 'draft' %}<p><strong>Bản nháp.</strong> Báo cáo chưa hoàn thiện hoặc đang chờ xác minh. Developer chưa thấy.</p></li>
+          <li>{% status 'new' %}<p><strong>Đã công bố.</strong> Báo cáo đã hoàn thiện; Developer của application bắt đầu thấy.</p></li>
+          <li>{% status 'in_progress' %}<p><strong>Đang sửa.</strong> Đội phát triển đang xử lý.</p></li>
+          <li>{% status 'in_review' %}<p><strong>Chờ retest.</strong> Developer báo đã sửa xong, chờ kiểm tra lại.</p></li>
+          <li><span class="guide-flow__pair">{% status 'fixed' %} {% status 'wont_fix' %}</span><p><strong>Đã đóng.</strong> Bắt buộc nhập Ghi chú: Fixed ghi phương án đã sửa, Won't fix ghi lý do không sửa.</p></li>
+        </ol>
+        <ul class="prose">
+          <li>Admin, Lead và Pentester được phân công chuyển sang trạng thái bất kỳ, kể cả bỏ qua bước.</li>
+          <li>Developer chỉ chuyển New sang In progress và In progress sang In review, với báo cáo được giao cho mình.</li>
+          <li>Mở lại báo cáo đã đóng bằng cách chọn lại New, In progress hoặc In review. Kết luận cũ vẫn còn trong lịch sử.</li>
+          <li>Đưa báo cáo về Draft sẽ ẩn báo cáo và bình luận của nó khỏi Developer.</li>
+          <li>Mỗi lần đổi trạng thái được ghi vào <strong>Lịch sử trạng thái</strong> ở cột phải trang chi tiết.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-tasks" aria-labelledby="guide-tasks-h">
+      <div class="panel__head"><h2 id="guide-tasks-h">{% icon 'check' %} Việc thường làm</h2></div>
+      <div class="panel__body guide-tasks">
+        <article class="guide-task">
+          <h3>Tạo báo cáo mới</h3>
+          <p class="guide-task__who">Admin, Lead, Pentester</p>
+          <ol>
+            <li>Bấm <strong>Tạo Vulnerability</strong> ở Trang chủ, trang Vulnerabilities hoặc trang chi tiết engagement.</li>
+            <li>Chọn engagement, nhập tiêu đề, mức độ, mô tả và gắn tag nếu cần.</li>
+            <li>Bấm <strong>Lưu bản nháp</strong>. Hệ thống cấp mã báo cáo và mở trang chi tiết.</li>
+            <li>Bấm <strong>Sửa báo cáo</strong> để bổ sung CVSS, tài sản bị ảnh hưởng, chi tiết kỹ thuật, Proof of Concept, tác động và khuyến nghị.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Duyệt và công bố</h3>
+          <p class="guide-task__who">Admin, Lead, Pentester</p>
+          <ol>
+            <li>Mở bản nháp từ <strong>Nháp gần đây</strong> ở Trang chủ, hoặc lọc trạng thái Draft.</li>
+            <li>Kiểm tra nội dung, mức độ và minh chứng.</li>
+            <li>Ở <strong>Đổi trạng thái</strong>, chọn New rồi bấm <strong>Cập nhật trạng thái</strong>.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Phân công và đặt hạn</h3>
+          <p class="guide-task__who">Admin, Lead, Pentester</p>
+          <ol>
+            <li>Ở mục <strong>Phân công</strong>, chọn Người xử lý. Danh sách chỉ có Developer đã là thành viên application.</li>
+            <li>Chọn Hạn xử lý. Hạn gợi ý theo mức độ: {% for level, days in sla_days %}{% severity level %} {{ days }} ngày{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
+            <li>Bấm <strong>Lưu phân công</strong>. Nếu chưa có Developer phù hợp, Lead hoặc Admin thêm Developer vào application trước.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Xử lý báo cáo được giao</h3>
+          <p class="guide-task__who">Developer (Maintainer)</p>
+          <ol>
+            <li>Mở <strong>Được giao cho tôi</strong> ở Trang chủ.</li>
+            <li>Đọc mô tả, Proof of Concept, khuyến nghị và tải minh chứng nếu cần.</li>
+            <li>Khi bắt đầu sửa, đổi sang In progress. Sửa xong, đổi sang In review và ghi chú bản sửa (phiên bản, commit) để người retest biết.</li>
+            <li>Hỏi đáp với người kiểm thử trong <strong>Bình luận</strong>.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Retest và đóng báo cáo</h3>
+          <p class="guide-task__who">Admin, Lead, Pentester</p>
+          <ol>
+            <li>Mở <strong>Chờ retest</strong> ở Trang chủ, hoặc lọc trạng thái In review.</li>
+            <li>Kiểm tra lại, rồi tải bằng chứng ở mục Minh chứng với Mục là <strong>Bằng chứng retest</strong>.</li>
+            <li>Chọn Fixed (đã sửa) hoặc Won't fix (chấp nhận rủi ro), nhập Ghi chú kết luận: phương án đã sửa hoặc lý do không sửa. Bấm <strong>Cập nhật trạng thái</strong>.</li>
+            <li>Chưa sửa đạt thì chuyển lại In progress và ghi rõ lý do.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Xuất Excel</h3>
+          <p class="guide-task__who">Admin, Lead, Pentester</p>
+          <ol>
+            <li>Mở trang chi tiết engagement, bấm <strong>Xuất Excel</strong>.</li>
+            <li>Tệp gồm mọi báo cáo đã công bố của engagement, kể cả đã đóng, sắp theo mức độ. Bản nháp không được xuất.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Engagement và thành viên</h3>
+          <p class="guide-task__who">Admin, Lead</p>
+          <ol>
+            <li>Bấm <strong>Tạo engagement</strong>, chọn application, nhập tên, phạm vi và ngày.</li>
+            <li>Thêm Developer vào application bằng email ở trang chi tiết application, mục <strong>Thêm thành viên</strong>.</li>
+          </ol>
+        </article>
+        <article class="guide-task">
+          <h3>Tìm và lọc</h3>
+          <p class="guide-task__who">Mọi vai trò</p>
+          <ol>
+            <li>Mở <strong>Tìm kiếm</strong> hoặc trang Vulnerabilities.</li>
+            <li>Lọc theo application, engagement, mức độ, trạng thái, tag, người xử lý, chưa phân công hoặc quá hạn.</li>
+            <li>Bộ lọc nằm trên đường dẫn, nên có thể gửi liên kết cho đồng nghiệp. Họ chỉ thấy phần mình có quyền.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-content" aria-labelledby="guide-content-h">
+      <div class="panel__head"><h2 id="guide-content-h">{% icon 'file' %} Nội dung, minh chứng, bình luận</h2></div>
+      <div class="panel__body prose">
+        <dl class="guide-terms">
+          <dt>Nội dung</dt><dd>Các ô mô tả, chi tiết kỹ thuật, Proof of Concept, tác động và khuyến nghị viết bằng Markdown. Thanh công cụ có in đậm, in nghiêng, mã, liên kết, tiêu đề, danh sách, chèn ảnh; bấm <strong>Xem trước</strong> để xem kết quả.</dd>
+          <dt>Ảnh</dt><dd>Dán liên kết bắt đầu bằng <code>https://</code> hoặc tải ảnh lên (PNG, JPEG, GIF, WebP). Ảnh tải lên chỉ người có quyền xem báo cáo mới mở được.</dd>
+          <dt>Minh chứng</dt><dd>Tải tệp ở mục Minh chứng và chọn Mục: PoC, Bằng chứng retest hoặc Tệp chung. Nhận ảnh, PDF, ZIP, MP4 và văn bản, tối đa {{ max_upload_mb }} MB mỗi tệp. Người tải lên, Lead hoặc Admin gỡ được tệp.</dd>
+          <dt>Bình luận</dt><dd>Ai xem được báo cáo đều bình luận được, và sửa được bình luận của mình. Đánh dấu <strong>Nội bộ (Developer không thấy)</strong> cho trao đổi trong nhóm kiểm thử. Bình luận trên bản nháp mặc định là nội bộ.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-messages" aria-labelledby="guide-messages-h">
+      <div class="panel__head"><h2 id="guide-messages-h">{% icon 'alert' %} Các trường hợp thường gặp</h2></div>
+      <div class="panel__body prose">
+        <dl class="guide-terms">
+          <dt>Không tìm thấy trang</dt><dd>Liên kết sai, dữ liệu đã được lưu trữ, hoặc bạn không (còn) là thành viên của application đó.</dd>
+          <dt>Bạn không có quyền thực hiện thao tác này</dt><dd>Bạn xem được dữ liệu nhưng vai trò hiện tại không cho thao tác này. Liên hệ Lead hoặc Admin nếu cần thêm quyền.</dd>
+          <dt>Báo cáo đã được người khác cập nhật</dt><dd>Có người vừa lưu báo cáo trước bạn. Tải lại trang để xem phiên bản mới nhất, rồi làm lại thay đổi của bạn.</dd>
+          <dt>Trang chủ trống</dt><dd>Tài khoản chưa là thành viên application nào. Nhờ Lead hoặc Admin thêm bạn vào application.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel guide-section" id="guide-safety" aria-labelledby="guide-safety-h">
+      <div class="panel__head"><h2 id="guide-safety-h">{% icon 'lock' %} Lưu ý bảo mật</h2></div>
+      <div class="panel__body prose">
+        <ul>
+          <li>Không sao chép, chụp màn hình hay gửi nội dung ra kênh bên ngoài: chat công khai, email cá nhân, công cụ trực tuyến.</li>
+          <li>Đăng xuất khi dùng máy chung.</li>
+          <li>Thấy mình có quyền không đúng với công việc, hoặc thấy dữ liệu không nên thấy: báo ngay cho Phòng HT&HT.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sửa {{ app.app_code }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Đường dẫn"><a href="{% url 'applications:list' %}">Application</a> {% icon 'chevron-right' 'icon--s' %} <a href="{% url 'applications:detail' app.pk %}">{{ app.app_code }}</a> {% icon 'chevron-right' 'icon--s' %} <span>Sửa thông tin</span></nav>
+<div class="page-head"><div class="page-head__text">
+  <h1>Sửa thông tin {{ app.app_code }}</h1>
+  <p>Mã application đã dùng làm tiền tố cho mã báo cáo nên không đổi được. Lưu trữ application và đầu mối liên hệ do Admin quản lý.</p>
+</div></div>
+{% url 'applications:detail' app.pk as cancel_url %}
+{% include "applications/_form.html" %}
+{% endblock %}

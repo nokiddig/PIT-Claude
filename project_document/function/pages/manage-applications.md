@@ -5,7 +5,7 @@
 | Vai trò | Nội dung và thao tác |
 |---|---|
 | Admin | Xem danh sách, tạo và sửa application, cấp/đổi/thu hồi quyền application và mở trang chi tiết. |
-| Lead | Màn hình dành cho Admin. Lead xem dữ liệu nghiệp vụ ở [Chi tiết application](application-details.md). |
+| Lead | Màn hình dành cho Admin. Lead xem dữ liệu nghiệp vụ và sửa thông tin application có membership ở [Chi tiết application](application-details.md). |
 | Pentester | Màn hình dành cho Admin. Pentester xem application và tạo báo cáo ở luồng nghiệp vụ theo phân công. |
 | Developer | Màn hình dành cho Admin. Developer mở Chi tiết application theo quyền đã cấp. |
 

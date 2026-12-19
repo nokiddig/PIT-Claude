@@ -23,6 +23,7 @@
     </ul>
   </aside>
   <main class="auth__main">
+    <a class="btn btn--s auth__guide" href="{% url 'core:guide' %}">{% icon 'help' 'icon--s' %} Quick Guide</a>
     {% include "components/messages.html" %}
     {% block content %}{% endblock %}
     <form class="auth__theme" method="post" action="{% url 'accounts:appearance' %}">

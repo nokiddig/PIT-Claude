@@ -1,0 +1,15 @@
+{% comment %}Application form shared by the admin area and the workspace edit page (DEC-32). Needs form and cancel_url.{% endcomment %}
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  <div class="panel__body">
+    {% include "components/form_errors.html" %}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.app_code %}
+      {% include "components/field.html" with field=form.criticality %}
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.owner_team %}
+      {% include "components/field.html" with field=form.description span=True %}
+    </div>
+  </div>
+  <div class="panel__foot"><a class="btn" href="{{ cancel_url }}">Hủy</a><button class="btn btn--primary" type="submit">{% if form.creating %}Tạo application{% else %}Lưu thay đổi{% endif %}</button></div>
+</form>

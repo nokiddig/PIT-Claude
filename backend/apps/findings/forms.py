@@ -114,9 +114,7 @@ class StatusForm(forms.Form):
     status = forms.ChoiceField(label="Trạng thái mới")
     # DEC-09: one note field. Closing (Fixed, Won't fix) makes it mandatory and it becomes the Final comment.
     note = forms.CharField(label="Ghi chú", required=False, widget=forms.Textarea(attrs={"rows": 3}),
-                           help_text="Bắt buộc khi chuyển sang Fixed hoặc Won't fix: ghi chú này là kết luận "
-                                     "(Final comment) của báo cáo. Các trạng thái khác không bắt buộc. "
-                                     "Mọi ghi chú được lưu vào lịch sử trạng thái.")
+                           help_text="Bắt buộc điền phương án xử lý khi chuyển sang Fixed hoặc Won't fix.")
 
     def __init__(self, *args, targets, **kwargs):
         super().__init__(*args, **kwargs)

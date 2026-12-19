@@ -23,11 +23,12 @@ Tài liệu mô tả ứng dụng Vulntrack và dùng [schema PostgreSQL](../dat
 | Trang | Admin | Lead | Pentester | Developer |
 |---|---|---|---|---|
 | [Đăng nhập và đăng ký](pages/authentication.md) | Đăng nhập | Đăng nhập | Đăng nhập | Đăng ký bằng email và đăng nhập |
+| [Quick Guide](pages/quick-guide.md) | Xem | Xem | Xem | Xem, kể cả trước khi đăng nhập |
 | [Trang chủ](pages/home.md) | Xem tổng quan, tạo application | Xem tổng quan theo membership | Xem tổng quan theo membership | Xem application và Vulnerability đã công bố theo membership |
 | [Tìm kiếm](pages/search.md) | Vulnerability, application, engagement | Vulnerability, application, engagement | Vulnerability, application, engagement | Application, engagement và Vulnerability đã công bố theo membership |
 | [Vulnerabilities](pages/vulnerabilities.md) | Xem danh sách và tạo bản nháp theo engagement | Xem danh sách và tạo bản nháp theo membership | Xem danh sách và tạo bản nháp nếu được phân công kiểm thử | Xem báo cáo đã công bố theo membership |
 | [Engagements](pages/engagements.md) | Danh sách engagement đang hoạt động | Danh sách theo membership | Danh sách theo membership | Danh sách thông tin cơ bản theo membership |
-| [Chi tiết application](pages/application-details.md) | Xem, sửa application và tạo engagement | Xem application, mở engagement liên quan và tạo engagement | Xem application và mở engagement liên quan | Xem application, engagement và báo cáo đã công bố theo membership |
+| [Chi tiết application](pages/application-details.md) | Xem, sửa application và tạo engagement | Xem, sửa thông tin application, mở engagement liên quan và tạo engagement | Xem application và mở engagement liên quan | Xem application, engagement và báo cáo đã công bố theo membership |
 | [Chi tiết engagement](pages/engagement-details.md) | Xem, sửa và xuất Excel | Xem, sửa và xuất Excel | Xem và xuất Excel, tạo báo cáo liên kết khi được phân công trên application | Xem thông tin cơ bản và báo cáo đã công bố theo membership |
 | [Chi tiết Vulnerability](pages/vulnerability-details.md) | Xem, sửa, phân công và bình luận | Xem, sửa và phân công theo membership | Xem theo membership. Sửa, phân công và retest theo quyền kiểm thử | Xem và bình luận báo cáo đã công bố theo membership. `dev_maintainer` chuyển trạng thái theo ma trận |
 | [Hồ sơ cá nhân](pages/profile.md) | Hồ sơ của mình | Hồ sơ của mình | Hồ sơ của mình | Hồ sơ của mình |

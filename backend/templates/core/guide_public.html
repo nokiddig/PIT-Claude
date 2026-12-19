@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% comment %}
+  Frame for pages readable before sign-in (the Quick Guide). No sidebar, search or account menu:
+  there is no account yet, and nothing here may depend on one.
+{% endcomment %}
+{% block body %}
+<div class="public">
+  <header class="public__top">
+    <a class="brand" href="{% url 'accounts:login' %}"><span class="brand__mark">{% icon 'shield' %}</span> Vulntrack</a>
+    <a class="btn btn--primary" href="{% url 'accounts:login' %}">{% icon 'user' %} Đăng nhập</a>
+  </header>
+  <main class="content public__main" id="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

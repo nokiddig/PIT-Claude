@@ -37,7 +37,10 @@
         <a href="{% url 'vtadmin:audit' %}" {% if ns == 'vtadmin' and section == 'audit' %}aria-current="page"{% endif %}>{% icon 'list' %} Nhật ký audit</a>
       {% endif %}
     </nav>
-    <div class="sidebar__foot">Đăng nhập với vai trò {{ user.get_global_role_display }}</div>
+    <div class="sidebar__foot">
+      <span>Đăng nhập với vai trò {{ user.get_global_role_display }}</span>
+      <a class="btn btn--s sidebar__guide" href="{% url 'core:guide' %}"{% if ns == 'core' and url == 'guide' %} aria-current="page"{% endif %}>{% icon 'help' %} Quick Guide</a>
+    </div>
   </aside>
 
   <div class="main">

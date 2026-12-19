@@ -87,7 +87,7 @@ def context() -> Canvas:
     ]
     right = [
         ("lead", "Lead", "Điều phối application được giao",
-         "Engagement, công bố báo cáo, phân công và hạn xử lý, thêm Developer vào application",
+         "Sửa thông tin application, engagement, công bố báo cáo, phân công và hạn xử lý, thêm Developer",
          "Tổng quan theo mức độ, hàng chờ nháp, retest và quá hạn, tệp Excel"),
         ("admin", "Admin", "Quản trị toàn hệ thống",
          "Application, membership và owner, tài khoản, tag, lưu trữ và khôi phục",
@@ -178,6 +178,7 @@ USE_CASES = {
             uc("Xem nhật ký audit"),
         ]),
         ("lead", "Điều phối (Lead)", [
+            uc("Sửa thông tin application", sub="tên, mô tả, đội phụ trách, mức quan trọng"),
             uc("Tạo, sửa engagement"),
             uc("Thêm Developer vào application"),
             uc("Sửa báo cáo đã đóng"),

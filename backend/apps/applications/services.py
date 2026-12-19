@@ -22,8 +22,13 @@ def create_application(actor, data, request=None):
 
 
 def update_application(actor, app, data, request=None):
+    """Admin (admin area or workspace) or a Lead coordinating the application (DEC-32)."""
     with transaction.atomic():
-        app = Application.objects.select_for_update().get(pk=app.pk)
+        actor, app = _lock_user_and_app(actor.pk, app.pk)
+        # The admin area also edits archived applications, which AppAccess treats as out of scope.
+        is_live_admin = actor.is_active and actor.is_admin
+        if not (is_live_admin or AppAccess(actor, app).can_edit_application):
+            raise PermissionDenied
         changed = {}
         for field in ("name", "description", "owner_team", "criticality"):  # app_code stays fixed
             if getattr(app, field) != data[field]:

@@ -1,6 +1,6 @@
 # Lead · Chức năng và use case
 
-Lead theo dõi applications, engagements và Vulnerability theo membership. Lead có thể thêm Developer bằng email vào application của mình. Lead tạo và sửa engagement từ luồng nghiệp vụ, quản lý việc công bố và xử lý Vulnerability tại trang chi tiết. Admin phụ trách tài khoản, danh mục, quyền application và bốn màn hình quản trị.
+Lead theo dõi applications, engagements và Vulnerability theo membership. Lead có thể sửa thông tin và thêm Developer bằng email vào application của mình. Lead tạo và sửa engagement từ luồng nghiệp vụ, quản lý việc công bố và xử lý Vulnerability tại trang chi tiết. Admin phụ trách tài khoản, danh mục, quyền application và bốn màn hình quản trị.
 
 ## Use case
 
@@ -14,5 +14,6 @@ Lead theo dõi applications, engagements và Vulnerability theo membership. Lead
 | LEAD-06 | Theo dõi danh mục và báo cáo tại [Tìm kiếm](../pages/search.md) và [Chi tiết application](../pages/application-details.md) | Tìm application hoặc engagement, lọc Vulnerability theo trạng thái, mức độ, nhãn hay quá hạn. Mở kết quả cần xử lý hoặc bình luận. | Có thể rà tiến độ từ application, engagement đến từng báo cáo. |
 | LEAD-07 | Cập nhật thông tin cá nhân tại [Hồ sơ cá nhân](../pages/profile.md) | Mở hồ sơ của mình và thay đổi email hoặc tên hiển thị. | Thông tin mới được sử dụng trên giao diện. |
 | LEAD-08 | Sửa báo cáo tại [Chi tiết Vulnerability](../pages/vulnerability-details.md) | Mở **Sửa báo cáo** trong application đang hoạt động có membership và lưu các trường nội dung cần cập nhật, kể cả với báo cáo đã đóng. | Báo cáo hiển thị nội dung mới cùng trạng thái và kết luận hiện hành. |
+| LEAD-09 | Sửa thông tin application tại [Chi tiết application](../pages/application-details.md) | Mở application đang hoạt động có membership, chọn **Sửa thông tin**, cập nhật tên, mô tả, đội phụ trách hoặc mức quan trọng rồi lưu. Mã application giữ cố định; lưu trữ application và đầu mối liên hệ vẫn do Admin quản lý. | Trang application hiển thị thông tin mới; nhật ký audit ghi người sửa và các trường đã đổi. |
 
 Lead có thể để trống người xử lý. Khi đổi hoặc bỏ người xử lý, membership của người cũ vẫn có hiệu lực.

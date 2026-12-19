@@ -79,6 +79,14 @@ class AppAccessTests(TestCase):
         self.assertTrue(self.access(self.w.admin).can_add_owner)
         self.assertFalse(self.access(self.w.lead).can_add_owner)
 
+    def test_coordinators_edit_application_details_dec32(self):
+        for user in (self.w.admin, self.w.lead):
+            self.assertTrue(self.access(user).can_edit_application, user.username)
+        for user in (self.w.lead_out, self.w.tester, self.w.tester_out, self.w.maint, self.w.viewer, self.w.dev_out):
+            self.assertFalse(self.access(user).can_edit_application, user.username)
+        self.w.app.status = "archived"
+        self.assertFalse(AppAccess(self.w.lead, self.w.app).can_edit_application)
+
     def test_lead_without_membership_has_no_access(self):
         a = self.access(self.w.lead_out)
         self.assertFalse(a.can_view)

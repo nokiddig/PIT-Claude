@@ -6,18 +6,6 @@
   <h1>{% if app %}Sửa {{ app.app_code }}{% else %}Tạo application{% endif %}</h1>
   <p>{% if app %}Mã application đã dùng làm tiền tố cho mã báo cáo nên không đổi được.{% else %}Sau khi tạo, thêm đầu mối, Lead, Pentester và Developer ở trang Thành viên.{% endif %}</p>
 </div></div>
-<form method="post" class="panel form-panel" novalidate>
-  {% csrf_token %}
-  <div class="panel__body">
-    {% include "components/form_errors.html" %}
-    <div class="form-grid">
-      {% include "components/field.html" with field=form.app_code %}
-      {% include "components/field.html" with field=form.criticality %}
-      {% include "components/field.html" with field=form.name %}
-      {% include "components/field.html" with field=form.owner_team %}
-      {% include "components/field.html" with field=form.description span=True %}
-    </div>
-  </div>
-  <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:applications' %}">Hủy</a><button class="btn btn--primary" type="submit">{% if app %}Lưu thay đổi{% else %}Tạo application{% endif %}</button></div>
-</form>
+{% url 'vtadmin:applications' as cancel_url %}
+{% include "applications/_form.html" %}
 {% endblock %}

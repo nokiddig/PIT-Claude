@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.exceptions import BusinessRuleError
 from apps.core.http import login_required, paginate, safe_next
@@ -17,7 +17,7 @@ from apps.core.permissions import (
 from apps.findings.filters import VulnerabilityFilter
 
 from . import services
-from .forms import MemberAddForm
+from .forms import ApplicationForm, MemberAddForm
 from .models import ApplicationMember, AppRole
 
 OPEN = ["new", "in_progress", "in_review"]
@@ -59,6 +59,21 @@ def application_detail(request, pk):
         "team": team,
         "member_form": MemberAddForm(is_admin=request.user.is_admin) if access.can_add_developer else None,
     })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def application_edit(request, pk):
+    """Edit name, description, team and criticality from the workspace (DEC-32)."""
+    app = get_application_or_404(request.user, pk)
+    if not AppAccess(request.user, app).can_edit_application:
+        raise PermissionDenied
+    form = ApplicationForm(request.POST or None, instance=app)
+    if request.method == "POST" and form.is_valid():
+        services.update_application(request.user, app, form.cleaned_data, request=request)
+        messages.success(request, "Đã lưu thông tin application.")
+        return redirect("applications:detail", pk=app.pk)
+    return render(request, "applications/edit.html", {"form": form, "app": app})
 
 
 @login_required

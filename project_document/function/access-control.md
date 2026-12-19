@@ -10,7 +10,8 @@ Admin có phạm vi toàn hệ thống. Các vai trò còn lại chỉ thấy d�
 |---|---|---|---|---|
 | Màn hình quản lý Vulnerability, applications, engagements, users | Có | — | — | — |
 | Xem application | Tất cả | Theo membership | Theo membership | Theo membership |
-| Quản lý application và membership | Tất cả | — | — | — |
+| Tạo application, quản lý membership | Tất cả | — | — | — |
+| Sửa thông tin application (tên, mô tả, đội phụ trách, mức quan trọng; mã giữ cố định) | Tất cả | Application đang hoạt động có membership | — | — |
 | Thêm Developer bằng email | Tất cả | Application có membership | — | — |
 | Thêm owner bằng email | Tất cả | — | — | — |
 | Xóa mềm và khôi phục application hoặc engagement | Tất cả | — | — | — |

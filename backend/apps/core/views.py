@@ -1,14 +1,15 @@
 import datetime
 
+from django.conf import settings
 from django.db import connection
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from apps.findings.filters import SORTS, VulnerabilityFilter, _uuid, overdue_q
-from apps.findings.models import CLOSED_STATUSES, SEVERITY_ORDER, VulnStatus
+from apps.findings.models import CLOSED_STATUSES, SEVERITY_ORDER, SLA_DAYS, VulnStatus
 
 from . import markdown
 from .http import login_required, paginate
@@ -26,6 +27,18 @@ def _severity_breakdown(qs):
         for s in SEVERITY_ORDER
     ]
     return rows, total
+
+
+@require_safe
+def guide(request):
+    """Quick Guide. Linked from the sign-in page, so it opens without an account; it is static help, no data."""
+    signed_in = request.user.is_authenticated
+    return render(request, "core/guide.html", {
+        "layout": "base.html" if signed_in else "core/guide_public.html",
+        "your_role": request.user.global_role if signed_in else None,
+        "max_upload_mb": settings.ATTACHMENT_MAX_BYTES // (1024 * 1024),
+        "sla_days": [(level, SLA_DAYS[level]) for level in SEVERITY_ORDER],
+    })
 
 
 @login_required

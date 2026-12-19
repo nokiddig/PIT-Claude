@@ -6,7 +6,8 @@ Reading rules
 - Archived applications hide their whole tree. Archived engagements hide only the engagement itself.
 
 Writing rules (access-control.md, decisions D-01/D-02)
-- Coordinator: admin, or lead with a membership on the application.
+- Coordinator: admin, or lead with a membership on the application. Coordinators also edit the
+  application's details (DEC-32); archiving and owners stay admin-only.
 - Tester: pentester holding app_role "pentester" on the application.
 - Processing group ("nhóm xử lý") = coordinator or tester.
 - Maintainer: developer holding "dev_maintainer"; may move an assigned report new→in_progress→in_review.
@@ -146,6 +147,11 @@ class AppAccess:
         return AppRole.OWNER in self.roles
 
     # Application / engagement ---------------------------------------------
+    @property
+    def can_edit_application(self):
+        """Name, description, team and criticality (DEC-32). app_code never changes (DEC-12)."""
+        return self.is_coordinator
+
     @property
     def can_manage_engagements(self):
         return self.is_coordinator
