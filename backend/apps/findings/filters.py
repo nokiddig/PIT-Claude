@@ -62,6 +62,15 @@ class VulnerabilityFilter:
         self.sort = get("sort") if get("sort") in SORTS else "updated"
         self.queryset = self._apply(queryset)
 
+    def params(self):
+        """The applied filter and sort as query parameters, empty ones left out."""
+        values = {
+            "q": self.q, "application": self.application, "engagement": self.engagement, "status": self.status,
+            "severity": self.severity, "tag": self.tag, "assignee": self.assignee,
+            "overdue": "1" if self.overdue else "", "sort": self.sort,
+        }
+        return {key: value for key, value in values.items() if value}
+
     @property
     def is_filtered(self):
         return any([self.q, self.application, self.engagement, self.status, self.severity, self.tag,

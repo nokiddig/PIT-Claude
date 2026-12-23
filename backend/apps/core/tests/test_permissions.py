@@ -6,8 +6,10 @@ from apps.applications.models import ApplicationMember
 from apps.core.permissions import (
     AppAccess,
     assignment_candidates,
+    can_export_vulnerability_list,
     can_view_profile,
     creatable_engagements,
+    exportable_vulnerabilities,
     manageable_applications,
     visible_applications,
     visible_engagements,
@@ -49,6 +51,20 @@ class VisibilityTests(TestCase):
         for user in (self.w.lead, self.w.tester, self.w.admin):
             self.assertIn(self.w.draft, visible_vulnerabilities(user))
 
+    def test_list_export_is_internal_and_never_holds_drafts_dec34(self):
+        for user in (self.w.admin, self.w.lead, self.w.tester):
+            self.assertTrue(can_export_vulnerability_list(user), user.username)
+            rows = exportable_vulnerabilities(user)
+            self.assertFalse(rows.filter(status=VulnStatus.DRAFT).exists(), user.username)
+            self.assertLessEqual(set(rows), set(visible_vulnerabilities(user)), user.username)
+        self.assertIn(self.w.new, exportable_vulnerabilities(self.w.lead))
+        self.assertNotIn(self.w.other, exportable_vulnerabilities(self.w.lead))
+        for user in (self.w.maint, self.w.viewer, self.w.dev_out):
+            self.assertFalse(can_export_vulnerability_list(user), user.username)
+            self.assertFalse(exportable_vulnerabilities(user).exists(), user.username)
+        self.w.lead.is_active = False
+        self.assertFalse(can_export_vulnerability_list(self.w.lead))
+
     def test_archived_application_hides_its_tree_even_for_admin(self):
         self.w.app.status = "archived"
         self.w.app.save(update_fields=["status"])
@@ -86,6 +102,18 @@ class AppAccessTests(TestCase):
             self.assertFalse(self.access(user).can_edit_application, user.username)
         self.w.app.status = "archived"
         self.assertFalse(AppAccess(self.w.lead, self.w.app).can_edit_application)
+
+    def test_coordinators_manage_developer_rows_only_dec33(self):
+        rows = {m.user_id: m for m in ApplicationMember.objects.filter(application=self.w.app)}
+        dev_rows = [rows[self.w.maint.pk], rows[self.w.viewer.pk]]
+        for user in (self.w.admin, self.w.lead):
+            for row in dev_rows:
+                self.assertTrue(self.access(user).can_manage_developer(row), user.username)
+            self.assertFalse(self.access(user).can_manage_developer(rows[self.w.tester.pk]), user.username)
+        for user in (self.w.lead_out, self.w.tester, self.w.maint, self.w.viewer, self.w.dev_out):
+            self.assertFalse(self.access(user).can_manage_developer(dev_rows[1]), user.username)
+        self.w.app.status = "archived"
+        self.assertFalse(AppAccess(self.w.lead, self.w.app).can_manage_developer(dev_rows[1]))
 
     def test_lead_without_membership_has_no_access(self):
         a = self.access(self.w.lead_out)

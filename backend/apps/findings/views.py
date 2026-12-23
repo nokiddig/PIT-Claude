@@ -2,21 +2,25 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import urlencode
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.applications.models import ApplicationMember, AppRole, RecordStatus
 from apps.attachments.models import AttachmentSection
+from apps.audit.services import record
 from apps.core.exceptions import BusinessRuleError, ConflictError
 from apps.core.http import login_required, paginate
 from apps.core.permissions import (
     AppAccess,
     assignment_candidates,
+    can_export_vulnerability_list,
     creatable_engagements,
+    exportable_vulnerabilities,
     get_engagement_or_404,
     get_vulnerability_or_404,
     visible_vulnerabilities,
@@ -24,6 +28,7 @@ from apps.core.permissions import (
 from apps.engagements.models import Engagement
 
 from . import services
+from .exports import build_list_workbook
 from .filters import SORTS, VulnerabilityFilter, _uuid
 from .forms import AssignForm, CommentForm, StatusForm, UploadForm, VulnCreateForm, VulnEditForm
 from .models import CLOSED_STATUSES, SLA_DAYS, STATUS_ORDER, VulnComment, VulnStatus
@@ -32,13 +37,36 @@ DIALOG_HEADER = "X-Vulntrack-Dialog"
 HISTORY_VISIBLE = 5  # status history entries shown before the rest fold away
 
 
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
 @login_required
 def vulnerability_list(request):
     vfilter = VulnerabilityFilter(request.GET, request.user, visible_vulnerabilities(request.user))
+    export_url = None
+    # Drafts never go into a file, so a draft-only filter offers no export.
+    if can_export_vulnerability_list(request.user) and vfilter.status != VulnStatus.DRAFT:
+        export_url = f"{reverse('findings:export')}?{urlencode(vfilter.params())}"
     return render(request, "findings/list.html", {
         "vfilter": vfilter, "page": paginate(request, vfilter.queryset), "sorts": SORTS,
-        "can_create": creatable_engagements(request.user).exists(),
+        "can_create": creatable_engagements(request.user).exists(), "export_url": export_url,
     })
+
+
+@login_required
+@require_POST
+def vulnerability_export(request):
+    """Excel of the list as filtered and sorted on screen; published reports only (DEC-34, review D-12)."""
+    if not can_export_vulnerability_list(request.user):
+        raise PermissionDenied
+    vfilter = VulnerabilityFilter(request.GET, request.user, exportable_vulnerabilities(request.user))
+    content, rows = build_list_workbook(vfilter.queryset)
+    record(request.user, "vulnerability.export", label="Danh sách Vulnerability", object_type="vulnerability",
+           details={**vfilter.params(), "rows": rows}, request=request)
+    stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+    response = HttpResponse(content, content_type=XLSX)
+    response["Content-Disposition"] = f'attachment; filename="vulnerabilities-{stamp}.xlsx"'
+    return response
 
 
 # ---------------------------------------------------------------------------

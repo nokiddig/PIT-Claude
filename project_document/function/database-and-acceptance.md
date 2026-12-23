@@ -58,6 +58,7 @@ Dùng hai applications A và B. Tạo một engagement của mỗi application, 
 | AC-26 | Mở đăng nhập, tổng quan, Applications, Engagements, Vulnerabilities, tìm kiếm, hồ sơ, quản trị và hộp thoại tạo trên màn hình rộng và hẹp. | Các nhóm trường và nút ngang hàng căn thẳng, chiều cao ô nhập một dòng và nút thông thường tối thiểu `42px`. Cỡ chữ trước đây `12px` và `10px` lần lượt là `13px` và `11px`. Bảng rộng cuộn trong vùng bảng. |
 | AC-27 | Mở hồ sơ của mình, hồ sơ đồng nghiệp và trang chỉnh sửa. Thử mở hồ sơ khi đăng xuất. | Trang xem chỉ đọc. Chỉ chính chủ thấy nút sửa. Email đang chờ xác minh chỉ hiện với chính chủ. Khách được chuyển tới đăng nhập. |
 | AC-28 | Tạo Vulnerability với nhiều tag có sẵn và tên tag mới. Mở chi tiết, thử thay đổi danh sách tag trong trang sửa và tìm theo tag. | Tạo và cập nhật tag cùng giao dịch với báo cáo. Trang chi tiết và tìm kiếm phản ánh liên kết mới. Hủy bản nháp bỏ dữ liệu nhập chưa lưu. |
+| AC-29 | Trên Vulnerabilities, lọc theo mức độ và sắp theo mức độ trong khi kết quả có bản nháp; bấm **Xuất Excel** bằng Lead có membership. Lặp lại với bộ lọc application ngoài phạm vi, và bằng Developer. | Tệp có đúng các báo cáo đang lọc, theo thứ tự trên màn hình, không có bản nháp và không có báo cáo ngoài phạm vi; bộ lọc ngoài phạm vi cho tệp rỗng. Developer không thấy nút và nhận `403` khi gửi trực tiếp. Audit có sự kiện xuất kèm bộ lọc và số dòng (DEC-34). |
 
 ## Cập nhật database đang sử dụng
 

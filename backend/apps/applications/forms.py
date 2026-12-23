@@ -59,3 +59,8 @@ class MemberAddForm(forms.Form):
 
 class MemberChangeForm(forms.Form):
     app_role = forms.ChoiceField(label="Vai trò mới", choices=ROLE_CHOICES_ADMIN[1:])
+
+    def __init__(self, *args, developer_only=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if developer_only:  # workspace page: Maintainer ↔ Viewer only (DEC-33)
+            self.fields["app_role"].choices = ROLE_CHOICES_LEAD

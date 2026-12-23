@@ -6,7 +6,7 @@ Phạm vi review: toàn bộ `project_document/function/`, `project_document/dat
 - **TB**: thiếu use case hoặc quy tắc khiến người dùng bị kẹt, hoặc schema không đủ cho đặc tả.
 - **Thấp**: diễn đạt, đặt tên, tham chiếu hỏng, chi tiết UI.
 
-Cột **Đã xử lý trong bản dựng** cho biết lựa chọn đã áp dụng trong mã nguồn ở `backend/` (chi tiết ở [03-implementation-decisions.md](03-implementation-decisions.md)). Những mục ghi "Cần chốt" là quyết định nghiệp vụ, bản dựng giữ hành vi theo đặc tả gốc.
+Cột **Đã xử lý trong bản dựng** cho biết lựa chọn đã áp dụng trong mã nguồn ở `backend/` (chi tiết ở [03-implementation-decisions.md](03-implementation-decisions.md)). Mọi mục từng ghi "Cần chốt" đã được người dùng chốt ngày 2026-12-23; bảng tổng hợp ở [03 mục 7](03-implementation-decisions.md#7-các-điểm-review-đã-chốt-ngày-2026-12-23).
 
 ---
 
@@ -59,7 +59,7 @@ Các tài liệu dùng cùng một từ cho nhiều nghĩa. Đề xuất thêm `
 | A-05 | TB | `/admin` vừa là khu quản trị tự xây của Vulntrack vừa được nhắc là "Django Admin" để quản lý tag (ADM-08) và "tạo trực tiếp qua Django Admin bị tắt". Hai giao diện không thể cùng URL. | pages/admin.md, roles/admin.md ADM-08, pages/manage-vulnerabilities.md | Khu quản trị Vulntrack giữ `/admin/`; bổ sung màn hình quản lý tag trong đó. Không mở Django Admin cho người dùng (hoặc đặt ở URL khác, chỉ cho vận hành). | Có: `/admin/tags/`, không mount Django Admin. |
 | A-06 | TB | Thanh bên có mục **Applications** và kiến trúc có `/applications`, nhưng không có trang đặc tả danh sách application cho Lead/Pentester/Developer (chỉ có màn hình quản trị). | function/README.md, modules-and-interfaces.md | Thêm `pages/applications.md`: danh sách application trong phạm vi, mã, tên, mức quan trọng, số báo cáo đang mở, app role của tôi. | Có: `/applications/`. |
 | A-07 | TB | Nút **Thêm thành viên** được yêu cầu xuất hiện trên danh sách Vulnerability, danh sách Engagements, danh sách Applications và các trang chi tiết. Từ trang danh sách không có application ngữ cảnh, và việc cấp quyền rải rác nhiều nơi khó kiểm soát. | access-control.md, pages/vulnerability-details.md | Chỉ đặt ở Chi tiết application (và khu quản trị). Từ Chi tiết Vulnerability, khung phân công có liên kết "Thêm thành viên" về application của báo cáo. | Có. |
-| A-08 | TB | Lead có thể **thêm** Developer nhưng không thể **thu hồi** hay đổi Maintainer ↔ Viewer. Thêm nhầm phải nhờ Admin. | access-control.md bảng quyền | Cho Lead thu hồi/đổi membership Developer mà chính application đó, hoặc ghi rõ lý do không cho. | Cần chốt. Bản dựng giữ đặc tả: chỉ Admin thu hồi. |
+| A-08 | TB | Lead có thể **thêm** Developer nhưng không thể **thu hồi** hay đổi Maintainer ↔ Viewer. Thêm nhầm phải nhờ Admin. | access-control.md bảng quyền | Cho Lead thu hồi/đổi membership Developer mà chính application đó, hoặc ghi rõ lý do không cho. | Đã chốt 2026-12-23: Lead đổi Maintainer ↔ Viewer và thu hồi Developer trên application mình có membership (DEC-33). |
 | A-09 | Thấp | Bảng chức năng theo trang ghi Admin/Lead/Pentester chỉ "Đăng nhập", nhưng Quản lý users có "Tạo bản ghi người dùng… phải xác minh email và thiết lập thông tin đăng nhập". Không rõ người được tạo đặt mật khẩu ở đâu (xem D-01). | function/README.md, pages/manage-users.md | Ghi rõ luồng mời. | Có (D-01). |
 | A-10 | Thấp | Quy tắc username (3–100 ký tự, chữ/số/`.`/`_`/`-`, bắt đầu bằng chữ hoặc số) chỉ có ở trang đăng ký, trang Quản lý users chỉ ghi "tối đa 100 ký tự". Admin có thể tạo username mà người dùng không thể tự đăng ký. | pages/authentication.md, pages/manage-users.md | Một validator dùng chung. | Có. |
 
@@ -74,7 +74,7 @@ Các tài liệu dùng cùng một từ cho nhiều nghĩa. Đề xuất thêm `
 | B-03 | Cao | Lịch sử trạng thái hiển thị đầy đủ cho Developer, gồm bản ghi tạo nháp và ghi chú khi đưa về `draft`. | Ghi chú "trả về nháp vì PoC lộ token production" hiển thị cho Developer. | Developer không thấy các bản ghi có `new_status = 'draft'`. | Có. |
 | B-04 | Cao | Hồ sơ cá nhân: "Người đã đăng nhập có thể mở hồ sơ của tài khoản đang hoạt động và đã xác minh". Tài khoản **tự đăng ký**, không có membership nào, vẫn xem được tên, username, vai trò của mọi người khi có ID. | Người ngoài tự đăng ký rồi thu thập danh sách nhân sự bảo mật qua liên kết hồ sơ bị lộ. | Chỉ chính chủ, Admin và người có **chung application đang hoạt động** mới xem được hồ sơ; còn lại trả `404`. | Có. |
 | B-05 | TB | Tự đăng ký mở cho bất kỳ email nào (đã được `pre-implementation-review` nêu nhưng chưa chốt). Với công cụ chứa lỗ hổng chưa vá, đây là bề mặt tấn công lớn. | Spam tài khoản, dò email đã đăng ký qua thông báo "email đã tồn tại". | Cấu hình bật/tắt đăng ký, giới hạn tên miền email, thông báo trung tính khi email trùng, giới hạn tần suất. | Có: `REGISTRATION_OPEN`, `REGISTRATION_ALLOWED_DOMAINS`, rate limit. |
-| B-06 | TB | Ô "Thêm Developer bằng email" trả lỗi khác nhau cho email tồn tại/không tồn tại → Lead dò được ai đã đăng ký. Rủi ro thấp vì Lead là nội bộ, nhưng nên ghi nhận. | — | Chấp nhận, ghi rõ trong đặc tả. | Ghi nhận. |
+| B-06 | TB | Ô "Thêm Developer bằng email" trả lỗi khác nhau cho email tồn tại/không tồn tại → Lead dò được ai đã đăng ký. Rủi ro thấp vì Lead là nội bộ, nhưng nên ghi nhận. | — | Chấp nhận, ghi rõ trong đặc tả. | Chấp nhận rủi ro (chốt 2026-12-23): chỉ Admin, Lead dùng được ô này; đã ghi trong access-control.md. |
 
 ---
 
@@ -84,9 +84,9 @@ Các tài liệu dùng cùng một từ cho nhiều nghĩa. Đề xuất thêm `
 
 | Mã | Mức | Vấn đề | Đề xuất | Đã xử lý trong bản dựng |
 |---|---|---|---|---|
-| C-01 | Cao | `fixed → draft` / `in_progress → draft` sau khi Developer đã làm việc: báo cáo, bình luận **của chính Developer** và phân công biến mất khỏi họ, liên kết cũ trả `404`. Đặc tả không nói phân công có giữ lại không. | Chỉ cho về `draft` khi báo cáo chưa có hoạt động của Developer, hoặc bắt buộc ghi chú + cảnh báo rõ. Phân công giữ nguyên nhưng Developer mất quyền đọc cho đến khi công bố lại. | Bản dựng giữ đặc tả (cho phép), hiển thị cảnh báo trên form. Cần chốt. |
-| C-02 | TB | Pentester có thể đặt `wont_fix` (chấp nhận rủi ro). Chấp nhận rủi ro thường là quyết định của chủ sở hữu/Lead, không phải người kiểm thử. `wont_fix` cũng đang gộp "chấp nhận rủi ro" và "false positive". | Giới hạn `wont_fix` cho Admin/Lead, hoặc thêm lý do đóng (`accepted_risk`, `false_positive`, `duplicate`) và thời hạn xem lại rủi ro. | Cần chốt. Bản dựng giữ đặc tả. |
-| C-03 | TB | Retest thất bại (`in_review → in_progress`) không bắt buộc ghi lý do, dù `db_description` nói `note` dùng cho "lý do reject fix". | Bắt buộc ghi chú khi `in_review → in_progress` và khi mở lại báo cáo đã đóng. | Bản dựng: ô ghi chú luôn có, chỉ bắt buộc với Final comment khi đóng (theo đặc tả). Cần chốt. |
+| C-01 | Cao | `fixed → draft` / `in_progress → draft` sau khi Developer đã làm việc: báo cáo, bình luận **của chính Developer** và phân công biến mất khỏi họ, liên kết cũ trả `404`. Đặc tả không nói phân công có giữ lại không. | Chỉ cho về `draft` khi báo cáo chưa có hoạt động của Developer, hoặc bắt buộc ghi chú + cảnh báo rõ. Phân công giữ nguyên nhưng Developer mất quyền đọc cho đến khi công bố lại. | Đã chốt 2026-12-23: giữ như hiện tại, cho về Draft từ mọi trạng thái, chỉ cảnh báo trên form (DEC-10). |
+| C-02 | TB | Pentester có thể đặt `wont_fix` (chấp nhận rủi ro). Chấp nhận rủi ro thường là quyết định của chủ sở hữu/Lead, không phải người kiểm thử. `wont_fix` cũng đang gộp "chấp nhận rủi ro" và "false positive". | Giới hạn `wont_fix` cho Admin/Lead, hoặc thêm lý do đóng (`accepted_risk`, `false_positive`, `duplicate`) và thời hạn xem lại rủi ro. | Đã chốt 2026-12-23: giữ như hiện tại, Admin, Lead, Pentester có membership đóng được `Won't fix`, bắt buộc ghi chú khi đóng (DEC-09). |
+| C-03 | TB | Retest thất bại (`in_review → in_progress`) không bắt buộc ghi lý do, dù `db_description` nói `note` dùng cho "lý do reject fix". | Bắt buộc ghi chú khi `in_review → in_progress` và khi mở lại báo cáo đã đóng. | Đã chốt 2026-12-23: giữ ghi chú tùy chọn; chỉ bắt buộc khi đóng (Fixed, Won't fix). |
 | C-04 | TB | `new → fixed` trực tiếp, bỏ qua retest và không cần minh chứng `retest_evidence`. | Cho phép nhưng hiển thị cảnh báo khi đóng `fixed` mà chưa có minh chứng retest. | Có cảnh báo trên form. |
 | C-05 | TB | Chỉ `fixed` có mốc thời gian (`fixed_at`). Không đo được thời gian đóng của `wont_fix`, không tính được MTTR theo đúng nghĩa "thời gian đến khi đóng". | Thêm `closed_at` cho mọi trạng thái đóng. | Có: thêm `closed_at`. |
 | C-06 | Thấp | Timeline 4 mốc gộp `Draft` và `New` vào cùng mốc. Với nhóm nội bộ, bản nháp chưa công bố trông giống báo cáo đã công bố. | Với nội bộ, hiển thị mốc "Draft" riêng hoặc huy hiệu nổi bật. | Có huy hiệu `Draft` nổi bật. |
@@ -113,17 +113,17 @@ stateDiagram-v2
 | Mã | Mức | Use case thiếu | Vì sao cần | Đã xử lý trong bản dựng |
 |---|---|---|---|---|
 | D-01 | Cao | **Thiết lập mật khẩu cho tài khoản do Admin tạo**, quên mật khẩu, đổi mật khẩu. | Không có thì Lead/Pentester/Admin thứ hai không đăng nhập được; người quên mật khẩu bị khóa vĩnh viễn. | Có: email mời đặt mật khẩu, quên mật khẩu, đổi mật khẩu. |
-| D-02 | TB | **Hủy/xóa bản nháp** tạo nhầm hoặc trùng. Hiện chỉ có "Hủy bản nháp" cho dữ liệu chưa lưu. | Danh sách nháp tích tụ rác, mã báo cáo bị chiếm. | Cần chốt (bản dựng chưa có xóa nháp; đề xuất xóa mềm). |
+| D-02 | TB | **Hủy/xóa bản nháp** tạo nhầm hoặc trùng. Hiện chỉ có "Hủy bản nháp" cho dữ liệu chưa lưu. | Danh sách nháp tích tụ rác, mã báo cáo bị chiếm. | Đã chốt 2026-12-23: không làm xóa nháp; đóng `Won't fix` với ghi chú "Tạo nhầm". |
 | D-03 | TB | **Xóa/thay minh chứng** tải nhầm (ví dụ ảnh chứa mật khẩu thật). | Không gỡ được dữ liệu nhạy cảm đã tải lên. | Có: người tải hoặc Admin/Lead gỡ (xóa mềm) khi báo cáo chưa đóng. |
-| D-04 | TB | **Thông báo**: được giao việc, báo cáo đổi trạng thái, có bình luận mới, sắp/đã quá hạn. | Developer không biết mình được giao; Pentester không biết có báo cáo chờ retest. | Chưa (đề xuất giai đoạn 2: thông báo trong ứng dụng + email). Trang chủ có hàng chờ "Được giao cho tôi", "Chờ retest", "Nháp chờ duyệt". |
-| D-05 | TB | **Vòng đời engagement** (lên kế hoạch / đang chạy / đã kết thúc) và **phân công Pentester theo engagement**. Hiện phân công kiểm thử theo application, nên mọi Pentester của application tạo được báo cáo trong mọi đợt. | Lead "theo dõi tình trạng các task" nhưng không có khái niệm task hay người làm của từng đợt. | Trạng thái đợt suy ra từ ngày (Sắp diễn ra / Đang diễn ra / Đã kết thúc). Phân công theo engagement: cần chốt. |
-| D-06 | TB | Có được **tạo báo cáo trong engagement đã quá `end_date`** không? | Retest sau đợt thường xảy ra; ngược lại có thể muốn khóa đợt đã kết thúc. | Cho phép, hiển thị nhắc nhở. Cần chốt. |
-| D-07 | TB | **Retest ở đợt sau / lỗi tái xuất hiện / trùng lặp**. Một báo cáo chỉ gắn một engagement. | Không truy vết được "lỗi PAY-012 tái xuất hiện ở đợt Q3". | Cần chốt (đề xuất trường `related_to`/`duplicate_of`). |
+| D-04 | TB | **Thông báo**: được giao việc, báo cáo đổi trạng thái, có bình luận mới, sắp/đã quá hạn. | Developer không biết mình được giao; Pentester không biết có báo cáo chờ retest. | Đã chốt 2026-12-23: email qua Gmail SMTP khi được giao việc và khi có bình luận mới, chỉ gửi người được giao, nội dung chỉ có mã báo cáo và liên kết. Đang làm (03 mục 7). |
+| D-05 | TB | **Vòng đời engagement** (lên kế hoạch / đang chạy / đã kết thúc) và **phân công Pentester theo engagement**. Hiện phân công kiểm thử theo application, nên mọi Pentester của application tạo được báo cáo trong mọi đợt. | Lead "theo dõi tình trạng các task" nhưng không có khái niệm task hay người làm của từng đợt. | Trạng thái đợt suy ra từ ngày (Sắp diễn ra / Đang diễn ra / Đã kết thúc). Phân công theo engagement: đã chốt 2026-12-23, giữ theo application. |
+| D-06 | TB | Có được **tạo báo cáo trong engagement đã quá `end_date`** không? | Retest sau đợt thường xảy ra; ngược lại có thể muốn khóa đợt đã kết thúc. | Đã chốt 2026-12-23: cho phép, không hiển thị nhắc nhở. |
+| D-07 | TB | **Retest ở đợt sau / lỗi tái xuất hiện / trùng lặp**. Một báo cáo chỉ gắn một engagement. | Không truy vết được "lỗi PAY-012 tái xuất hiện ở đợt Q3". | Đã chốt 2026-12-23: không làm; ghi mã báo cáo cũ trong mô tả hoặc bình luận. |
 | D-08 | TB | **Màn hình xem audit** cho Admin. Kiến trúc có `audit_events` nhưng không có trang nào đọc. | Audit không đọc được thì không có giá trị kiểm toán. | Có: `/admin/audit/`. |
 | D-09 | TB | **Quản lý danh mục tag** (đổi tên, đổi màu, gộp, xóa). Hiện ai sửa báo cáo cũng tạo được tag mới, dễ sinh "XSS", "xss", "Xss". | Bộ lọc theo tag mất ý nghĩa. | Có: `/admin/tags/`, tag duy nhất không phân biệt hoa thường. |
-| D-10 | TB | **SLA mặc định** theo mức độ (ví dụ Critical 7 ngày, High 30 ngày). Hiện hạn nhập tay. | Thiếu nhất quán, khó đo tuân thủ. | Cần chốt. Bản dựng gợi ý hạn theo mức độ trong form phân công. |
+| D-10 | TB | **SLA mặc định** theo mức độ (ví dụ Critical 7 ngày, High 30 ngày). Hiện hạn nhập tay. | Thiếu nhất quán, khó đo tuân thủ. | Đã chốt 2026-12-23: giữ hạn nhập tay; form phân công gợi ý hạn theo mức độ. |
 | D-11 | Thấp | **Dashboard số liệu** cho Lead: số báo cáo mở theo mức độ, quá hạn, chờ retest, MTTR. | "Theo dõi tình trạng" là mục tiêu chính của Lead. | Có: thẻ số liệu trên Trang chủ. |
-| D-12 | Thấp | **Xuất Excel theo application** hoặc theo bộ lọc hiện tại. | Báo cáo định kỳ cho chủ application. | Cần chốt. |
+| D-12 | Thấp | **Xuất Excel theo application** hoặc theo bộ lọc hiện tại. | Báo cáo định kỳ cho chủ application. | Đã chốt 2026-12-23 và đã làm: xuất theo bộ lọc danh sách Vulnerabilities, giữ mẫu 9 cột (DEC-34); không làm theo application. |
 | D-13 | Thấp | **Thao tác hàng loạt** (giao việc, đổi trạng thái nhiều báo cáo). | Đợt kiểm thử lớn có hàng chục báo cáo. | Ngoài MVP. |
 
 ---
@@ -143,7 +143,7 @@ stateDiagram-v2
 | E-09 | TB | `attachments.file_url TEXT` gợi ý lưu URL công khai, mâu thuẫn với yêu cầu kho riêng tư + endpoint kiểm tra quyền. | Đổi thành `storage_key` + `size` + `sha256` + trạng thái + xóa mềm. | Có. |
 | E-10 | Thấp | `vuln_status_enum` khai báo `draft` ở cuối, nên `ORDER BY status` xếp nháp sau cùng, trái với thứ tự vòng đời. | Đặt `draft` đầu tiên hoặc sắp xếp theo bảng thứ tự riêng. | Có: sắp xếp theo thứ tự vòng đời ở ứng dụng. |
 | E-11 | Thấp | `vuln_comments` có `is_edit` nhưng không có `updated_at`; không biết sửa lúc nào. | Thêm `updated_at`. | Có. |
-| E-12 | Thấp | `db_description.md` mô tả `created_by` là "Pentester tạo" và `assigned_to` là "Developer được giao" trong khi Admin/Lead cũng tạo báo cáo. | Sửa mô tả. | — |
+| E-12 | Thấp | `db_description.md` mô tả `created_by` là "Pentester tạo" và `assigned_to` là "Developer được giao" trong khi Admin/Lead cũng tạo báo cáo. | Sửa mô tả. | Đã sửa `db_description.md`. |
 
 Ghi chú kỹ thuật cho người triển khai: FK ghép `(engagement_id, application_id) … ON DELETE SET NULL (engagement_id)` cần PostgreSQL ≥ 15 và **Django không biểu diễn được FK ghép**; phải tạo bằng `RunSQL` trong migration. `CompositePrimaryKey` của Django 5.2 chưa hỗ trợ Django Admin và một số form, nên dùng khóa UUID thay thế + `UniqueConstraint` (xem Bước 2).
 
@@ -151,16 +151,16 @@ Ghi chú kỹ thuật cho người triển khai: FK ghép `(engagement_id, appli
 
 ## 8. Nhóm F · Phi chức năng, cấu trúc tài liệu, tham chiếu hỏng
 
-| Mã | Mức | Vấn đề | Đề xuất |
-|---|---|---|---|
-| F-01 | TB | Mục tiêu vận hành (50 người dùng đồng thời, 100.000 báo cáo, RPO 15 phút, PITR) lệch xa quy mô thực tế 5–10 người. Kéo theo worker, hàng đợi, S3, export bất đồng bộ. | Xem Bước 2. |
-| F-02 | TB | Chưa định nghĩa: chính sách mật khẩu, khóa sau nhiều lần đăng nhập sai, thời gian hết phiên, 2FA cho Admin. | Bổ sung mục "Bảo mật tài khoản". Bản dựng: mật khẩu ≥ 8 ký tự theo validator Django (DEC-15), giới hạn tần suất đăng nhập, phiên hết hạn sau 12 giờ. |
-| F-03 | TB | Chưa có con số giới hạn tệp: dung lượng tối đa, định dạng cho phép, thời gian lưu minh chứng. | Bản dựng: 20 MB, ảnh PNG/JPEG/GIF/WebP, PDF, TXT/LOG/JSON/XML, ZIP, MP4; kiểm tra chữ ký tệp. |
-| F-04 | TB | Múi giờ, ngôn ngữ, định dạng ngày chưa chốt. Nhãn trạng thái tiếng Anh, giao diện tiếng Việt. | Bản dựng: `Asia/Ho_Chi_Minh`, `dd/mm/yyyy`, giao diện tiếng Việt, giữ nhãn trạng thái/mức độ tiếng Anh như thuật ngữ nghề. |
-| F-05 | Thấp | Tham chiếu hỏng: `project_document/ui-demo/index.html` (prototype), `frontend/static/vulntrack/controls.css`, `app-overrides.css` không tồn tại trong repo. | Bổ sung hoặc bỏ tham chiếu. |
-| F-06 | Thấp | AC-25, AC-26 trộn yêu cầu giao diện (42px, cỡ chữ 13/11px, "bốn mốc trên một hàng") vào tiêu chí nghiệm thu nghiệp vụ. | Chuyển sang tài liệu design system; AC chỉ giữ hành vi. |
-| F-07 | Thấp | Cùng một quy tắc được viết lại ở 3–4 nơi (bảng quyền, trang vai trò, trang chức năng, AC), là nguyên nhân chính của nhóm A. | Ma trận quyền và bảng trạng thái là **nguồn duy nhất**; trang vai trò và trang chức năng chỉ dẫn link, không chép lại điều kiện. |
-| F-08 | Thấp | AC không trỏ về use case/quy tắc mà nó kiểm. | Thêm cột "Kiểm quy tắc" (ví dụ `BR-ASSIGN-01`) và đánh mã quy tắc nghiệp vụ. |
+| Mã | Mức | Vấn đề | Đề xuất | Trạng thái |
+|---|---|---|---|---|
+| F-01 | TB | Mục tiêu vận hành (50 người dùng đồng thời, 100.000 báo cáo, RPO 15 phút, PITR) lệch xa quy mô thực tế 5–10 người. Kéo theo worker, hàng đợi, S3, export bất đồng bộ. | Xem Bước 2. | Theo Bước 2 (review 02). |
+| F-02 | TB | Chưa định nghĩa: chính sách mật khẩu, khóa sau nhiều lần đăng nhập sai, thời gian hết phiên, 2FA cho Admin. | Bổ sung mục "Bảo mật tài khoản". Bản dựng: mật khẩu ≥ 8 ký tự theo validator Django (DEC-15), giới hạn tần suất đăng nhập, phiên hết hạn sau 12 giờ. | Đã áp dụng (DEC-15). |
+| F-03 | TB | Chưa có con số giới hạn tệp: dung lượng tối đa, định dạng cho phép, thời gian lưu minh chứng. | Bản dựng: 20 MB, ảnh PNG/JPEG/GIF/WebP, PDF, TXT/LOG/JSON/XML, ZIP, MP4; kiểm tra chữ ký tệp. | Đã áp dụng. |
+| F-04 | TB | Múi giờ, ngôn ngữ, định dạng ngày chưa chốt. Nhãn trạng thái tiếng Anh, giao diện tiếng Việt. | Bản dựng: `Asia/Ho_Chi_Minh`, `dd/mm/yyyy`, giao diện tiếng Việt, giữ nhãn trạng thái/mức độ tiếng Anh như thuật ngữ nghề. | Đã áp dụng. |
+| F-05 | Thấp | Tham chiếu hỏng: `project_document/ui-demo/index.html` (prototype), `frontend/static/vulntrack/controls.css`, `app-overrides.css` không tồn tại trong repo. | Bổ sung hoặc bỏ tham chiếu. | Đã xử lý: không còn tham chiếu nào tới các tệp này. |
+| F-06 | Thấp | AC-25, AC-26 trộn yêu cầu giao diện (42px, cỡ chữ 13/11px, "bốn mốc trên một hàng") vào tiêu chí nghiệm thu nghiệp vụ. | Chuyển sang tài liệu design system; AC chỉ giữ hành vi. | Hoãn (chốt 2026-12-23), giữ là đề xuất. |
+| F-07 | Thấp | Cùng một quy tắc được viết lại ở 3–4 nơi (bảng quyền, trang vai trò, trang chức năng, AC), là nguyên nhân chính của nhóm A. | Ma trận quyền và bảng trạng thái là **nguồn duy nhất**; trang vai trò và trang chức năng chỉ dẫn link, không chép lại điều kiện. | Hoãn (chốt 2026-12-23), giữ là đề xuất. |
+| F-08 | Thấp | AC không trỏ về use case/quy tắc mà nó kiểm. | Thêm cột "Kiểm quy tắc" (ví dụ `BR-ASSIGN-01`) và đánh mã quy tắc nghiệp vụ. | Hoãn (chốt 2026-12-23), giữ là đề xuất. |
 
 ---
 

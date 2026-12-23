@@ -91,7 +91,7 @@ apps/
 ├── engagements/             Engagement, tạo, sửa, xuất Excel
 ├── findings/                Vulnerability, tag, bình luận, lịch sử trạng thái, phân công
 │   ├── filters.py           Bộ lọc danh sách và thứ tự mức độ
-│   └── exports.py           Tạo tệp Excel theo engagement
+│   └── exports.py           Tạo tệp Excel theo engagement và theo bộ lọc danh sách
 ├── attachments/             Tệp minh chứng: kiểm chữ ký tệp, lưu riêng tư, tải có kiểm quyền, gỡ mềm
 └── audit/                   AuditEvent, hàm record(), màn hình xem nhật ký
 ```

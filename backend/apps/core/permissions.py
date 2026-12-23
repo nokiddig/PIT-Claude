@@ -7,7 +7,8 @@ Reading rules
 
 Writing rules (access-control.md, decisions D-01/D-02)
 - Coordinator: admin, or lead with a membership on the application. Coordinators also edit the
-  application's details (DEC-32); archiving and owners stay admin-only.
+  application's details (DEC-32) and add, switch or revoke developers (DEC-33); archiving and owners
+  stay admin-only.
 - Tester: pentester holding app_role "pentester" on the application.
 - Processing group ("nhóm xử lý") = coordinator or tester.
 - Maintainer: developer holding "dev_maintainer"; may move an assigned report new→in_progress→in_review.
@@ -18,7 +19,7 @@ from functools import cached_property
 from django.http import Http404
 
 from apps.accounts.models import GlobalRole, User
-from apps.applications.models import Application, ApplicationMember, AppRole, RecordStatus
+from apps.applications.models import DEVELOPER_ROLES, Application, ApplicationMember, AppRole, RecordStatus
 from apps.engagements.models import Engagement
 from apps.findings.models import MAINTAINER_TRANSITIONS, Vulnerability, VulnStatus
 
@@ -61,6 +62,22 @@ def visible_vulnerabilities(user):
         if not user.is_internal:
             qs = qs.exclude(status=VulnStatus.DRAFT)
     return qs
+
+
+def can_export_vulnerability_list(user):
+    """Internal roles export the Vulnerabilities list as filtered (DEC-34, review D-12)."""
+    return _is_live(user) and user.is_internal
+
+
+def exportable_vulnerabilities(user):
+    """Rows an Excel export may hold: what the user can read, minus drafts (DEC-23, DEC-34).
+
+    For an internal user every visible report sits on an application where AppAccess.can_export holds,
+    so the list export never reaches further than the per-engagement export.
+    """
+    if not can_export_vulnerability_list(user):
+        return Vulnerability.objects.none()
+    return visible_vulnerabilities(user).exclude(status=VulnStatus.DRAFT)
 
 
 def get_application_or_404(user, pk):
@@ -167,6 +184,10 @@ class AppAccess:
     @property
     def can_add_developer(self):
         return self.is_coordinator
+
+    def can_manage_developer(self, member):
+        """Switch Maintainer ↔ Viewer or revoke this developer membership (DEC-33, review A-08)."""
+        return self.is_coordinator and member.app_role in DEVELOPER_ROLES
 
     @property
     def can_add_owner(self):

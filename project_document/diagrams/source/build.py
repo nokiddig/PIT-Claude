@@ -180,7 +180,7 @@ USE_CASES = {
         ("lead", "Điều phối (Lead)", [
             uc("Sửa thông tin application", sub="tên, mô tả, đội phụ trách, mức quan trọng"),
             uc("Tạo, sửa engagement"),
-            uc("Thêm Developer vào application"),
+            uc("Thêm, đổi, thu hồi Developer", sub="Maintainer hoặc Viewer"),
             uc("Sửa báo cáo đã đóng"),
             uc("Gỡ minh chứng của người khác"),
         ]),
@@ -190,7 +190,7 @@ USE_CASES = {
             uc("Sửa báo cáo chưa đóng, gắn tag"),
             uc("Tải lên, gỡ minh chứng của mình"),
             uc("Phân công Developer, đặt hạn", sub="Pentester chỉ chọn dev_maintainer"),
-            uc("Xuất Excel theo engagement"),
+            uc("Xuất Excel", sub="theo engagement hoặc theo bộ lọc"),
             # Last row: this pair sticks out toward the actor, so no association line may pass below it.
             (uc("Nhập Final comment", sub="khi đóng: Fixed, Won't fix", link=False),
              uc("Đổi trạng thái", sub="công bố, retest, đóng, mở lại"), "«extend»"),

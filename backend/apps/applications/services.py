@@ -102,14 +102,30 @@ def grant_membership(actor, app_id, *, email, app_role, request=None):
     return member
 
 
-def change_membership(actor, member_id, new_role, request=None):
-    """Admin only: swap a work role (e.g. viewer ↔ maintainer). Owner rows are revoked/added instead."""
-    if not actor.is_admin:
+def _check_member_right(actor, app, member, new_role=None):
+    """Admin: any work role, archived applications included (admin area). Lead: developers only (DEC-33)."""
+    if actor.is_active and actor.is_admin:
+        return
+    if not AppAccess(actor, app).can_manage_developer(member):
         raise PermissionDenied
+    if new_role is not None and new_role not in DEVELOPER_ROLES:
+        raise PermissionDenied
+
+
+def _lock_member(actor, member_id):
+    """Lock actor, member's user, application, then the membership row (DEC-08 order)."""
+    actor = User.objects.select_for_update().get(pk=actor.pk)
+    member = ApplicationMember.objects.get(pk=member_id)
+    user, app = _lock_user_and_app(member.user_id, member.application_id)
+    member = ApplicationMember.objects.select_for_update().get(pk=member_id)
+    return actor, user, app, member
+
+
+def change_membership(actor, member_id, new_role, request=None):
+    """Swap a work role (e.g. viewer ↔ maintainer). Owner rows are revoked/added instead."""
     with transaction.atomic():
-        member = ApplicationMember.objects.select_related("user").get(pk=member_id)
-        user, app = _lock_user_and_app(member.user_id, member.application_id)
-        member = ApplicationMember.objects.select_for_update().get(pk=member_id)
+        actor, user, app, member = _lock_member(actor, member_id)
+        _check_member_right(actor, app, member, new_role)
         if member.app_role == AppRole.OWNER or new_role == AppRole.OWNER:
             raise BusinessRuleError("Owner được thêm hoặc thu hồi riêng.", field="app_role")
         if new_role not in COMPATIBLE_WORK_ROLES[user.global_role]:
@@ -128,12 +144,9 @@ def change_membership(actor, member_id, new_role, request=None):
 
 
 def revoke_membership(actor, member_id, request=None):
-    if not actor.is_admin:
-        raise PermissionDenied
     with transaction.atomic():
-        member = ApplicationMember.objects.get(pk=member_id)
-        user, app = _lock_user_and_app(member.user_id, member.application_id)
-        member = ApplicationMember.objects.select_for_update().get(pk=member_id)
+        actor, user, app, member = _lock_member(actor, member_id)
+        _check_member_right(actor, app, member)
         role = member.app_role
         member.delete()
         dropped = 0

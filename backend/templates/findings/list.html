@@ -4,9 +4,14 @@
 <div class="page-head">
   <div class="page-head__text">
     <h1>Vulnerability</h1>
-    <p>{% if user.is_internal %}Mọi báo cáo trong application bạn được xem, kể cả bản nháp.{% else %}Báo cáo đã công bố trong application bạn được cấp quyền.{% endif %}</p>
+    <p>{% if user.is_internal %}Mọi báo cáo trong application bạn được xem, kể cả bản nháp. Xuất Excel lấy đúng bộ lọc và thứ tự đang chọn, không gồm bản nháp.{% else %}Báo cáo đã công bố trong application bạn được cấp quyền.{% endif %}</p>
   </div>
-  {% if can_create %}<div class="actions"><a class="btn btn--primary" href="{% url 'findings:create' %}" data-open-create data-dialog-url="{% url 'findings:create' %}">{% icon 'plus' %} Tạo Vulnerability</a></div>{% endif %}
+  {% if export_url or can_create %}
+  <div class="actions">
+    {% if export_url %}<form method="post" action="{{ export_url }}">{% csrf_token %}<button class="btn" type="submit">{% icon 'download' %} Xuất Excel</button></form>{% endif %}
+    {% if can_create %}<a class="btn btn--primary" href="{% url 'findings:create' %}" data-open-create data-dialog-url="{% url 'findings:create' %}">{% icon 'plus' %} Tạo Vulnerability</a>{% endif %}
+  </div>
+  {% endif %}
 </div>
 {% include "components/vuln_filters.html" with extended=True show_engagement=True %}
 <section class="panel">

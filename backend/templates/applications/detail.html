@@ -53,8 +53,25 @@
     <section class="panel" id="members">
       <div class="panel__head"><h2>{% icon 'users' %} {% if access.is_internal %}Nhóm làm việc{% else %}Developer{% endif %}</h2>{% if user.is_admin %}<a class="small" href="{% url 'vtadmin:app_members' app.pk %}">Quản lý</a>{% endif %}</div>
       {% if team %}
-      <ul class="list">
-        {% for m in team %}<li><div class="list__main">{% person m.user %}</div><span class="chip">{{ m.get_app_role_display }}</span></li>{% endfor %}
+      <ul class="list list--people">
+        {% for m in team %}
+        <li{% if m.manageable %} class="member-row"{% endif %}>
+          <div class="list__main">{% person m.user %}</div><span class="chip">{{ m.get_app_role_display }}</span>
+          {% if m.manageable %}
+          <div class="member-row__actions">
+            <form class="inline-form" method="post" action="{% url 'applications:member_change' app.pk m.pk %}">
+              {% csrf_token %}
+              <label class="sr-only" for="role-{{ m.pk }}">Vai trò mới cho {{ m.user.full_name }}</label>
+              <select id="role-{{ m.pk }}" name="app_role" class="select--s">{% for v, l in developer_roles %}<option value="{{ v }}"{% if v == m.app_role %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+              <button class="btn btn--s" type="submit"{% if m.revoke_impact %} data-confirm="Chuyển sang Viewer sẽ bỏ {{ m.revoke_impact }} phân công chưa đóng của {{ m.user.full_name }}. Tiếp tục?"{% endif %}>Đổi</button>
+            </form>
+            <form class="inline-form" method="post" action="{% url 'applications:member_revoke' app.pk m.pk %}" data-confirm="Thu hồi quyền {{ m.get_app_role_display }} của {{ m.user.full_name }} trên {{ app.app_code }}?{% if m.revoke_impact %} {{ m.revoke_impact }} phân công chưa đóng sẽ bị bỏ.{% endif %}">
+              {% csrf_token %}<button class="btn btn--s btn--danger" type="submit">Thu hồi</button>
+            </form>
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
       </ul>
       {% else %}
         <div class="panel__body"><p class="muted small">Chưa có thành viên.</p></div>

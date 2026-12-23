@@ -154,7 +154,7 @@ Một database PostgreSQL 17 tên `vulntrack`, 18 bảng:
 ## Tệp minh chứng, Excel và email
 
 - **Tệp minh chứng**: lưu trong `PRIVATE_MEDIA_ROOT` (`/data/private`, volume `private_media`) với tên ngẫu nhiên, ngoài thư mục tệp tĩnh, không có URL công khai. Chỉ tải qua `/attachments/<uuid>/content`; view kiểm lại quyền xem báo cáo cha, trả kèm `nosniff`, CSP `sandbox`, không cache. Loại tệp được xác định bằng chữ ký nội dung thật, không tin đuôi tệp. Giới hạn `ATTACHMENT_MAX_MB` (mặc định 20 MB); Nginx cho body tối đa 25 MB.
-- **Excel**: tạo trong bộ nhớ ngay trong request khi bấm xuất (openpyxl chế độ ghi tuần tự), trả về trình duyệt, không lưu lại trên server. Mỗi lần xuất ghi audit.
+- **Excel**: theo engagement (DEC-23) hoặc theo bộ lọc danh sách Vulnerabilities (DEC-34), cùng một mẫu tệp. Tạo trong bộ nhớ ngay trong request khi bấm xuất (openpyxl chế độ ghi tuần tự), trả về trình duyệt, không lưu lại trên server. Mỗi lần xuất ghi audit.
 - **Email**: gửi qua SMTP theo biến `EMAIL_*`. Khi phát triển, mọi email rơi vào Mailpit tại http://localhost:8025, không gửi ra ngoài.
 
 ## Phát triển và production khác nhau ở đâu

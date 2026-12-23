@@ -13,10 +13,12 @@ Admin có phạm vi toàn hệ thống. Các vai trò còn lại chỉ thấy d�
 | Tạo application, quản lý membership | Tất cả | — | — | — |
 | Sửa thông tin application (tên, mô tả, đội phụ trách, mức quan trọng; mã giữ cố định) | Tất cả | Application đang hoạt động có membership | — | — |
 | Thêm Developer bằng email | Tất cả | Application có membership | — | — |
+| Đổi Maintainer ↔ Viewer, thu hồi membership Developer | Tất cả | Application đang hoạt động có membership | — | — |
 | Thêm owner bằng email | Tất cả | — | — | — |
 | Xóa mềm và khôi phục application hoặc engagement | Tất cả | — | — | — |
 | Xem engagement | Tất cả | Theo membership | Theo membership | Tên, application, ngày và báo cáo đã công bố của application có membership |
 | Xuất Excel Vulnerability của engagement đang hoạt động | Có | Theo membership | Theo membership | — |
+| Xuất Excel danh sách Vulnerability theo bộ lọc đang chọn (không gồm nháp) | Có | Báo cáo của application có membership | Báo cáo của application có membership | — |
 | Tạo, sửa engagement | Tất cả | Theo membership | — | — |
 | Xem và bình luận trên báo cáo đã công bố | Tất cả | Theo membership | Theo membership | Theo membership |
 | Xem báo cáo nháp nội bộ | Tất cả | Theo membership | Theo membership | — |
@@ -34,7 +36,8 @@ Admin có phạm vi toàn hệ thống. Các vai trò còn lại chỉ thấy d�
 - Khi giao Vulnerability cho Developer đang hoạt động và đã xác minh email, hệ thống cấp `dev_maintainer` cùng giao dịch. Chuyển hoặc bỏ phân công giữ membership. Maintainer được chuyển trạng thái theo quyền Developer trên báo cáo đang được giao cho mình. Việc thu hồi membership hoặc vô hiệu hóa tài khoản vẫn dọn phân công trên báo cáo chưa đóng.
 - Mỗi application có thể có nhiều owner qua `application_members.app_role = owner`. Một người có thể đồng thời là owner và có một app role nghiệp vụ. Membership owner cho phép người đó vào application theo quyền của global role hiện có. Quyền của Admin, Lead và `dev_maintainer` vẫn theo bảng trên.
 - Với tập app role hiện tại, Admin thêm Lead vào application bằng membership `owner`. Các app role `pentester`, `dev_maintainer` và `dev_viewer` dùng cho các global role tương ứng.
-- Nút **Thêm thành viên** có trên danh sách và trang chi tiết Vulnerability, Applications và Engagements. Từ trang chi tiết, application được chọn sẵn. Admin thêm owner hoặc Developer đang hoạt động. Lead thêm Developer đang hoạt động trong application của mình. Tra tài khoản theo email đầy đủ và chuẩn hóa. Từ chối membership trùng hoặc xung đột.
+- Nút **Thêm thành viên** có trên danh sách và trang chi tiết Vulnerability, Applications và Engagements. Từ trang chi tiết, application được chọn sẵn. Admin thêm owner hoặc Developer đang hoạt động. Lead thêm Developer đang hoạt động trong application của mình. Tra tài khoản theo email đầy đủ và chuẩn hóa. Từ chối membership trùng hoặc xung đột. Thông báo lỗi cho biết email chưa đăng ký hay chưa xác minh, nên người dùng ô này dò được ai đã có tài khoản; rủi ro được chấp nhận vì chỉ Admin và Lead dùng được ô này (review B-06).
+- Lead đổi Maintainer ↔ Viewer hoặc thu hồi membership Developer ngay tại khung Nhóm làm việc của trang chi tiết application mình có membership (DEC-33). Lead không chạm owner, Lead, Pentester. Rời `dev_maintainer` (đổi sang Viewer hoặc thu hồi) bỏ các phân công chưa đóng của người đó trên application; hộp xác nhận nêu số phân công sẽ bị bỏ.
 - Người được đọc báo cáo thấy tên và email liên hệ của reporter, các owner và các Developer đang hoạt động của application đó. Với đầu mối đã vô hiệu hóa, hiển thị tên lịch sử và trạng thái tài khoản.
 - Trang workspace và API chỉ công bố các application có `status = active`. Khi application bị xóa mềm, engagements và Vulnerability con cũng bị ẩn khỏi workspace, tìm kiếm, tải tệp và xuất báo cáo. Việc này giữ nguyên trạng thái và các quan hệ ở bản ghi con. Khi khôi phục application, các engagement còn ở `archived` tiếp tục bị ẩn.
 - Xóa mềm riêng engagement giữ nguyên Vulnerability và khóa liên kết. Vulnerability vẫn đọc được theo quyền của application đang hoạt động. Trang chi tiết và API Vulnerability bỏ liên kết engagement đã xóa mềm khỏi phản hồi thông thường. Admin xem và khôi phục bản ghi đã xóa mềm trong khu vực `/admin`.

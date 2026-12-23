@@ -231,7 +231,7 @@ td:first-child { white-space: nowrap; }
 <article class="doc" id="role-lead" aria-labelledby="role-lead-title">
 <p class="doc__path"><span>Vai trò</span> roles/lead.md</p>
 <h2 class="doc__title" id="role-lead-title">Lead · Chức năng và use case</h2>
-<p>Lead theo dõi applications, engagements và Vulnerability theo membership. Lead có thể sửa thông tin và thêm Developer bằng email vào application của mình. Lead tạo và sửa engagement từ luồng nghiệp vụ, quản lý việc công bố và xử lý Vulnerability tại trang chi tiết. Admin phụ trách tài khoản, danh mục, quyền application và bốn màn hình quản trị.</p>
+<p>Lead theo dõi applications, engagements và Vulnerability theo membership. Lead có thể sửa thông tin application của mình, thêm Developer bằng email, đổi Developer giữa Maintainer và Viewer hoặc thu hồi quyền của họ. Lead tạo và sửa engagement từ luồng nghiệp vụ, quản lý việc công bố và xử lý Vulnerability tại trang chi tiết. Admin phụ trách tài khoản, danh mục, quyền application và bốn màn hình quản trị.</p>
 <h3 id="role-lead--use-case">Use case</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -252,7 +252,7 @@ td:first-child { white-space: nowrap; }
 <tr>
 <td>LEAD-02</td>
 <td>Cập nhật đợt kiểm thử tại <a href="#page-home">Trang chủ</a> hoặc <a href="#page-engagement-details">Chi tiết engagement</a></td>
-<td>Mở engagement, chỉnh phạm vi, mốc thời gian hoặc nhận xét tổng kết. Xem Vulnerability theo engagement, lọc theo trạng thái hoặc mức độ và xuất Excel toàn bộ Vulnerability của engagement.</td>
+<td>Mở engagement, chỉnh phạm vi, mốc thời gian hoặc nhận xét tổng kết. Xem Vulnerability theo engagement, lọc theo trạng thái hoặc mức độ và xuất Excel toàn bộ Vulnerability của engagement. Muốn xuất một nhóm báo cáo bất kỳ, lọc ở <a href="#page-vulnerabilities">Vulnerabilities</a> rồi bấm <strong>Xuất Excel</strong>.</td>
 <td>Nhóm nội bộ thấy thông tin mới và tình trạng các báo cáo liên quan.</td>
 </tr>
 <tr>
@@ -296,6 +296,12 @@ td:first-child { white-space: nowrap; }
 <td>Sửa thông tin application tại <a href="#page-application-details">Chi tiết application</a></td>
 <td>Mở application đang hoạt động có membership, chọn <strong>Sửa thông tin</strong>, cập nhật tên, mô tả, đội phụ trách hoặc mức quan trọng rồi lưu. Mã application giữ cố định; lưu trữ application và đầu mối liên hệ vẫn do Admin quản lý.</td>
 <td>Trang application hiển thị thông tin mới; nhật ký audit ghi người sửa và các trường đã đổi.</td>
+</tr>
+<tr>
+<td>LEAD-10</td>
+<td>Quản lý Developer tại <a href="#page-application-details">Chi tiết application</a></td>
+<td>Ở khung <strong>Nhóm làm việc</strong> của application đang hoạt động có membership, chọn Maintainer hoặc Viewer cho một Developer rồi bấm <strong>Đổi</strong>, hoặc bấm <strong>Thu hồi</strong>. Nếu người đó đang là Maintainer có báo cáo chưa đóng, hộp xác nhận nêu số phân công sẽ bị bỏ. Lead không đổi được owner, Lead, Pentester.</td>
+<td>Vai trò mới có hiệu lực ngay; phân công chưa đóng của người rời Maintainer được bỏ trong cùng thao tác; nhật ký audit ghi thay đổi.</td>
 </tr>
 </tbody>
 </table></div>
@@ -574,6 +580,7 @@ td:first-child { white-space: nowrap; }
 <li>Admin thấy báo cáo của mọi application đang hoạt động. Lead và Pentester thấy báo cáo của application có membership, gồm cả bản nháp.</li>
 <li>Developer chỉ thấy báo cáo đã công bố trong application đang hoạt động mà họ có membership.</li>
 <li>Lọc theo application, trạng thái và mức độ. Trang giữ lựa chọn trong URL và hiển thị lại các giá trị đã chọn, kể cả khi bộ lọc không có kết quả. Tra cứu theo mã, tiêu đề và các tiêu chí khác ở <a href="#page-search">Tìm kiếm</a>. Khi mở chi tiết, backend kiểm tra lại quyền và trạng thái của application.</li>
+<li>Admin, Lead và Pentester có nút <strong>Xuất Excel</strong> ở đầu trang (DEC-34). Tệp gồm đúng các báo cáo đang lọc mà người dùng xem được, theo thứ tự đang chọn, <strong>không gồm bản nháp</strong>, cùng mẫu 9 cột với tệp xuất theo <a href="#page-engagement-details">engagement</a>. Khi đang lọc trạng thái Draft thì không có nút. Developer không có nút; gửi thẳng yêu cầu xuất nhận <code>403</code>. Mỗi lần xuất ghi nhật ký audit.</li>
 <li>Nếu có engagement được phép tạo báo cáo, chọn <strong>Tạo Vulnerability</strong> để mở hộp thoại. Chọn engagement đang hoạt động, nhập tiêu đề và mô tả rồi lưu bản nháp. Application được xác định từ engagement.</li>
 <li>Trong hộp thoại tạo, chọn một hoặc nhiều <strong>Tags</strong> có sẵn. Điền <strong>Tên tag mới</strong> để tạo và gắn tag khi lưu bản nháp. Tên tối đa 50 ký tự và tag trùng chính xác tên được dùng lại.</li>
 <li>Bấm nút đóng hoặc nhấn Esc để mở xác nhận. Chọn <strong>Lưu bản nháp</strong>, <strong>Hủy bản nháp</strong> hoặc <strong>Tiếp tục chỉnh sửa</strong>. Hủy sẽ bỏ nội dung chưa lưu và giữ nguyên trang danh sách. Lỗi khi lưu hiển thị trong hộp thoại để người dùng sửa tiếp.</li>
@@ -771,6 +778,7 @@ td:first-child { white-space: nowrap; }
 <li>Admin và Lead có membership dùng <strong>Sửa thông tin</strong> (<code>/applications/{id}/edit/</code>) để cập nhật tên, mô tả, đội phụ trách và mức quan trọng. Mã application hiển thị nhưng không sửa được. Lưu xong quay về trang chi tiết; nhật ký audit ghi <code>application.update</code> với các trường đã đổi. Pentester và Developer không thấy nút, mở thẳng đường dẫn nhận <code>403</code>; người ngoài phạm vi nhận <code>404</code>.</li>
 <li>Admin và Lead có membership dùng <strong>Tạo đợt kiểm thử</strong> để mở biểu mẫu với application đã chọn. Lưu tên, phạm vi và mốc thời gian rồi chuyển đến chi tiết engagement.</li>
 <li>Nút <strong>Thêm thành viên</strong> nhận email đã đăng ký. Lead thêm Developer dưới dạng Maintainer hoặc Viewer. Admin cũng có thể thêm owner.</li>
+<li>Với mỗi Developer trong khung <strong>Nhóm làm việc</strong>, Admin và Lead có membership thấy ô chọn Maintainer/Viewer với nút <strong>Đổi</strong>, và nút <strong>Thu hồi</strong> (DEC-33). Rời Maintainer bỏ các phân công chưa đóng của người đó trên application; hộp xác nhận nêu số phân công sẽ bị bỏ. Hàng của owner, Lead, Pentester không có nút. Admin quản lý mọi vai trò ở khu quản trị.</li>
 </ul>
 <p class="doc__top"><a href="#top">Về đầu trang</a></p>
 </article>

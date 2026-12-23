@@ -23,6 +23,7 @@ ACTION_LABELS = {
     "engagement.restore": "Khôi phục engagement",
     "engagement.export": "Xuất Excel",
     "vulnerability.assign": "Phân công xử lý",
+    "vulnerability.export": "Xuất Excel danh sách",
     "attachment.upload": "Tải lên minh chứng",
     "attachment.delete": "Gỡ minh chứng",
     "tag.update": "Sửa tag",

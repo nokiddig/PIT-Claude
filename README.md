@@ -1,6 +1,6 @@
 # Vulntrack
 
-Hệ thống nội bộ quản lý lỗ hổng theo application: tạo báo cáo, lưu minh chứng, phân công sửa lỗi, retest và xuất Excel theo engagement.
+Hệ thống nội bộ quản lý lỗ hổng theo application: tạo báo cáo, lưu minh chứng, phân công sửa lỗi, retest và xuất Excel theo engagement hoặc theo bộ lọc.
 
 Dữ liệu là lỗ hổng **chưa vá** của hệ thống thật. Trước khi sửa code, đọc [AGENTS.md](AGENTS.md) (quy trình bắt buộc) và [03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) (các quyết định đã chốt).
 

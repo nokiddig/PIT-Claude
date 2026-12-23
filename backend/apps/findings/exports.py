@@ -1,6 +1,7 @@
-"""Synchronous Excel export per engagement (review 02: no worker needed at this scale).
+"""Synchronous Excel export per engagement, or of the filtered Vulnerabilities list (review 02: no worker
+needed at this scale). Both use the same file layout.
 
-Kept as a pure function of (engagement) → bytes so it can move into a background task later.
+Kept as pure functions of their input → bytes so they can move into a background task later.
 Layout (DEC-23): one row per published report, worst severity first, Times New Roman 12, bordered table,
 Markdown fields written as the plain text the preview shows. The MINH CHỨNG column ends with a link to
 every file of the report's evidence section; opening one still needs a Vulntrack session with read access.
@@ -188,20 +189,21 @@ def _row(ws, values, severity):
     return cells
 
 
+def _published_with_evidence(queryset):
+    # Drafts are not reviewed yet and never leave the application (DEC-23, AC-16). The evidence files are
+    # those of the "Minh chứng" section of the report page: not removed, not images inside Markdown.
+    return queryset.exclude(status=VulnStatus.DRAFT).prefetch_related(Prefetch(
+        "attachments",
+        queryset=Attachment.objects.filter(deleted_at__isnull=True, is_inline=False).order_by("created_at", "id"),
+        to_attr="evidence_files",
+    ))
+
+
 def _reports(engagement):
-    # Published reports of the engagement *and* its application, closed ones included. Drafts are not
-    # reviewed yet and stay out of the file (DEC-23, AC-16).
-    return (
+    # Published reports of the engagement *and* its application, closed ones included, worst first.
+    return _published_with_evidence(
         Vulnerability.objects.filter(engagement_id=engagement.pk, application_id=engagement.application_id)
-        .exclude(status=VulnStatus.DRAFT)
         .order_by(severity_rank(), "vuln_code")
-        # Same files as the "Minh chứng" section of the report page: not removed, not images inside Markdown.
-        .prefetch_related(Prefetch(
-            "attachments",
-            queryset=Attachment.objects.filter(deleted_at__isnull=True, is_inline=False).order_by("created_at", "id"),
-            to_attr="evidence_files",
-        ))
-        .iterator(chunk_size=500)
     )
 
 
@@ -217,11 +219,12 @@ def _new_sheet(wb, n):
     return ws
 
 
-def build_engagement_workbook(engagement):
+def _build(reports):
+    """Write `reports` in their order; return (xlsx bytes, number of rows)."""
     wb = Workbook(write_only=True)
-    sheet_no = 1
+    sheet_no, number = 1, 0
     ws, count = _new_sheet(wb, sheet_no), 0
-    for number, vuln in enumerate(_reports(engagement), start=1):
+    for number, vuln in enumerate(reports.iterator(chunk_size=500), start=1):
         if count >= MAX_ROWS_PER_SHEET:
             sheet_no += 1
             ws, count = _new_sheet(wb, sheet_no), 0
@@ -231,4 +234,16 @@ def build_engagement_workbook(engagement):
         count += 1
     buffer = io.BytesIO()
     wb.save(buffer)
-    return buffer.getvalue()
+    return buffer.getvalue(), number
+
+
+def build_engagement_workbook(engagement):
+    return _build(_reports(engagement))[0]
+
+
+def build_list_workbook(queryset):
+    """The Vulnerabilities list as filtered and sorted on screen (DEC-34); returns (bytes, rows).
+
+    `queryset` must already be scoped by permissions.exportable_vulnerabilities; its order is kept.
+    """
+    return _build(_published_with_evidence(queryset))

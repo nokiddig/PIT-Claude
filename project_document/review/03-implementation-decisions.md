@@ -20,6 +20,7 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 | DEC-06 | Application `archived` ẩn toàn bộ cây con khỏi workspace với **mọi** người, kể cả Admin (Admin vẫn thấy và khôi phục ở `/admin/applications/`). Engagement `archived` chỉ ẩn khỏi danh sách và liên kết; báo cáo của nó vẫn đọc được theo application. | access-control.md, review E-02 | `permissions.visible_*` |
 | DEC-07 | Lead chỉ điều phối application mà Lead có membership. Lead không có membership = người ngoài (404). | access-control.md | `AppAccess.is_coordinator` |
 | DEC-32 | Lead có membership trên application đang hoạt động sửa được **thông tin application**: tên, mô tả, đội phụ trách, mức quan trọng (`AppAccess.can_edit_application` = điều phối viên). Sửa tại trang chi tiết application, đường dẫn `/applications/<id>/edit/`; Admin cũng dùng được trang này, khu quản trị `/admin/applications/` giữ nguyên (sửa được cả application đã lưu trữ). `app_code` vẫn cố định (DEC-12). Tạo, lưu trữ, khôi phục application và cấp owner vẫn chỉ Admin. Service kiểm lại quyền trong giao dịch sau khi khóa users rồi applications; ghi audit `application.update`. Thay đổi quy tắc "Quản lý application: chỉ Admin" cũ của access-control.md. | Yêu cầu người dùng 2026-12-19 | `permissions.AppAccess.can_edit_application`, `applications.views.application_edit`, `applications.services.update_application` |
+| DEC-33 | Lead có membership trên application đang hoạt động **đổi Maintainer ↔ Viewer** và **thu hồi** membership Developer (`dev_maintainer`, `dev_viewer`) ngay tại khung Nhóm làm việc của trang chi tiết application (`AppAccess.can_manage_developer`). Không chạm owner, Lead, Pentester; không đổi Developer sang vai trò khác. Rời `dev_maintainer` (đổi sang Viewer hoặc thu hồi) bỏ các phân công chưa đóng của người đó trên application trong cùng giao dịch; nút có hộp xác nhận nêu số phân công sẽ bị bỏ. Service khóa users → applications → membership, kiểm lại quyền trong giao dịch, ghi audit `membership.change` / `membership.revoke`. Admin giữ toàn quyền ở `/admin/applications/<id>/members/`. Lead ngoài application nhận 404; Pentester, Developer nhận 403. | review A-08, người dùng chốt 2026-12-23 | `permissions.AppAccess.can_manage_developer`, `applications.views.member_change` / `member_revoke`, `applications.services._check_member_right` |
 
 ## 2. Vòng đời báo cáo
 
@@ -51,6 +52,7 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 | DEC-21 | Markdown: markdown-it-py (tắt HTML) + nh3. Ảnh chỉ nhận `https://` hoặc `/attachments/<uuid>/content`. Server không tải URL do người dùng nhập. Trình soạn là textarea + thanh công cụ + xem trước do server render (không dùng Milkdown). | architecture, review 02 |
 | DEC-22 | Tệp minh chứng lưu cục bộ ngoài thư mục static (`PRIVATE_MEDIA_ROOT`), tên lưu trữ ngẫu nhiên, kiểm chữ ký tệp thật (PNG, JPEG, GIF, WebP, PDF, ZIP, MP4, văn bản), tối đa `ATTACHMENT_MAX_MB` (20). Tải qua view kiểm quyền với `nosniff`, CSP `sandbox`; tệp không phải ảnh luôn tải về (`attachment`). Gỡ tệp = xóa mềm (`deleted_at`), ghi audit. Người gỡ: người tải lên, hoặc Admin/Lead. | review D-03, E-09, F-03 |
 | DEC-23 | Xuất Excel theo engagement, chạy đồng bộ (không hàng đợi ở quy mô 5–10 người). Chỉ nhóm nội bộ. Gồm mọi báo cáo **đã công bố** của engagement, kể cả đã đóng; **không gồm Draft** (đổi ngày 2026-12-12 theo yêu cầu chủ dự án, trước đây có Draft). Sắp theo mức nghiêm trọng giảm dần rồi mã. Cột: STT, ID (mã báo cáo), TÊN LỖ HỔNG, MÔ TẢ (mô tả + chi tiết kỹ thuật), MỨC ĐỘ ẢNH HƯỞNG (tác động), TÀI NGUYÊN BỊ ẢNH HƯỞNG, MINH CHỨNG (PoC, rồi mục "Tệp minh chứng": mỗi tệp chưa gỡ, không phải ảnh chèn trong nội dung, một dòng tên tệp, mục và đường dẫn đầy đủ `SITE_URL/attachments/<uuid>/content`; mở đường dẫn vẫn cần đăng nhập và quyền xem báo cáo; nếu ô quá dài thì cắt PoC, giữ đường dẫn; thêm 2026-12-21 theo yêu cầu chủ dự án), MỨC ĐỘ NGHIÊM TRỌNG (tô màu theo mức, Info màu nhạt), YÊU CẦU XỬ LÝ (khuyến nghị). Times New Roman 12, tiêu đề in hoa nền hồng nhạt, viền mọi ô, chiều cao hàng ghi sẵn theo nội dung (ước lượng, tối đa 409pt). Nội dung Markdown ghi dạng văn bản như phần xem trước (`core.markdown.to_plain_text`). Mọi ô ghi kiểu chuỗi nên `=`, `+`, `-`, `@` không thành công thức. Ghi audit. | review 02, AC-16 |
+| DEC-34 | Xuất Excel **theo bộ lọc** của danh sách Vulnerabilities (`/vulnerabilities/`): nút **Xuất Excel** ở đầu trang, chỉ Admin, Lead, Pentester. Dữ liệu lấy từ `exportable_vulnerabilities` (báo cáo người dùng xem được, bỏ Draft) rồi mới áp bộ lọc đang chọn (mã/tiêu đề/tag, application, engagement, trạng thái, mức độ, tag, người xử lý, quá hạn), nên tệp không bao giờ có báo cáo ngoài phạm vi; bộ lọc trỏ tới application ngoài phạm vi cho tệp rỗng. Thứ tự dòng theo cách sắp xếp đang chọn trên danh sách. Cùng mẫu 9 cột, định dạng và đường dẫn minh chứng như DEC-23. Lọc trạng thái Draft thì không hiện nút. Gửi bằng POST có CSRF; Developer nhận 403. Ghi audit `vulnerability.export` với bộ lọc và số dòng. Không làm xuất theo application. | review D-12, người dùng chốt 2026-12-23 | `permissions.can_export_vulnerability_list`, `permissions.exportable_vulnerabilities`, `findings.views.vulnerability_export`, `findings.exports.build_list_workbook` |
 | DEC-24 | Tag là danh mục chung, tên duy nhất không phân biệt hoa thường (E-04). Người soạn báo cáo tạo tag mới khi gõ tên; Admin đổi tên/màu, xóa (gỡ khỏi mọi báo cáo, ghi audit). | review D-09 |
 | DEC-25 | Audit ghi trong cùng giao dịch với thay đổi: cấp/đổi/thu hồi quyền, đổi vai trò, vô hiệu hóa/kích hoạt, tạo/sửa/lưu trữ application và engagement, phân công, xuất Excel, tải lên/gỡ minh chứng, sửa/xóa tag. Admin xem ở `/admin/audit/`. Không lưu nội dung báo cáo, mật khẩu, token. | review D-08 |
 
@@ -100,13 +102,26 @@ Khi cần đổi một quyết định: sửa mục tương ứng ở đây trư
 
 ---
 
-## 7. Chưa làm (cần chốt nghiệp vụ trước)
+## 7. Các điểm review đã chốt ngày 2026-12-23
 
-| Mục review | Trạng thái |
-|---|---|
-| D-02 Hủy bản nháp tạo nhầm | Chưa có. Tạm thời chuyển `Won't fix` kèm Final comment "Tạo nhầm". |
-| D-04 Thông báo (được giao việc, đổi trạng thái) | Chưa có email nghiệp vụ; chỉ có email tài khoản (xác minh, mời, đặt lại mật khẩu). |
-| D-07 Liên kết báo cáo trùng/tái xuất hiện | Chưa có. |
-| D-11 Dashboard số liệu theo thời gian | Mới có tổng quan báo cáo mở theo mức độ và các danh sách Quá hạn, Chờ retest, Nháp gần đây ở trang chủ (DEC-30). |
-| D-12 Xuất Excel theo application/bộ lọc | Chưa có; chỉ theo engagement (DEC-23). |
-| D-13 Thao tác hàng loạt | Chưa có. |
+Người dùng đã chốt mọi điểm còn "Cần chốt" trong [01-functional-review.md](01-functional-review.md). Không còn điểm nào chờ quyết định.
+
+| Mục review | Quyết định | Trạng thái |
+|---|---|---|
+| A-08 Lead thu hồi, đổi quyền Developer | Cho phép trên application Lead có membership | Đã làm (DEC-33) |
+| B-06 Thêm thành viên tiết lộ email đã đăng ký | Chấp nhận rủi ro: chỉ nhóm điều phối (Admin, Lead) dùng được ô này; ghi trong access-control.md | Đã ghi nhận |
+| C-01 Đưa báo cáo về Draft sau khi Developer đã làm | Giữ: nhóm xử lý về Draft từ mọi trạng thái, chỉ cảnh báo trên form | Giữ như hiện tại (DEC-10) |
+| C-02 Ai đóng `Won't fix` | Giữ: Admin, Lead, Pentester có membership; bắt buộc ghi chú khi đóng (DEC-09) | Giữ như hiện tại |
+| C-03 Lý do khi retest thất bại hoặc mở lại | Giữ: ghi chú tùy chọn, chỉ bắt buộc khi đóng | Giữ như hiện tại |
+| D-02 Bản nháp tạo nhầm | Không làm xóa nháp. Đóng `Won't fix` với ghi chú "Tạo nhầm" | Giữ cách tạm |
+| D-04 Thông báo | Email qua Gmail SMTP (app password đặt trong `.env`) khi được giao việc và khi có bình luận mới. Chỉ gửi người được giao, trừ người viết bình luận; không gửi bình luận nội bộ và báo cáo Draft cho Developer. Email chỉ có mã báo cáo và liên kết, không có tiêu đề, mức độ, nội dung | Lượt làm thứ 3 |
+| D-05 Phân công Pentester theo engagement | Giữ phân công theo application | Giữ như hiện tại |
+| D-06 Tạo báo cáo sau ngày kết thúc engagement | Giữ: cho phép, không nhắc | Giữ như hiện tại |
+| D-07 Liên kết báo cáo trùng, tái xuất hiện | Không làm. Ghi mã báo cáo cũ trong mô tả hoặc bình luận; tìm kiếm theo mã đã có | Giữ như hiện tại |
+| D-10 SLA theo mức độ | Giữ: form phân công chỉ gợi ý hạn (Critical 7, High 30, Medium 60, Low 90, Info 180 ngày) | Giữ như hiện tại |
+| D-11 Dashboard số liệu theo thời gian | Trang chủ có tổng quan báo cáo mở theo mức độ và các danh sách Quá hạn, Chờ retest, Nháp gần đây (DEC-30) | Đã có, không mở rộng |
+| D-12 Xuất Excel ngoài engagement | Thêm xuất theo bộ lọc hiện tại của danh sách Vulnerabilities, trong phạm vi quyền, không gồm Draft, chỉ nhóm nội bộ, ghi audit, giữ mẫu 9 cột và thứ tự đang chọn. Không làm xuất theo application | Đã làm (DEC-34) |
+| D-13 Thao tác hàng loạt | Ngoài phạm vi | Không làm |
+| E-12 Mô tả `created_by`, `assigned_to` | Sửa mô tả trong `db_description.md` | Đã sửa |
+| F-05 Tham chiếu hỏng | Không còn tham chiếu tới `ui-demo`, `controls.css`, `app-overrides.css` | Đã xử lý |
+| F-06–F-08 Cấu trúc lại bộ đặc tả | Hoãn; giữ là đề xuất ở review 01 mục 10 | Hoãn |

@@ -288,6 +288,12 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .list__main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .list__title { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list__sub { font-size: var(--fs-s); color: var(--muted); }
+/* Narrow member lists: long names wrap instead of running under the role chip. */
+.list--people .person { white-space: normal; }
+/* Developer rows a Lead may manage (DEC-33): actions wrap onto their own line under the name. */
+.member-row { flex-wrap: wrap; }
+.member-row__actions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.member-row__actions .inline-form { display: inline-flex; gap: 6px; align-items: center; }
 
 /* ------------------------------------------------------------------ vulnerability detail */
 /* Classification band: severity as the document's marking, like a classified-report banner. */

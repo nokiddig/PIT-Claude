@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -17,7 +18,7 @@ from apps.core.permissions import (
 from apps.findings.filters import VulnerabilityFilter
 
 from . import services
-from .forms import ApplicationForm, MemberAddForm
+from .forms import ApplicationForm, MemberAddForm, MemberChangeForm
 from .models import ApplicationMember, AppRole
 
 OPEN = ["new", "in_progress", "in_review"]
@@ -48,6 +49,9 @@ def application_detail(request, pk):
     team = [m for m in members if m.app_role != AppRole.OWNER]
     if not access.is_internal:  # developers see contacts and fellow developers, not the full roster
         team = [m for m in team if m.user.is_active and m.app_role in (AppRole.DEV_MAINTAINER, AppRole.DEV_VIEWER)]
+    for m in team:
+        m.manageable = access.can_manage_developer(m)
+        m.revoke_impact = services.revoke_impact(m) if m.manageable else 0
     return render(request, "applications/detail.html", {
         "app": app,
         "access": access,
@@ -58,6 +62,8 @@ def application_detail(request, pk):
         "owners": owners,
         "team": team,
         "member_form": MemberAddForm(is_admin=request.user.is_admin) if access.can_add_developer else None,
+        # Short labels: the row's chip already says "Developer", and the sidebar is narrow.
+        "developer_roles": [(AppRole.DEV_MAINTAINER, "Maintainer"), (AppRole.DEV_VIEWER, "Viewer")],
     })
 
 
@@ -94,6 +100,46 @@ def member_add(request, pk):
     else:
         messages.error(request, "Nhập email hợp lệ và chọn vai trò.")
     return redirect(safe_next(request, app_url(app)))
+
+
+def _developer_membership(request, pk, member_id):
+    """404 outside scope or for another application's row; 403 when the user may not manage it (DEC-33)."""
+    app = get_application_or_404(request.user, pk)
+    member = ApplicationMember.objects.filter(pk=member_id, application=app).select_related("user").first()
+    if member is None:
+        raise Http404
+    if not AppAccess(request.user, app).can_manage_developer(member):
+        raise PermissionDenied
+    return app, member
+
+
+@login_required
+@require_POST
+def member_change(request, pk, member_id):
+    app, member = _developer_membership(request, pk, member_id)
+    form = MemberChangeForm(request.POST, developer_only=True)
+    if not form.is_valid():
+        messages.error(request, "Chọn Maintainer hoặc Viewer.")
+        return redirect(app_url(app))
+    try:
+        member, dropped = services.change_membership(request.user, member.pk, form.cleaned_data["app_role"],
+                                                     request=request)
+    except BusinessRuleError as exc:
+        messages.error(request, exc.message)
+    else:
+        extra = f" Đã bỏ {dropped} phân công chưa đóng." if dropped else ""
+        messages.success(request, f"{member.user.full_name} giờ là {member.get_app_role_display()}.{extra}")
+    return redirect(app_url(app))
+
+
+@login_required
+@require_POST
+def member_revoke(request, pk, member_id):
+    app, member = _developer_membership(request, pk, member_id)
+    dropped = services.revoke_membership(request.user, member.pk, request=request)
+    extra = f" Đã bỏ {dropped} phân công chưa đóng." if dropped else ""
+    messages.success(request, f"Đã thu hồi quyền của {member.user.full_name} trên {app.app_code}.{extra}")
+    return redirect(app_url(app))
 
 
 def app_url(app):

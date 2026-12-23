@@ -101,8 +101,8 @@ Lưu toàn bộ thông tin chi tiết, trạng thái xử lý và đánh giá r�
 | `impact` | `TEXT` | NULL | Tác động thực tế nếu bị khai thác |
 | `recommendation` | `TEXT` | NULL | Khuyến nghị và hướng dẫn vá lỗi |
 | `final_comment` | `TEXT` | NULL | Ghi chú chốt cuối cùng sau khi đóng/retest lỗi |
-| `created_by` | `UUID` | FK → `users.id`, NOT NULL | Pentester tạo Vulnerability |
-| `assigned_to` | `UUID` | FK → `users.id`, NULL | Developer được giao xử lý |
+| `created_by` | `UUID` | FK → `users.id`, NOT NULL | Người tạo Vulnerability (Admin, Lead hoặc Pentester có membership trên application) |
+| `assigned_to` | `UUID` | FK → `users.id`, NULL | Developer được giao xử lý; phải có membership Developer trên application (DEC-02) |
 | `due_date` | `TIMESTAMPTZ` | NULL | Hạn chót (SLA) cần vá lỗi |
 | `created_at` | `TIMESTAMPTZ` | NOT NULL, Default: `NOW()` | Thời điểm tạo |
 | `updated_at` | `TIMESTAMPTZ` | NOT NULL, Default: `NOW()` | Thời điểm cập nhật gần nhất |
