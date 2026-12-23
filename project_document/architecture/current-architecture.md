@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|---|---|
 | `web` | `vulntrack-web`, build từ `deploy/Dockerfile` (`python:3.13-slim`) | `${WEB_BIND:-127.0.0.1}:8000` | Volume `private_media` gắn vào `/data/private` | Chạy Django: trang HTML, tệp tĩnh, tải tệp minh chứng, xuất Excel, gửi email |
 | `db` | `postgres:17` | `127.0.0.1:55433` → 5432 | Volume `pgdata` | Database duy nhất `vulntrack`. Có healthcheck `pg_isready`; `web` chỉ khởi động khi `db` đã sẵn sàng |
-| `mailpit` | `axllent/mailpit` | `127.0.0.1:8025` (giao diện); SMTP 1025 chỉ trong mạng compose | Không | Bắt mọi email (xác minh, lời mời, đặt lại mật khẩu) khi phát triển |
+| `mailpit` | `axllent/mailpit` | `127.0.0.1:8025` (giao diện); SMTP 1025 chỉ trong mạng compose | Không | Bắt mọi email (xác minh, lời mời, đặt lại mật khẩu, thông báo) khi phát triển |
 
 - Tên volume thật trên máy: `vulntrack_pgdata`, `vulntrack_private_media`. `make down` (`docker compose down`) dừng container và **giữ** hai volume này; xóa volume là xóa dữ liệu.
 - Mặc định mọi cổng chỉ mở cho chính máy (`127.0.0.1`). Muốn máy khác trong mạng vào được trang web, đặt `WEB_BIND=0.0.0.0` trong `.env`; khi đó trang chạy HTTP thường, không mã hóa, nên chỉ làm trong mạng tin cậy.
@@ -110,7 +110,7 @@ Mọi giá trị phụ thuộc môi trường đọc từ biến môi trường 
 | Địa chỉ | `SITE_URL` | Dùng cho liên kết trong email và đường dẫn tệp trong Excel; production phải là tên miền thật |
 | HTTPS | `SECURE_COOKIES`, `BEHIND_TLS_PROXY` | Bật sau Nginx: cookie chỉ gửi qua HTTPS, chuyển hướng sang HTTPS, HSTS |
 | Database | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | Trong compose, `POSTGRES_HOST` luôn là `db` |
-| Email | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Trong compose, `EMAIL_HOST` luôn là `mailpit` |
+| Email | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Trong compose, `EMAIL_HOST` mặc định là `mailpit`; đặt trong `.env` (ví dụ `smtp.gmail.com`) để gửi thật |
 | Nghiệp vụ | `REGISTRATION_OPEN`, `REGISTRATION_ALLOWED_DOMAINS`, `ATTACHMENT_MAX_MB` | Mở đăng ký, giới hạn tên miền email, dung lượng tối đa một tệp (mặc định 20 MB) |
 | Lưu trữ | `PRIVATE_MEDIA_ROOT`, `WEB_BIND` | Thư mục tệp minh chứng; địa chỉ mở cổng 8000 |
 
@@ -155,7 +155,7 @@ Một database PostgreSQL 17 tên `vulntrack`, 18 bảng:
 
 - **Tệp minh chứng**: lưu trong `PRIVATE_MEDIA_ROOT` (`/data/private`, volume `private_media`) với tên ngẫu nhiên, ngoài thư mục tệp tĩnh, không có URL công khai. Chỉ tải qua `/attachments/<uuid>/content`; view kiểm lại quyền xem báo cáo cha, trả kèm `nosniff`, CSP `sandbox`, không cache. Loại tệp được xác định bằng chữ ký nội dung thật, không tin đuôi tệp. Giới hạn `ATTACHMENT_MAX_MB` (mặc định 20 MB); Nginx cho body tối đa 25 MB.
 - **Excel**: theo engagement (DEC-23) hoặc theo bộ lọc danh sách Vulnerabilities (DEC-34), cùng một mẫu tệp. Tạo trong bộ nhớ ngay trong request khi bấm xuất (openpyxl chế độ ghi tuần tự), trả về trình duyệt, không lưu lại trên server. Mỗi lần xuất ghi audit.
-- **Email**: gửi qua SMTP theo biến `EMAIL_*`. Khi phát triển, mọi email rơi vào Mailpit tại http://localhost:8025, không gửi ra ngoài.
+- **Email**: gửi qua SMTP theo biến `EMAIL_*`. Có hai nhóm: email tài khoản (xác minh, lời mời, đặt lại mật khẩu) và thông báo cho người được giao (được giao việc, có bình luận mới; `findings/notifications.py`, DEC-35). Thông báo gửi sau khi giao dịch ghi xong, chỉ có mã báo cáo và liên kết; lỗi SMTP chỉ ghi cảnh báo. Mặc định mọi email rơi vào Mailpit tại http://localhost:8025; đặt Gmail trong `.env` để gửi thật (README).
 
 ## Phát triển và production khác nhau ở đâu
 

@@ -35,7 +35,8 @@ services:
     command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
     environment:
       POSTGRES_HOST: db
-      EMAIL_HOST: mailpit
+      # Mailpit unless .env names a real SMTP server (e.g. smtp.gmail.com for notification emails).
+      EMAIL_HOST: ${EMAIL_HOST:-mailpit}
     volumes:
       - private_media:/data/private
       # Dev only: live code reload of templates/static; remove for production images.

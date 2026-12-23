@@ -388,7 +388,7 @@ td:first-child { white-space: nowrap; }
 <tr>
 <td>DEV-01</td>
 <td>Xem công việc tại <a href="#page-home">Trang chủ</a></td>
-<td>Đăng nhập bằng tài khoản hoạt động và xem applications được cấp quyền cùng báo cáo gần đây. Nếu được giao báo cáo, mở danh sách qua bộ lọc «Được giao cho tôi».</td>
+<td>Đăng nhập bằng tài khoản hoạt động và xem applications được cấp quyền cùng báo cáo gần đây. Nếu được giao báo cáo, mở danh sách qua bộ lọc «Được giao cho tôi». Khi được giao việc hoặc báo cáo đang xử lý có bình luận mới, Developer nhận email có mã báo cáo và liên kết (DEC-35).</td>
 <td>Thấy Vulnerability đã công bố đúng phạm vi, có thể theo dõi hạn xử lý và tiến độ.</td>
 </tr>
 <tr>
@@ -624,7 +624,7 @@ td:first-child { white-space: nowrap; }
 <li><strong>Báo cáo</strong> gồm mô tả, tài sản bị ảnh hưởng, chi tiết kỹ thuật, nội dung PoC, tác động và khuyến nghị. Năm trường <code>description</code>, <code>technical_details</code>, <code>poc</code>, <code>impact</code>, <code>recommendation</code> lưu dưới dạng Markdown.</li>
 <li><strong>Ảnh trong nội dung</strong>: ảnh trực tuyến dùng cú pháp Markdown <code>![mô tả](https://...)</code>. Ảnh offline được tải lên làm attachment ảnh và chèn tham chiếu do hệ thống tạo vào Markdown (ví dụ <code>![mô tả](/attachments/{id}/content)</code>). Khi tải lên, hệ thống kiểm tra định dạng/kích thước và lưu trong kho riêng tư; endpoint ảnh kiểm tra quyền xem Vulnerability trước khi trả nội dung. Chỉ cho phép URL ảnh <code>https</code>; không tải nội dung ảnh từ URL do người dùng cung cấp về phía server. Trình hiển thị lọc HTML/Markdown nguy hiểm và vô hiệu hóa nội dung chủ động.</li>
 <li><strong>Minh chứng</strong> nhóm theo <code>poc</code>, <code>retest_evidence</code>, <code>general</code>, hiển thị tên tệp, người tải và thời gian. Kiểm tra quyền tải tệp ở backend theo Vulnerability cha. Trình tải lên hiển thị lỗi tải tệp theo từng mục để người dùng thử lại.</li>
-<li><strong>Bình luận</strong> hiển thị tác giả, thời gian và dấu đã sửa. Người có quyền đọc có thể gửi nội dung khác rỗng hoặc sửa bình luận của chính mình, kể cả khi báo cáo đã đóng. Danh sách tải theo thứ tự thời gian.</li>
+<li><strong>Bình luận</strong> hiển thị tác giả, thời gian và dấu đã sửa. Người có quyền đọc có thể gửi nội dung khác rỗng hoặc sửa bình luận của chính mình, kể cả khi báo cáo đã đóng. Danh sách tải theo thứ tự thời gian. Bình luận không nội bộ gửi email thông báo cho người được giao, trừ khi chính họ viết (DEC-35).</li>
 <li><strong>Lịch sử trạng thái</strong> hiển thị trạng thái trước và sau, người thực hiện, thời điểm và ghi chú. Mỗi lần chuyển trạng thái tạo một bản ghi mới trong lịch sử chỉ đọc. Mục này nằm ở cột phải, ngay trên biểu mẫu đổi trạng thái; chỉ hiện 5 thay đổi gần nhất, phần cũ hơn mở bằng &quot;Xem N thay đổi trước&quot; (DEC-29).</li>
 </ul>
 <h3 id="page-vulnerability-details--biểu-mẫu-và-thao-tác">Biểu mẫu và thao tác</h3>
@@ -645,7 +645,7 @@ td:first-child { white-space: nowrap; }
 <p>Người có quyền sửa có thể cập nhật tiêu đề, nội dung Markdown, mức độ, CVSS, danh sách tài sản và engagement liên kết. Admin và Lead đủ quyền có thể lưu các trường này khi báo cáo đã đóng. Biểu mẫu sử dụng các hành động riêng cho trạng thái, Final comment và phân công. Điểm CVSS hợp lệ nằm trong khoảng <code>0.0–10.0</code>. Danh sách tài sản nhập mỗi dòng một mục và lưu dưới dạng mảng JSON. Engagement được chọn trong cùng application. Engagement đã lưu trữ vẫn có thể giữ nếu đang liên kết với báo cáo.</p>
 </li>
 <li>
-<p><strong>Phân công</strong> hoặc <strong>Đổi người xử lý</strong> cho phép Admin, Lead có membership và Pentester được giao application chọn Developer đang hoạt động và đã xác minh email trên báo cáo chưa đóng. Lưu phân công cấp <code>dev_maintainer</code> tại application, nâng <code>dev_viewer</code> hiện có và giữ quyền owner nếu có. Chọn <strong>Chưa phân công</strong> để bỏ người xử lý và hạn. Membership của người cũ vẫn có hiệu lực khi chuyển hoặc bỏ phân công. Tải minh chứng áp dụng theo <a href="access-control.md#phạm-vi-truy-cập">ma trận phân quyền</a>.</p>
+<p><strong>Phân công</strong> hoặc <strong>Đổi người xử lý</strong> cho phép Admin, Lead có membership và Pentester được giao application chọn Developer đang hoạt động và đã xác minh email trên báo cáo chưa đóng. Lưu phân công cấp <code>dev_maintainer</code> tại application, nâng <code>dev_viewer</code> hiện có và giữ quyền owner nếu có. Chọn <strong>Chưa phân công</strong> để bỏ người xử lý và hạn. Membership của người cũ vẫn có hiệu lực khi chuyển hoặc bỏ phân công. Người được giao mới nhận email gồm mã báo cáo và liên kết; với bản nháp, email gửi khi báo cáo được công bố (DEC-35). Tải minh chứng áp dụng theo <a href="access-control.md#phạm-vi-truy-cập">ma trận phân quyền</a>.</p>
 </li>
 <li>
 <p><strong>Tags</strong> hiển thị ở dòng thông tin đầu trang, cạnh hạn xử lý và engagement. Trong <strong>Sửa báo cáo</strong>, chọn hoặc bỏ chọn tag có sẵn và nhập tên tag mới nếu cần. Lưu báo cáo sẽ đồng thời lưu liên kết tag. Tìm báo cáo theo tag ở <a href="#page-search">Tìm kiếm</a>.</p>

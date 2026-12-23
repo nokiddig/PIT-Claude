@@ -16,8 +16,19 @@ make seed    # nạp dữ liệu mẫu (thay dữ liệu mẫu cũ, không đụ
 | Dịch vụ                                                  | Địa chỉ                                 |
 | ---------------------------------------------------------- | ------------------------------------------ |
 | Ứng dụng                                                 | http://localhost:8000                      |
-| Mailpit (xem email xác minh, mời, đặt lại mật khẩu) | http://localhost:8025                      |
+| Mailpit (xem email xác minh, mời, đặt lại mật khẩu, thông báo) | http://localhost:8025                      |
 | PostgreSQL 17                                              | `127.0.0.1:55433`, user/db `vulntrack` |
+
+### Gửi email thật qua Gmail
+
+Mặc định mọi email rơi vào Mailpit. Để Developer nhận email thông báo thật (được giao việc, có bình luận mới; DEC-35):
+
+1. Bật xác minh 2 bước cho tài khoản Google dùng để gửi, rồi tạo **Mật khẩu ứng dụng** (App password, 16 ký tự).
+2. Trong `.env`, thay nhóm `EMAIL_*` bằng khối Gmail có sẵn (đang comment) trong `.env.example`: `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=1`, `EMAIL_HOST_USER` và `DEFAULT_FROM_EMAIL` là địa chỉ Gmail đó, `EMAIL_HOST_PASSWORD` là mật khẩu ứng dụng. Không commit `.env`.
+3. Đặt `SITE_URL` là địa chỉ người nhận mở được (ví dụ `http://<IP máy chủ>:8000`), vì liên kết trong email lấy từ đây; `localhost` chỉ mở được trên chính máy chạy Vulntrack.
+4. Chạy `docker compose up -d web` để container đọc lại `.env`.
+
+Email chỉ chứa mã báo cáo và liên kết, không có tiêu đề, mức độ hay nội dung. Gửi lỗi (sai mật khẩu, mất mạng) chỉ ghi cảnh báo vào `make logs`, thao tác trên ứng dụng vẫn thành công. Email xác minh, lời mời và đặt lại mật khẩu cũng đi qua Gmail khi đã cấu hình.
 
 Mã nguồn `./backend` được mount vào container và web chạy bằng server phát triển của Django, nên sửa Python, template, CSS/JS đều có hiệu lực khi tải lại trang. Image dùng cho triển khai chạy gunicorn.
 

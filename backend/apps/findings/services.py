@@ -15,6 +15,7 @@ from apps.core.markdown import attachment_ids
 from apps.core.permissions import AppAccess
 from apps.engagements.models import Engagement
 
+from . import notifications
 from .models import CLOSED_STATUSES, CLOSING_NOTE_REQUIRED, Tag, VulnComment, Vulnerability, VulnStatus, VulnStatusLog
 
 CONTENT_FIELDS = ("description", "technical_details", "poc", "impact", "recommendation")
@@ -183,6 +184,8 @@ def change_status(actor, vuln_id, *, new_status, revision, note=""):
             vulnerability=vuln, changed_by=actor, old_status=old_status, new_status=new_status,
             note=note, changed_at=now,
         )
+        if old_status == VulnStatus.DRAFT:  # an assignment made on the draft becomes visible only now
+            notifications.notify(notifications.ASSIGNED, vuln, vuln.assigned_to, actor)
     return vuln
 
 
@@ -251,6 +254,8 @@ def assign(actor, vuln_id, *, assignee_id, due_day, revision, request=None):
             "to": assignee.username if assignee else None,
             "due": vuln.due_date.isoformat() if vuln.due_date else None,
         })
+        if assignee is not None and assignee.pk != previous:
+            notifications.notify(notifications.ASSIGNED, vuln, assignee, actor)
     return vuln
 
 
@@ -265,9 +270,12 @@ def add_comment(actor, vuln_id, *, content, is_internal=False):
             raise PermissionDenied
         internal = bool(is_internal) and access.can_write_internal_comment
         now = timezone.now()
-        return VulnComment.objects.create(
+        comment = VulnComment.objects.create(
             vulnerability=vuln, user=actor, content=content, is_internal=internal, created_at=now, updated_at=now
         )
+        if not internal:  # internal comments never reach a developer (DEC-03)
+            notifications.notify(notifications.COMMENTED, vuln, vuln.assigned_to, actor)
+    return comment
 
 
 def edit_comment(actor, comment_id, *, content):
