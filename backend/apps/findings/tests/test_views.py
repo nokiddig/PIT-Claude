@@ -5,11 +5,12 @@ import re
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
+from apps.attachments.models import Attachment
 from apps.core.tests.factories import World, make_comment, make_vuln
 from apps.findings import exports, services
 from apps.findings.models import Tag, Vulnerability, VulnStatus, VulnStatusLog
@@ -450,6 +451,80 @@ class ExportLayoutTests(ViewTestCase):
         cell = self.row_of(self.critical)[POC]
         self.assertLessEqual(len(cell.value), 32_767)
         self.assertTrue(cell.value.endswith(exports.TRUNCATED))
+
+
+def attach(vuln, name, *, section="poc", inline=False, deleted=False):
+    # Metadata only: the export never opens the stored file.
+    return Attachment.objects.create(
+        vulnerability=vuln, uploaded_by=vuln.created_by, file_name=name, file=f"test/{name}",
+        mime_type="image/png", size=10, sha256="0" * 64, section=section, is_inline=inline,
+        deleted_at=timezone.now() if deleted else None,
+    )
+
+
+@override_settings(SITE_URL="https://vulntrack.example")
+class ExportEvidenceLinkTests(ViewTestCase):
+    """The MINH CHỨNG column links every file of the report's evidence section."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        w = cls.w
+        cls.vuln = make_vuln(w.engagement, w.tester, poc="Gửi `' OR 1=1--` vào ô tìm kiếm.")
+        cls.poc_file = attach(cls.vuln, "poc-login.png")
+        cls.retest_file = attach(cls.vuln, "retest.pdf", section="retest_evidence")
+        cls.general_file = attach(cls.vuln, "burp.zip", section="general")
+        attach(cls.vuln, "da-go.png", deleted=True)
+        attach(cls.vuln, "anh-trong-noi-dung.png", inline=True)
+
+    def cell(self, vuln):
+        self.as_user(self.w.lead)
+        response = self.post(reverse("engagements:export", args=[self.w.engagement.pk]))
+        sheet = load_workbook(io.BytesIO(response.content)).active
+        return next(r for r in sheet.iter_rows(min_row=2) if r[CODE].value == vuln.vuln_code)[POC].value
+
+    def link(self, attachment):
+        return f"https://vulntrack.example/attachments/{attachment.pk}/content"
+
+    def test_poc_text_then_one_link_per_evidence_file(self):
+        self.assertEqual(self.cell(self.vuln), "\n".join([
+            "Gửi ' OR 1=1-- vào ô tìm kiếm.",
+            "",
+            "Tệp minh chứng:",
+            f"• poc-login.png (PoC): {self.link(self.poc_file)}",
+            f"• retest.pdf (Bằng chứng retest): {self.link(self.retest_file)}",
+            f"• burp.zip (Tệp chung): {self.link(self.general_file)}",
+        ]))
+
+    def test_removed_files_and_inline_images_are_not_listed(self):
+        value = self.cell(self.vuln)
+        self.assertNotIn("da-go.png", value)
+        self.assertNotIn("anh-trong-noi-dung.png", value)
+
+    def test_report_without_files_keeps_only_its_poc(self):
+        plain = make_vuln(self.w.engagement, self.w.tester, poc="Chỉ có **mô tả** PoC.")
+        self.assertEqual(self.cell(plain), "Chỉ có mô tả PoC.")
+
+    def test_files_without_poc_text(self):
+        bare = make_vuln(self.w.engagement, self.w.tester, poc="")
+        only = attach(bare, "only.png")
+        self.assertEqual(self.cell(bare), f"Tệp minh chứng:\n• only.png (PoC): {self.link(only)}")
+
+    def test_a_poc_too_long_for_the_cell_is_cut_but_links_are_kept(self):
+        Vulnerability.objects.filter(pk=self.vuln.pk).update(poc="x" * 40_000)
+        value = self.cell(self.vuln)
+        self.assertLessEqual(len(value), exports.CELL_LIMIT)
+        self.assertIn(exports.TRUNCATED, value)
+        self.assertTrue(value.endswith(self.link(self.general_file)))
+
+    def test_file_names_are_text_not_formulas(self):
+        bare = make_vuln(self.w.engagement, self.w.tester, poc="")
+        attach(bare, "=HYPERLINK(1).png")
+        self.as_user(self.w.lead)
+        response = self.post(reverse("engagements:export", args=[self.w.engagement.pk]))
+        sheet = load_workbook(io.BytesIO(response.content)).active
+        cell = next(r for r in sheet.iter_rows(min_row=2) if r[CODE].value == bare.vuln_code)[POC]
+        self.assertEqual(cell.data_type, "s")
 
 
 class ExportLineCountTests(SimpleTestCase):

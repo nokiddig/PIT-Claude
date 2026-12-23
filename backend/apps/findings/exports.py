@@ -2,18 +2,23 @@
 
 Kept as a pure function of (engagement) → bytes so it can move into a background task later.
 Layout (DEC-23): one row per published report, worst severity first, Times New Roman 12, bordered table,
-Markdown fields written as the plain text the preview shows.
+Markdown fields written as the plain text the preview shows. The MINH CHỨNG column ends with a link to
+every file of the report's evidence section; opening one still needs a Vulntrack session with read access.
 """
 
 import io
 import unicodedata
 
+from django.conf import settings
+from django.db.models import Prefetch
+from django.urls import reverse
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+from apps.attachments.models import Attachment
 from apps.core.markdown import to_plain_text
 
 from .filters import severity_rank
@@ -140,6 +145,24 @@ def _description(vuln):
     return "\n\n".join(p for p in parts if p)
 
 
+def _evidence_links(vuln):
+    lines = [
+        f"• {a.file_name} ({a.get_section_display()}): {settings.SITE_URL}{reverse('attachments:content', args=[a.pk])}"
+        for a in vuln.evidence_files
+    ]
+    return "Tệp minh chứng:\n" + "\n".join(lines) if lines else ""
+
+
+def _evidence(vuln):
+    poc, links = to_plain_text(vuln.poc), _evidence_links(vuln)
+    if not links:
+        return poc
+    room = CELL_LIMIT - len(links) - 2
+    if len(poc) > room:  # cut the PoC text, not the links: they are the only way to the files
+        poc = poc[: max(room - len(TRUNCATED), 0)] + TRUNCATED
+    return f"{poc}\n\n{links}" if poc else links
+
+
 def _values(number, vuln):
     return [
         number,
@@ -148,7 +171,7 @@ def _values(number, vuln):
         _description(vuln),
         to_plain_text(vuln.impact),
         "\n".join(str(a) for a in vuln.affected_assets or []),
-        to_plain_text(vuln.poc),
+        _evidence(vuln),
         vuln.get_severity_display(),
         to_plain_text(vuln.recommendation),
     ]
@@ -172,6 +195,12 @@ def _reports(engagement):
         Vulnerability.objects.filter(engagement_id=engagement.pk, application_id=engagement.application_id)
         .exclude(status=VulnStatus.DRAFT)
         .order_by(severity_rank(), "vuln_code")
+        # Same files as the "Minh chứng" section of the report page: not removed, not images inside Markdown.
+        .prefetch_related(Prefetch(
+            "attachments",
+            queryset=Attachment.objects.filter(deleted_at__isnull=True, is_inline=False).order_by("created_at", "id"),
+            to_attr="evidence_files",
+        ))
         .iterator(chunk_size=500)
     )
 

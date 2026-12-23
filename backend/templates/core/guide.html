@@ -50,7 +50,7 @@
           <li>Admin tạo tài khoản cho bạn: bạn nhận email có liên kết đặt mật khẩu, hiệu lực 72 giờ. Đặt mật khẩu xong là email được xác minh.</li>
           {% if registration_open %}
           <li>Hoặc tự <a href="{% url 'accounts:register' %}">đăng ký bằng email</a>: nhập họ tên, tên đăng nhập, email và mật khẩu từ 8 ký tự, rồi bấm liên kết xác minh trong email. Tên đăng nhập không đổi được sau khi tạo.</li>
-          <li>Tài khoản tự đăng ký là <strong>Developer</strong> và chưa thấy application nào. Liên hệ phòng Hệ thống &amp; Hạ tầng để được xác nhận và thêm vào application cần làm.</li>
+          <li>Tài khoản tự đăng ký là <strong>Developer</strong> và chưa thấy application nào. Liên hệ Leader hoặc phòng Hệ thống &amp; Hạ tầng để được xác nhận và thêm vào application cần làm.</li>
           {% else %}
           <li>Hệ thống không mở đăng ký tự do. Liên hệ phòng Hệ thống &amp; Hạ tầng để được cấp tài khoản.</li>
           {% endif %}
@@ -61,7 +61,7 @@
     <section class="panel guide-section" id="guide-roles" aria-labelledby="guide-roles-h">
       <div class="panel__head"><h2 id="guide-roles-h">{% icon 'users' %} Vai trò</h2></div>
       <div class="panel__body">
-        <p class="prose">Quyền của bạn gồm <strong>vai trò</strong> của tài khoản và <strong>quyền thành viên</strong> trên từng application. Ngoài application của mình, bạn không thấy dữ liệu nào, kể cả Lead và Pentester.</p>
+        <p class="prose">Quyền của bạn gồm <strong>vai trò</strong> của tài khoản và <strong>quyền thành viên</strong> trên từng application. Ngoài application của mình, bạn không thấy dữ liệu nào.</p>
         <div class="guide-roles">
           <article id="role-lead" class="guide-role{% if your_role == 'lead' %} is-you{% endif %}">
             <h3>Lead{% if your_role == 'lead' %} <span class="chip chip--accent">Bạn</span>{% endif %}</h3>
@@ -186,6 +186,7 @@
           <ol>
             <li>Mở trang chi tiết engagement, bấm <strong>Xuất Excel</strong>.</li>
             <li>Tệp gồm mọi báo cáo đã công bố của engagement, kể cả đã đóng, sắp theo mức độ. Bản nháp không được xuất.</li>
+            <li>Cột Minh chứng có đường dẫn tới từng tệp minh chứng. Chép vào trình duyệt để mở; người mở phải đăng nhập và xem được báo cáo đó.</li>
           </ol>
         </article>
         <article class="guide-task">

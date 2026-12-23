@@ -63,7 +63,8 @@ Dùng hai applications A và B. Tạo một engagement của mỗi application, 
 
 - **Database production mới:** dựng bằng Django migrations khi bắt đầu triển khai.
 - **Database tham chiếu trống:** chạy [schema khởi tạo](../database/db_ver1.0.sql). Schema đã bao gồm trạng thái sau migration 003.
-- **Database tham chiếu hiện có:** kiểm tra trạng thái và chỉ chạy các migration còn thiếu theo thứ tự [001](../database/migrations/001_archive_and_application_owner.sql), [002](../database/migrations/002_application_members_and_owners.sql), [003](../database/migrations/003_engagement_scope_and_affected_assets.sql). Nếu dự định nhập vào Django, dùng [quy trình nhập dữ liệu](../architecture/data-and-access-control.md#schema-và-migration).
+- **Database tham chiếu hiện có:** kiểm tra trạng thái và chỉ chạy các migration còn thiếu theo thứ tự [001](../database/migrations/001_archive_and_application_owner.sql), [002](../database/migrations/002_application_members_and_owners.sql), [003](../database/migrations/003_engagement_scope_and_affected_assets.sql).
+- **Nhập dữ liệu cũ vào hệ thống đang chạy:** chưa có lệnh nhập tự động. Làm trên bản sao nguồn: xác định migration SQL nào đã áp dụng, chạy thử vào database trống đã `migrate` bằng Django. Giữ UUID và lịch sử; enum chuyển thành chuỗi cùng giá trị; owner cũ thành membership `owner`; `file_url` cũ đối chiếu với tệp thật rồi đưa vào thư mục minh chứng. Kiểm tra số hàng, khóa ngoại, email trùng, quyền, trạng thái và tệp trước khi chuyển. Tài khoản chưa có mật khẩu đặt qua lời mời hoặc quên mật khẩu. Khác biệt giữa schema tham chiếu và schema thật nằm ở [quyết định triển khai, mục 6](../review/03-implementation-decisions.md).
 
 Trên bản sao dữ liệu lịch sử, xác nhận hai số đếm bằng 0 trước khi áp dụng migration 003. Với bản ghi sai, xác định engagement và danh sách tài sản đúng rồi sửa có chủ đích.
 

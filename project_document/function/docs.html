@@ -703,13 +703,16 @@ td:first-child { white-space: nowrap; }
 <p>Nút <strong>Xuất báo cáo Excel</strong> tải tệp <code>.xlsx</code> đối với Admin, Lead và Pentester có quyền xem đợt kiểm thử đang hoạt động. Tệp chứa tất cả Vulnerability đã công bố có <code>engagement_id</code> của đợt và cùng application, gồm báo cáo đã đóng, không gồm nháp (DEC-23). Bộ lọc và phân trang trên màn hình không làm thay đổi nội dung tệp.</p>
 </li>
 <li>
-<p>Các cột theo thứ tự: STT, ID (mã báo cáo), TÊN LỖ HỔNG, MÔ TẢ (mô tả kèm chi tiết kỹ thuật), MỨC ĐỘ ẢNH HƯỞNG (tác động), TÀI NGUYÊN BỊ ẢNH HƯỞNG, MINH CHỨNG (Proof of Concept), MỨC ĐỘ NGHIÊM TRỌNG và YÊU CẦU XỬ LÝ (khuyến nghị). Dòng sắp theo mức nghiêm trọng giảm dần rồi theo mã.</p>
+<p>Các cột theo thứ tự: STT, ID (mã báo cáo), TÊN LỖ HỔNG, MÔ TẢ (mô tả kèm chi tiết kỹ thuật), MỨC ĐỘ ẢNH HƯỞNG (tác động), TÀI NGUYÊN BỊ ẢNH HƯỞNG, MINH CHỨNG (Proof of Concept, rồi danh sách tệp minh chứng), MỨC ĐỘ NGHIÊM TRỌNG và YÊU CẦU XỬ LÝ (khuyến nghị). Dòng sắp theo mức nghiêm trọng giảm dần rồi theo mã.</p>
 </li>
 <li>
 <p>Định dạng: Times New Roman cỡ 12, hàng tiêu đề in hoa trên nền hồng nhạt, mọi ô của bảng có viền. Chiều cao mỗi hàng được ghi sẵn theo nội dung dài nhất của hàng (Excel không tự giãn khi mở tệp), tối đa 409pt theo giới hạn của Excel. Ô mức độ nghiêm trọng tô màu theo mức (Critical, High, Medium, Low; Info màu nhạt). Nội dung Markdown được ghi như phần xem trước, không còn ký tự định dạng; ảnh thay bằng <code>[Ảnh: chú thích]</code>, liên kết kèm địa chỉ trong ngoặc.</p>
 </li>
 <li>
-<p>Ghi văn bản dưới dạng ô chuỗi. Ô dài hơn giới hạn của Excel (32.767 ký tự) bị cắt kèm ghi chú. Nếu chưa có Vulnerability, tệp vẫn có hàng tiêu đề. Backend kiểm tra lại quyền trước khi tạo tệp.</p>
+<p>Cuối ô MINH CHỨNG có mục <strong>Tệp minh chứng</strong>: mỗi tệp trong phần Minh chứng của báo cáo (PoC, Bằng chứng retest, Tệp chung; không gồm tệp đã gỡ và ảnh chèn trong nội dung) một dòng <code>• tên tệp (mục): đường dẫn</code>. Đường dẫn là địa chỉ đầy đủ theo <code>SITE_URL</code>, trỏ tới trang tải tệp có kiểm quyền: người mở phải đăng nhập và xem được báo cáo, nếu không nhận trang đăng nhập hoặc <code>404</code>. Đường dẫn là văn bản (một ô Excel chỉ giữ được một liên kết bấm được), chép vào trình duyệt để mở.</p>
+</li>
+<li>
+<p>Ghi văn bản dưới dạng ô chuỗi. Ô dài hơn giới hạn của Excel (32.767 ký tự) bị cắt kèm ghi chú; với ô MINH CHỨNG, phần PoC bị cắt trước để giữ đủ đường dẫn tệp. Nếu chưa có Vulnerability, tệp vẫn có hàng tiêu đề. Backend kiểm tra lại quyền trước khi tạo tệp.</p>
 </li>
 <li>
 <p>Hiển thị tên engagement, application liên kết, ngày bắt đầu và ngày kết thúc nếu có. Nhóm nội bộ xem thêm phạm vi và nhận xét tổng kết. Liên kết application dẫn về trang chi tiết tương ứng.</p>

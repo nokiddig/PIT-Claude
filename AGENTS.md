@@ -12,7 +12,7 @@ Vulntrack là hệ thống nội bộ quản lý Vulnerability theo application:
 | 2 | `project_document/function/access-control.md` | Ma trận quyền và bảng chuyển trạng thái |
 | 3 | `project_document/function/pages/*.md`, `roles/*.md`, `database-and-acceptance.md` | Hành vi từng trang, use case, tiêu chí nghiệm thu (AC-xx) |
 | 4 | `project_document/review/01-functional-review.md`, `02-architecture-assessment.md` | Lý do của các quyết định, các điểm còn "Cần chốt" |
-| 5 | `project_document/architecture/*.md` | Định hướng kỹ thuật gốc (đã được điều chỉnh bởi mục 4) |
+| 5 | `project_document/architecture/*.md` | Kiến trúc đang chạy (Docker, PostgreSQL, backend, frontend) và cấu trúc thư mục |
 | 6 | Mã nguồn và test hiện có | Cách làm đã thống nhất |
 
 Khi hai nguồn mâu thuẫn mà mục 1 chưa giải quyết: **dừng, nêu rõ mâu thuẫn và hỏi người dùng**. Không tự chọn một bên rồi im lặng.
