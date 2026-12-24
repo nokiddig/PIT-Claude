@@ -148,6 +148,7 @@ select { appearance: none; padding-right: 36px; background-image: linear-gradien
 .form-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .form-grid .span-all { grid-column: 1 / -1; }
+[data-show-for][hidden] { display: none; }
 .form-stack { display: flex; flex-direction: column; gap: var(--gap); }
 .form-actions { display: flex; gap: var(--gap-s); justify-content: flex-end; flex-wrap: wrap; padding-top: 4px; }
 .choice-list { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; margin: 0; }

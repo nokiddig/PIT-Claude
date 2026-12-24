@@ -40,11 +40,14 @@ def user_create(request):
     form = AdminUserCreateForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
-            user, sent = services.create_user(request.user, request=request, **form.cleaned_data)
+            user, sent = services.create_user(request.user, request=request, **form.service_kwargs())
         except BusinessRuleError as exc:
             form.add_error(exc.field, exc.message)
         else:
-            if sent:
+            if sent is None:
+                messages.success(request, f"Đã tạo {user.username}. Tài khoản đăng nhập được ngay bằng mật khẩu "
+                                          "bạn vừa đặt; hãy báo mật khẩu cho người dùng qua kênh riêng.")
+            elif sent:
                 messages.success(request, f"Đã tạo {user.username} và gửi lời mời đặt mật khẩu tới {user.email}.")
             else:
                 messages.warning(request, f"Đã tạo {user.username} nhưng chưa gửi được email mời. "

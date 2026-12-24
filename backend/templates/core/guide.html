@@ -47,7 +47,7 @@
 
         <h3>Chưa có tài khoản</h3>
         <ul>
-          <li>Admin tạo tài khoản cho bạn: bạn nhận email có liên kết đặt mật khẩu, hiệu lực 72 giờ. Đặt mật khẩu xong là email được xác minh.</li>
+          <li>Admin tạo tài khoản cho bạn theo một trong hai cách: gửi email có liên kết đặt mật khẩu (hiệu lực 72 giờ; đặt xong là email được xác minh), hoặc đặt sẵn mật khẩu rồi báo riêng cho bạn. Với cách thứ hai, nên đổi mật khẩu ở <strong>Hồ sơ cá nhân</strong> sau lần đăng nhập đầu.</li>
           {% if registration_open %}
           <li>Hoặc tự <a href="{% url 'accounts:register' %}">đăng ký bằng email</a>: nhập họ tên, tên đăng nhập, email và mật khẩu từ 8 ký tự, rồi bấm liên kết xác minh trong email. Tên đăng nhập không đổi được sau khi tạo.</li>
           <li>Tài khoản tự đăng ký là <strong>Developer</strong> và chưa thấy application nào. Liên hệ Leader hoặc phòng Hệ thống &amp; Hạ tầng để được xác nhận và thêm vào application cần làm.</li>

@@ -14,71 +14,35 @@ DEMO_PASSWORD = env("DEMO_PASSWORD", "Abc@123567")
 # username, full name, email, global role
 USERS = [
     ("admin.sy", "Lê Văn Sỹ", "sy2000dn0@gmail.com", "admin"),
-    ("admin.trung", "Trần Minh Quang", "quang.tran@example.com", "admin"),
-    ("lead.lms", "Phạm Thị Hòa", "hoa.pham@example.com", "lead"),
-    ("dev.lms", "Bùi Phương Thảo", "thao.bui@example.com", "developer"),
+    ("admin.trung", "Nguyễn Thế Trung", "trungnt4@edupia.com.vn", "admin"),
+    ("lead.lms", "Lê Mạnh Đức", "duclm2@edupia.com.vn", "lead"),
+    ("dev.lms", "Dev LMS", "dev.lms@example.com", "developer"),
+    ("dev.uni", "Dev Uni", "dev.uni@example.com", "developer"),
+    ("dev.mass", "Dev Mass", "dev.mass@example.com", "developer"),
 ]
 
 # code, name, owner team, criticality, description, status
 APPLICATIONS = [
-    ("PAY", "Cổng thanh toán trực tuyến", "Payments Platform", "tier1",
-     "Xử lý thanh toán thẻ, ví điện tử và hoàn tiền cho kênh web và mobile. Kết nối 4 ngân hàng đối tác.",
+    ("LMS", "Hệ thống quản lý học tập LMS", "Web", "tier1",
+     "Xử lý.",
      "active"),
-    ("CRM", "CRM chăm sóc khách hàng", "Customer Experience", "tier2",
+    ("MASS", "Hệ thống MASS", "Server", "tier1",
      "Quản lý hồ sơ khách hàng, ticket hỗ trợ và chiến dịch chăm sóc của 12 chi nhánh.", "active"),
-    ("MOB", "Ứng dụng di động khách hàng", "Mobile", "tier1",
-     "Ứng dụng Android/iOS: tra cứu đơn hàng, thanh toán, nhận thông báo.", "active"),
-    ("HR", "Cổng nhân sự nội bộ", "Internal Tools", "tier3",
-     "Chấm công, bảng lương và hồ sơ nhân viên; chỉ truy cập từ mạng nội bộ.", "active"),
-    ("LEGACY", "Portal khách hàng thế hệ cũ", "Customer Experience", "tier3",
-     "Ngừng vận hành từ tháng 6/2026, giữ lại để tra cứu báo cáo cũ.", "archived"),
+    ("UNI", "Hệ thống phần mềm giáo dục trực tuyến Uniclass", "Web", "tier1",
+     "Hệ sinh thái sản phẩm Uniclass với tiêu chí Công nghệ tiên tiến - Giáo viên chuyên nghiệp - Giáo dục truyền cảm hứng - Lộ trình học cá nhân hóa cung cấp sản phẩm giáo dục tiếng Anh trực tuyến đối với các môn học Tiếng Anh, Toán, Tiếng Việt.", "active"),
+    ("EDUPIA", "Hệ thống phần mềm giáo dục trực tuyến Edupia", "Web", "tier1",
+     "Hệ sinh thái sản phẩm EDUPIA với tiêu chí Công nghệ tiên tiến - Giáo viên chuyên nghiệp - Giáo dục truyền cảm hứng - Lộ trình học cá nhân hóa cung cấp sản phẩm giáo dục tiếng Anh trực tuyến đối với các môn học Tiếng Anh, Toán, Tiếng Việt.", "active"),
 ]
 
 # application, username, app role
 MEMBERSHIPS = [
-    ("PAY", "lead.hoa", "lead"), ("PAY", "lead.hoa", "owner"),
-    ("PAY", "pentest.khanh", "pentester"), ("PAY", "pentest.mai", "pentester"),
-    ("PAY", "dev.nam", "dev_maintainer"), ("PAY", "dev.thao", "dev_viewer"),
-    ("CRM", "lead.tuan", "lead"), ("CRM", "admin.quang", "owner"),
-    ("CRM", "pentest.khanh", "pentester"),
-    ("CRM", "dev.nam", "dev_maintainer"), ("CRM", "dev.thao", "dev_viewer"),
-    ("MOB", "lead.hoa", "lead"), ("MOB", "pentest.mai", "pentester"),
-    ("MOB", "dev.thao", "dev_maintainer"), ("MOB", "dev.thao", "owner"),
-    ("HR", "lead.tuan", "lead"), ("HR", "lead.tuan", "owner"),
-    ("HR", "pentest.mai", "pentester"), ("HR", "dev.thao", "dev_maintainer"),
-    ("LEGACY", "pentest.khanh", "pentester"), ("LEGACY", "dev.nam", "dev_maintainer"),
 ]
 
 # Coordinator who closes reports as Won't fix, per application.
-APP_LEADS = {"PAY": "lead.hoa", "CRM": "lead.tuan", "MOB": "lead.hoa", "HR": "lead.tuan", "LEGACY": "admin.quang"}
+APP_LEADS = {}
 
 # key, application, name, start offset, end offset (None = open), status, created by, scope, final comment
 ENGAGEMENTS = [
-    ("pay-q3", "PAY", "Pentest định kỳ Q3/2026", -130, -112, "active", "lead.hoa",
-     "- https://pay.example.com (checkout, ví)\n- https://api.pay.example.com/v1/*\n- Trang quản trị merchant\n"
-     "Ngoài phạm vi: cổng ngân hàng đối tác, hạ tầng CDN.",
-     "8 lỗ hổng, trong đó 2 Critical. SQL injection đã vá và retest đạt; webhook hoàn tiền cần theo dõi tiếp."),
-    ("pay-api2", "PAY", "Kiểm thử API thanh toán v2", -12, 9, "active", "lead.hoa",
-     "- https://api.pay.example.com/v2/* (orders, sessions, refunds)\n- Tài khoản test: merchant_demo_01..05", ""),
-    ("pay-tet", "PAY", "Retest trước cao điểm Tết", 21, 28, "active", "lead.hoa",
-     "Retest toàn bộ lỗ hổng High trở lên còn mở; kiểm tra rate limit khi tải cao.", ""),
-    ("crm-2026", "CRM", "Pentest CRM 2026", -80, -64, "active", "lead.tuan",
-     "- https://crm.example.com\n- API nội bộ /api/customers, /api/exports\nPhân quyền theo chi nhánh là trọng tâm.",
-     "Phân quyền theo chi nhánh còn yếu ở chức năng xuất dữ liệu. Đề xuất bổ sung test tự động cho ma trận quyền."),
-    ("crm-sso", "CRM", "Kiểm thử tích hợp SSO", -6, None, "active", "lead.tuan",
-     "Luồng đăng nhập OAuth 2.0/OIDC với IdP nội bộ; callback, đăng xuất, liên kết tài khoản.", ""),
-    ("mob-18", "MOB", "Pentest ứng dụng di động 1.8", -48, -33, "active", "lead.hoa",
-     "- APK/IPA bản 1.8.0 (build 1804)\n- API https://m-api.example.com\nThiết bị test: Android 14 đã root, iOS 17.",
-     "Lưu trữ cục bộ và deep link là hai nhóm rủi ro chính. Cần chặn phát hành 1.9 nếu MOB-004 chưa sửa."),
-    ("mob-api", "MOB", "Đánh giá API backend mobile", -4, 10, "active", "lead.hoa",
-     "https://m-api.example.com/v1/* , tập trung vào dữ liệu cá nhân trả về cho client.", ""),
-    ("hr-2026", "HR", "Rà soát bảo mật Cổng nhân sự", -210, -196, "active", "lead.tuan",
-     "https://hr.intra.example.com: bảng lương, hồ sơ, quản trị vai trò.",
-     "Đã khắc phục toàn bộ lỗi Critical/High. Còn 1 lỗi Low chờ nâng cấp thư viện."),
-    ("hr-old", "HR", "Thử nghiệm quy trình 2025", -400, -395, "archived", "lead.tuan",
-     "Đợt thử nghiệm quy trình, đã lưu trữ.", "Dùng để thử quy trình mới, không còn theo dõi."),
-    ("legacy-2025", "LEGACY", "Pentest portal cũ 2025", -300, -285, "active", "admin.quang",
-     "https://old.example.com", ""),
 ]
 
 TAGS = [
@@ -421,18 +385,4 @@ VULNERABILITIES = [
 ]
 
 TEXT_FILES = {
-    "sqli": (
-        "GET /v1/transactions?merchant_id=1001&sort=(CASE+WHEN+(SELECT+substr(version(),1,1))='P'+THEN+amount"
-        "+ELSE+created_at+END) HTTP/1.1\nHost: api.pay.example.com\nX-Internal-Call: 1\nAccept: application/json\n\n"
-        "HTTP/1.1 200 OK\nContent-Type: application/json\n\n[{\"id\": 551203, \"amount\": 9900000, ...}]\n"
-    ),
-    "otp": "\n".join(
-        f"2026-08-14T10:{m:02d}:{s:02d}+07:00 POST /v1/payments/88123/confirm-otp otp={(m * 60 + s) * 37 % 1000000:06d} -> 400"
-        for m in range(2) for s in range(0, 60, 6)
-    ) + "\n2026-08-14T10:03:51+07:00 POST /v1/payments/88123/confirm-otp otp=418027 -> 200 CONFIRMED\n",
-    "apk": (
-        "$ apktool d app-release.apk -o out\n$ grep -R \"api_key\" out/res/values/strings.xml\n"
-        "<string name=\"sms_api_key\">sk_live_REDACTED_FOR_DEMO</string>\n"
-        "<string name=\"maps_api_key\">AIza_REDACTED_FOR_DEMO</string>\n"
-    ),
 }

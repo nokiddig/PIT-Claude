@@ -5,7 +5,7 @@
 <div class="page-head">
   <div class="page-head__text">
     <h1>{% if creating %}Tạo người dùng{% else %}{{ target.full_name }}{% endif %}</h1>
-    <p>{% if creating %}Tài khoản tạo xong sẽ nhận email đặt mật khẩu (hiệu lực 72 giờ); đặt mật khẩu qua liên kết đó cũng xác minh email.{% else %}Tên đăng nhập <strong>{{ target.username }}</strong> không đổi được. {% if not target.email_verified_at %}Email chưa được xác minh.{% endif %}{% endif %}</p>
+    <p>{% if creating %}Gửi thư mời để người dùng tự đặt mật khẩu, hoặc đặt mật khẩu ngay để tài khoản đăng nhập được luôn.{% else %}Tên đăng nhập <strong>{{ target.username }}</strong> không đổi được. {% if not target.email_verified_at %}Email chưa được xác minh.{% endif %}{% endif %}</p>
   </div>
   {% if not creating %}
   <div class="actions">
@@ -26,10 +26,17 @@
         {% include "components/field.html" with field=form.full_name %}
         {% include "components/field.html" with field=form.email %}
         {% include "components/field.html" with field=form.global_role %}
+        {% if creating %}{% include "components/field.html" with field=form.activation span=True %}{% endif %}
       </div>
+      {% if creating %}
+      <div class="form-grid mt" data-show-for="activation=password">
+        {% include "components/field.html" with field=form.password1 conditional=True %}
+        {% include "components/field.html" with field=form.password2 conditional=True %}
+      </div>
+      {% endif %}
       {% if not creating %}<p class="small muted mt">Đổi vai trò toàn cục sẽ gỡ các membership không còn phù hợp và bỏ phân công chưa đóng của tài khoản (xem cột bên phải).</p>{% endif %}
     </div>
-    <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:users' %}">Hủy</a><button class="btn btn--primary" type="submit">{% if creating %}Tạo và gửi lời mời{% else %}Lưu thay đổi{% endif %}</button></div>
+    <div class="panel__foot"><a class="btn" href="{% url 'vtadmin:users' %}">Hủy</a><button class="btn btn--primary" type="submit">{% if creating %}Tạo tài khoản{% else %}Lưu thay đổi{% endif %}</button></div>
   </form>
   {% if not creating %}{% include "vtadmin/users/_impact.html" %}{% endif %}
 </div>

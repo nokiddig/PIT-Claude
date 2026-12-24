@@ -108,11 +108,25 @@ class VtSetPasswordForm(SetPasswordForm):
 # ---------------------------------------------------------------------------
 
 class AdminUserCreateForm(forms.Form):
+    INVITE, PASSWORD = "invite", "password"
+
     username = forms.CharField(label="Tên đăng nhập", max_length=100, validators=[username_validator])
     email = forms.EmailField(label="Email", max_length=254)
     full_name = forms.CharField(label="Họ tên", max_length=150)
     global_role = forms.ChoiceField(label="Vai trò toàn cục", choices=GlobalRole.choices,
                                     initial=GlobalRole.DEVELOPER)
+    activation = forms.ChoiceField(
+        label="Cách kích hoạt", widget=forms.RadioSelect, initial=INVITE,
+        choices=[(INVITE, "Gửi thư mời qua email"), (PASSWORD, "Đặt mật khẩu ngay")],
+        help_text="Thư mời: người dùng tự đặt mật khẩu qua liên kết (72 giờ), việc đó xác minh email. "
+                  "Đặt mật khẩu ngay: tài khoản đăng nhập được luôn, email được coi là đã xác minh; "
+                  "bạn tự báo mật khẩu cho người dùng.",
+    )
+    password1 = forms.CharField(label="Mật khẩu", widget=forms.PasswordInput, strip=False, required=False,
+                                help_text="Tối thiểu 8 ký tự, không quá phổ biến, không chỉ gồm số, "
+                                          "không giống tên đăng nhập, email hay họ tên.")
+    password2 = forms.CharField(label="Nhập lại mật khẩu", widget=forms.PasswordInput, strip=False,
+                                required=False)
 
     def clean_username(self):
         username = self.cleaned_data["username"]
@@ -125,6 +139,35 @@ class AdminUserCreateForm(forms.Form):
         if email_in_use(email):
             raise forms.ValidationError("Email đã được dùng cho tài khoản khác.")
         return email
+
+    def clean(self):
+        data = super().clean()
+        if data.get("activation") != self.PASSWORD:
+            # A password typed before switching back to the invitation must not reach the account.
+            data["password1"] = data["password2"] = ""
+            return data
+        p1, p2 = data.get("password1"), data.get("password2")
+        if not p1:
+            self.add_error("password1", "Nhập mật khẩu cho tài khoản.")
+        elif not p2:
+            self.add_error("password2", "Nhập lại mật khẩu.")
+        elif p1 != p2:
+            self.add_error("password2", "Hai mật khẩu không khớp.")
+        else:
+            probe = User(username=data.get("username", ""), email=data.get("email", ""),
+                         full_name=data.get("full_name", ""))
+            try:
+                password_validation.validate_password(p1, probe)
+            except forms.ValidationError as exc:
+                self.add_error("password1", exc)
+        return data
+
+    def service_kwargs(self):
+        data = self.cleaned_data
+        return {
+            "username": data["username"], "email": data["email"], "full_name": data["full_name"],
+            "global_role": data["global_role"], "password": data["password1"] or None,
+        }
 
 
 class AdminUserEditForm(forms.Form):

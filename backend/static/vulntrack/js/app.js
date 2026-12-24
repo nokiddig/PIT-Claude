@@ -96,6 +96,21 @@
     form.addEventListener("change", () => syncStatusForm(form));
   });
 
+  /* ---------------------------------------------------------------- fields shown for one choice */
+  // data-show-for="name=value": visible only while the radio or select called `name` holds `value`.
+  function syncShowFor(form) {
+    form.querySelectorAll("[data-show-for]").forEach((el) => {
+      const [name, value] = el.dataset.showFor.split("=");
+      const input = form.querySelector(`[name="${name}"]:checked, select[name="${name}"]`);
+      el.hidden = !input || input.value !== value;
+    });
+  }
+  document.querySelectorAll("form").forEach((form) => {
+    if (!form.querySelector("[data-show-for]")) return;
+    syncShowFor(form);
+    form.addEventListener("change", () => syncShowFor(form));
+  });
+
   /* ---------------------------------------------------------------- markdown editor */
   function surround(textarea, before, after, placeholder) {
     const { selectionStart: s, selectionEnd: e, value } = textarea;

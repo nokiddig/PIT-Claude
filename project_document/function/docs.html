@@ -184,7 +184,7 @@ td:first-child { white-space: nowrap; }
 <tr>
 <td>ADM-04</td>
 <td>Quản lý tài khoản tại <a href="#page-manage-users">Quản lý users</a></td>
-<td>Tạo bản ghi người dùng, sửa email/họ tên, đổi vai trò toàn cục, vô hiệu hóa hoặc kích hoạt lại. Trước khi đổi vai trò hoặc trạng thái, xem membership và phân công bị ảnh hưởng.</td>
+<td>Tạo bản ghi người dùng (gửi thư mời hoặc đặt mật khẩu ngay, DEC-37), sửa email/họ tên, đổi vai trò toàn cục, vô hiệu hóa hoặc kích hoạt lại. Trước khi đổi vai trò hoặc trạng thái, xem membership và phân công bị ảnh hưởng.</td>
 <td>Quyền và phân công cập nhật theo trạng thái mới. Bình luận, minh chứng và nhật ký lịch sử vẫn gắn với tài khoản gốc.</td>
 </tr>
 <tr>
@@ -842,7 +842,13 @@ td:first-child { white-space: nowrap; }
 <h3 id="page-manage-users--danh-sách-và-chỉnh-sửa">Danh sách và chỉnh sửa</h3>
 <ul>
 <li>Hiển thị tên đăng nhập, email, họ tên, vai trò toàn cục, trạng thái và ngày tạo. Tìm theo tên đăng nhập/email/họ tên, lọc theo vai trò/trạng thái và phân trang.</li>
-<li>Tạo bản ghi với tên đăng nhập duy nhất tối đa 100 ký tự, email hợp lệ và duy nhất không phân biệt hoa/thường (tối đa 254 ký tự), họ tên tối đa 150 ký tự và vai trò hợp lệ. Vai trò mặc định là <code>developer</code>. Người dùng phải xác minh email và thiết lập thông tin đăng nhập trước khi vào workspace.</li>
+<li>Tạo bản ghi với tên đăng nhập duy nhất tối đa 100 ký tự, email hợp lệ và duy nhất không phân biệt hoa/thường (tối đa 254 ký tự), họ tên tối đa 150 ký tự và vai trò hợp lệ. Vai trò mặc định là <code>developer</code>.</li>
+<li><strong>Cách kích hoạt</strong> (DEC-17, DEC-37):
+<ul>
+<li><strong>Gửi thư mời qua email</strong> (mặc định): người dùng nhận liên kết đặt mật khẩu hiệu lực 72 giờ; đặt mật khẩu qua liên kết đồng thời xác minh email. Trước đó tài khoản chưa đăng nhập được. Trang sửa tài khoản có nút <strong>Gửi lại lời mời</strong>.</li>
+<li><strong>Đặt mật khẩu ngay</strong>: Admin nhập mật khẩu hai lần theo quy tắc mật khẩu chung. Tài khoản đăng nhập được ngay, email được coi là đã xác minh, không có email nào được gửi. Admin tự báo mật khẩu cho người dùng; hệ thống không bắt đổi ở lần đăng nhập đầu.</li>
+</ul>
+</li>
 <li>Cho phép sửa email, họ tên, đổi vai trò toàn cục và bật/tắt trạng thái hoạt động. Tên đăng nhập được giữ cố định. Chuẩn hóa email về chữ thường khi lưu. Xem các app role ở chế độ chỉ đọc và mở <a href="#page-manage-applications">Quản lý applications</a> để điều chỉnh membership.</li>
 </ul>
 <h3 id="page-manage-users--thay-đổi-quyền-hoặc-trạng-thái-tài-khoản">Thay đổi quyền hoặc trạng thái tài khoản</h3>

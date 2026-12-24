@@ -142,18 +142,26 @@ def unassign_open(user, application_id=None):
     return count
 
 
-def create_user(actor, *, username, email, full_name, global_role, request=None):
+def create_user(actor, *, username, email, full_name, global_role, password=None, request=None):
+    """Create an account by invitation (DEC-17) or, when the admin sets a password, ready to use (DEC-37).
+
+    Returns (user, sent): sent is None when no invitation was needed.
+    """
     with transaction.atomic():
         if email_in_use(email):
             raise BusinessRuleError("Email đã được dùng cho tài khoản khác.", field="email")
         if User.objects.filter(username__iexact=username).exists():
             raise BusinessRuleError("Tên đăng nhập đã tồn tại.", field="username")
+        # The admin vouches for the address, so it counts as verified without a mailbox round trip.
         user = User.objects.create_user(
-            username=username, email=email, full_name=full_name, password=None, global_role=global_role
+            username=username, email=email, full_name=full_name, password=password, global_role=global_role,
+            email_verified_at=timezone.now() if password else None,
         )
-        record(actor, "user.create", user, details={"role": global_role}, request=request)
-    sent = emails.send_invitation(user, invited_by=actor)
-    return user, sent
+        record(actor, "user.create", user, request=request,
+               details={"role": global_role, "activation": "password" if password else "invite"})
+    if password:
+        return user, None
+    return user, emails.send_invitation(user, invited_by=actor)
 
 
 def resend_invitation(actor, user, request=None):

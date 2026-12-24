@@ -64,7 +64,7 @@ Các trường hợp nên thử:
 2. Trong `docker-compose.yml`, bỏ dòng `command` (runserver), bỏ mount `./backend:/app/backend` và `./pyproject.toml`, build lại image không có `INSTALL_DEV`.
 3. Đặt nginx phía trước theo [deploy/nginx.conf.example](deploy/nginx.conf.example). Proxy phải **ghi đè** `X-Forwarded-For`: ứng dụng dùng địa chỉ do proxy thêm vào cho rate limit và audit khi `BEHIND_TLS_PROXY=1`.
 4. Không chạy `make seed` trên môi trường thật (lệnh từ chối khi `DJANGO_DEBUG=0`).
-5. Tạo Admin đầu tiên: `docker compose exec web python manage.py createsuperuser`, sau đó tạo các tài khoản khác ở `/admin/users/` (hệ thống gửi email đặt mật khẩu).
+5. Tạo Admin đầu tiên: `docker compose exec web python manage.py createsuperuser`, sau đó tạo các tài khoản khác ở `/admin/users/`: chọn gửi thư mời (người dùng tự đặt mật khẩu qua email) hoặc đặt mật khẩu ngay (đăng nhập được luôn, DEC-37).
 
 ## Sao lưu và khôi phục
 
