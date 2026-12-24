@@ -1,9 +1,9 @@
 """Email to the assignee on assignment and new comments (DEC-35, review D-04)."""
 
 import smtplib
-from unittest import mock
 
 from django.core import mail
+from django.core.mail.backends.base import BaseEmailBackend
 from django.test import TestCase, override_settings
 
 from apps.core.exceptions import ConflictError
@@ -12,6 +12,11 @@ from apps.findings import services
 from apps.findings.models import VulnStatus
 
 SITE = "https://vulntrack.example"
+
+
+class RejectingBackend(BaseEmailBackend):
+    def send_messages(self, email_messages):
+        raise smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted")
 
 
 @override_settings(SITE_URL=SITE)
@@ -114,8 +119,8 @@ class NotificationTests(TestCase):
 
     # Delivery failures ----------------------------------------------------------
     def test_smtp_failure_keeps_the_change_and_logs_no_report_content(self):
-        error = smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted")
-        with mock.patch("apps.findings.notifications.send_mail", side_effect=error), \
+        rejecting = "apps.findings.tests.test_notifications.RejectingBackend"
+        with override_settings(EMAIL_BACKEND=rejecting), \
                 self.assertLogs("apps.findings.notifications", "WARNING") as logs:
             self.assign(self.w.lead, self.open, self.w.maint)
         self.assertEqual(self.refresh(self.open).assigned_to, self.w.maint)

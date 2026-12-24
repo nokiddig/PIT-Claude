@@ -13,11 +13,11 @@ make up      # tạo .env từ .env.example nếu chưa có, build và chạy db
 make seed    # nạp dữ liệu mẫu (thay dữ liệu mẫu cũ, không đụng dữ liệu khác)
 ```
 
-| Dịch vụ                                                  | Địa chỉ                                 |
-| ---------------------------------------------------------- | ------------------------------------------ |
-| Ứng dụng                                                 | http://localhost:8000                      |
+| Dịch vụ                                                               | Địa chỉ                                 |
+| ----------------------------------------------------------------------- | ------------------------------------------ |
+| Ứng dụng                                                              | http://localhost:8000                      |
 | Mailpit (xem email xác minh, mời, đặt lại mật khẩu, thông báo) | http://localhost:8025                      |
-| PostgreSQL 17                                              | `127.0.0.1:55433`, user/db `vulntrack` |
+| PostgreSQL 17                                                           | `127.0.0.1:55433`, user/db `vulntrack` |
 
 ### Gửi email thật qua Gmail
 
@@ -29,6 +29,8 @@ Mặc định mọi email rơi vào Mailpit. Để Developer nhận email thông
 4. Chạy `docker compose up -d web` để container đọc lại `.env`.
 
 Email chỉ chứa mã báo cáo và liên kết, không có tiêu đề, mức độ hay nội dung. Gửi lỗi (sai mật khẩu, mất mạng) chỉ ghi cảnh báo vào `make logs`, thao tác trên ứng dụng vẫn thành công. Email xác minh, lời mời và đặt lại mật khẩu cũng đi qua Gmail khi đã cấu hình.
+
+Admin xem mọi email đã gửi hoặc gửi lỗi ở **Quản trị → Nhật ký email** (`/admin/emails/`, DEC-36). Email thông báo có nội dung; email tài khoản chỉ có tiêu đề vì chứa liên kết đặt mật khẩu. Hộp "Đã gửi" của tài khoản Gmail vẫn giữ bản đầy đủ của mọi thư, kể cả các liên kết đó, nên chỉ người vận hành mới nên giữ tài khoản này.
 
 Mã nguồn `./backend` được mount vào container và web chạy bằng server phát triển của Django, nên sửa Python, template, CSS/JS đều có hiệu lực khi tải lại trang. Image dùng cho triển khai chạy gunicorn.
 
@@ -81,12 +83,12 @@ docker compose exec -T web tar -C /data/private -xzf - < vulntrack-files-<thời
 
 ## Tài liệu
 
-| Tài liệu                                                                                     | Nội dung                                                                                                                                      |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [project_document/function/](project_document/function/)                                        | Đặc tả nghiệp vụ, quyền, trang, tiêu chí nghiệm thu                                                                                   |
+| Tài liệu                                                                                     | Nội dung                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [project_document/function/](project_document/function/)                                        | Đặc tả nghiệp vụ, quyền, trang, tiêu chí nghiệm thu                                                                                           |
 | [function/docs.html](project_document/function/docs.html)                                       | Một trang HTML tĩnh gộp mọi đặc tả vai trò và trang (mở thẳng từ ổ đĩa). Sinh lại: `python3 project_document/function/build_docs.py` |
-| [architecture/current-architecture.md](project_document/architecture/current-architecture.md)               | Kiến trúc đang chạy: Docker, PostgreSQL, backend, frontend; kèm [cấu trúc thư mục](project_document/architecture/directory-structure.md) |
-| [review/01-functional-review.md](project_document/review/01-functional-review.md)               | Điểm chưa hợp lý và use case cần bổ sung                                                                                               |
-| [review/02-architecture-assessment.md](project_document/review/02-architecture-assessment.md)   | Đánh giá kiến trúc cho quy mô 5–10 người dùng đồng thời                                                                           |
-| [review/03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) | Quyết định đã chốt (DEC-xx) và schema thật                                                                                             |
-| [AGENTS.md](AGENTS.md)                                                                          | Quy tắc bắt buộc cho AI agent và người đóng góp                                                                                       |
+| [architecture/current-architecture.md](project_document/architecture/current-architecture.md)   | Kiến trúc đang chạy: Docker, PostgreSQL, backend, frontend; kèm [cấu trúc thư mục](project_document/architecture/directory-structure.md)       |
+| [review/01-functional-review.md](project_document/review/01-functional-review.md)               | Điểm chưa hợp lý và use case cần bổ sung                                                                                                       |
+| [review/02-architecture-assessment.md](project_document/review/02-architecture-assessment.md)   | Đánh giá kiến trúc cho quy mô 5–10 người dùng đồng thời                                                                                   |
+| [review/03-implementation-decisions.md](project_document/review/03-implementation-decisions.md) | Quyết định đã chốt (DEC-xx) và schema thật                                                                                                     |
+| [AGENTS.md](AGENTS.md)                                                                          | Quy tắc bắt buộc cho AI agent và người đóng góp                                                                                               |

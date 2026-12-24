@@ -82,7 +82,7 @@ Image chạy bằng người dùng `vulntrack` (uid 10001), không phải root.
 | `engagements` | Engagement, tạo và sửa, nút xuất Excel | `engagements` |
 | `findings` | Vulnerability, tag, bình luận, lịch sử trạng thái, phân công, vòng đời, tạo tệp Excel (`exports.py`) | `vulnerabilities`, `tags`, `vulnerability_tags`, `vuln_comments`, `vuln_status_logs` |
 | `attachments` | Tệp minh chứng: kiểm chữ ký tệp thật, lưu riêng tư, tải có kiểm quyền, gỡ mềm | `attachments` |
-| `audit` | Ghi và xem nhật ký thao tác quản trị | `audit_events` |
+| `audit` | Ghi và xem nhật ký thao tác quản trị; email backend ghi nhật ký mọi email gửi đi và màn hình xem | `audit_events`, `email_logs` |
 
 Trong mỗi app, code chia lớp theo cùng một thứ tự: `models.py` → `services.py` → `forms.py` → `views.py` (và `admin_views.py` cho khu quản trị) → `urls.py` → `tests/`.
 
@@ -110,7 +110,7 @@ Mọi giá trị phụ thuộc môi trường đọc từ biến môi trường 
 | Địa chỉ | `SITE_URL` | Dùng cho liên kết trong email và đường dẫn tệp trong Excel; production phải là tên miền thật |
 | HTTPS | `SECURE_COOKIES`, `BEHIND_TLS_PROXY` | Bật sau Nginx: cookie chỉ gửi qua HTTPS, chuyển hướng sang HTTPS, HSTS |
 | Database | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | Trong compose, `POSTGRES_HOST` luôn là `db` |
-| Email | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Trong compose, `EMAIL_HOST` mặc định là `mailpit`; đặt trong `.env` (ví dụ `smtp.gmail.com`) để gửi thật |
+| Email | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, `EMAIL_BACKEND` (tùy chọn: backend gửi thật nằm sau backend ghi nhật ký, mặc định SMTP) | Trong compose, `EMAIL_HOST` mặc định là `mailpit`; đặt trong `.env` (ví dụ `smtp.gmail.com`) để gửi thật |
 | Nghiệp vụ | `REGISTRATION_OPEN`, `REGISTRATION_ALLOWED_DOMAINS`, `ATTACHMENT_MAX_MB` | Mở đăng ký, giới hạn tên miền email, dung lượng tối đa một tệp (mặc định 20 MB) |
 | Lưu trữ | `PRIVATE_MEDIA_ROOT`, `WEB_BIND` | Thư mục tệp minh chứng; địa chỉ mở cổng 8000 |
 
@@ -137,12 +137,12 @@ Frontend là **HTML render phía server** bằng Django Templates, cộng một 
 
 ## Database
 
-Một database PostgreSQL 17 tên `vulntrack`, 18 bảng:
+Một database PostgreSQL 17 tên `vulntrack`, 19 bảng:
 
 | Nhóm | Bảng |
 |---|---|
 | Nghiệp vụ | `users`, `applications`, `application_members`, `engagements`, `vulnerabilities`, `tags`, `vulnerability_tags`, `vuln_comments`, `vuln_status_logs`, `attachments` |
-| Audit | `audit_events` |
+| Audit | `audit_events`, `email_logs` |
 | Hạ tầng của ứng dụng | `django_session` (phiên đăng nhập, tối đa 12 giờ), `vulntrack_cache` (cache của Django, dùng cho bộ đếm số lần thử đăng nhập, đăng ký, quên mật khẩu) |
 | Nội bộ Django | `django_migrations`, `django_content_type`, `auth_permission`, `auth_group`, `auth_group_permissions` |
 
@@ -155,7 +155,7 @@ Một database PostgreSQL 17 tên `vulntrack`, 18 bảng:
 
 - **Tệp minh chứng**: lưu trong `PRIVATE_MEDIA_ROOT` (`/data/private`, volume `private_media`) với tên ngẫu nhiên, ngoài thư mục tệp tĩnh, không có URL công khai. Chỉ tải qua `/attachments/<uuid>/content`; view kiểm lại quyền xem báo cáo cha, trả kèm `nosniff`, CSP `sandbox`, không cache. Loại tệp được xác định bằng chữ ký nội dung thật, không tin đuôi tệp. Giới hạn `ATTACHMENT_MAX_MB` (mặc định 20 MB); Nginx cho body tối đa 25 MB.
 - **Excel**: theo engagement (DEC-23) hoặc theo bộ lọc danh sách Vulnerabilities (DEC-34), cùng một mẫu tệp. Tạo trong bộ nhớ ngay trong request khi bấm xuất (openpyxl chế độ ghi tuần tự), trả về trình duyệt, không lưu lại trên server. Mỗi lần xuất ghi audit.
-- **Email**: gửi qua SMTP theo biến `EMAIL_*`. Có hai nhóm: email tài khoản (xác minh, lời mời, đặt lại mật khẩu) và thông báo cho người được giao (được giao việc, có bình luận mới; `findings/notifications.py`, DEC-35). Thông báo gửi sau khi giao dịch ghi xong, chỉ có mã báo cáo và liên kết; lỗi SMTP chỉ ghi cảnh báo. Mặc định mọi email rơi vào Mailpit tại http://localhost:8025; đặt Gmail trong `.env` để gửi thật (README).
+- **Email**: gửi qua SMTP theo biến `EMAIL_*`. Có hai nhóm: email tài khoản (xác minh, lời mời, đặt lại mật khẩu) và thông báo cho người được giao (được giao việc, có bình luận mới; `findings/notifications.py`, DEC-35). Thông báo gửi sau khi giao dịch ghi xong, chỉ có mã báo cáo và liên kết; lỗi SMTP chỉ ghi cảnh báo. Mọi email, kể cả lỗi, có một dòng trong `email_logs` để Admin xem ở `/admin/emails/`; chỉ email thông báo lưu nội dung (DEC-36). Mặc định mọi email rơi vào Mailpit tại http://localhost:8025; đặt Gmail trong `.env` để gửi thật (README).
 
 ## Phát triển và production khác nhau ở đâu
 

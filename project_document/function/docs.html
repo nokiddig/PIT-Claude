@@ -798,8 +798,15 @@ td:first-child { white-space: nowrap; }
 <p class="doc__path"><span>Trang</span> pages/admin.md</p>
 <h2 class="doc__title" id="page-admin-title">Khu vực Admin</h2>
 <p><strong>Đường dẫn</strong> <code>/admin</code>.</p>
-<p>Admin đang hoạt động mở khu vực quản trị từ thanh bên hoặc trực tiếp bằng URL. Đường dẫn mặc định mở <a href="#page-manage-users">Quản lý users</a>. Menu nội bộ dẫn đến <a href="#page-manage-vulnerabilities">Quản lý Vulnerability</a>, <a href="#page-manage-applications">Quản lý applications</a> và <a href="#page-manage-engagements">Quản lý engagements</a>. Có liên kết trở về workspace.</p>
+<p>Admin đang hoạt động mở khu vực quản trị từ thanh bên hoặc trực tiếp bằng URL. Đường dẫn mặc định mở <a href="#page-manage-users">Quản lý users</a>. Menu nội bộ dẫn đến <a href="#page-manage-vulnerabilities">Quản lý Vulnerability</a>, <a href="#page-manage-applications">Quản lý applications</a> và <a href="#page-manage-engagements">Quản lý engagements</a>, cùng Tags, Nhật ký audit và Nhật ký email. Có liên kết trở về workspace.</p>
 <p>Trang và API quản trị kiểm tra vai trò Admin trên từng yêu cầu. Trong Quản lý users, nút <strong>Sửa trạng thái</strong> trên từng hàng cho phép vô hiệu hóa hoặc kích hoạt lại tài khoản. Applications và engagements hỗ trợ xóa mềm và khôi phục.</p>
+<h3 id="page-admin--nhật-ký-email">Nhật ký email</h3>
+<p><strong>Đường dẫn</strong> <code>/admin/emails/</code> (DEC-36).</p>
+<ul>
+<li>Mỗi email hệ thống gửi đi hoặc gửi lỗi là một dòng: thời điểm, loại (Giao việc, Bình luận mới, Tài khoản), người nhận, tiêu đề và trạng thái <strong>Đã gửi</strong> hoặc <strong>Lỗi</strong> kèm tên lỗi (ví dụ <code>SMTPAuthenticationError 535</code> khi sai mật khẩu ứng dụng Gmail).</li>
+<li>Email giao việc và bình luận mới có nút <strong>Xem nội dung</strong> (mã báo cáo và liên kết). Email tài khoản (xác minh, lời mời, đặt lại mật khẩu) chỉ có tiêu đề, vì nội dung chứa liên kết đặt mật khẩu còn hiệu lực.</li>
+<li>Lọc theo người nhận hoặc tiêu đề, loại và trạng thái; mỗi trang 50 dòng, mới nhất trước. Không sửa hay xóa được.</li>
+</ul>
 <p class="doc__top"><a href="#top">Về đầu trang</a></p>
 </article>
 <article class="doc" id="page-manage-users" aria-labelledby="page-manage-users-title">

@@ -35,6 +35,7 @@
         <a href="{% url 'vtadmin:vulnerabilities' %}" {% if ns == 'vtadmin' and section == 'vulnerabilities' %}aria-current="page"{% endif %}>{% icon 'bug' %} Quản lý Vulnerability</a>
         <a href="{% url 'vtadmin:tags' %}" {% if ns == 'vtadmin' and section == 'tags' %}aria-current="page"{% endif %}>{% icon 'tag' %} Tags</a>
         <a href="{% url 'vtadmin:audit' %}" {% if ns == 'vtadmin' and section == 'audit' %}aria-current="page"{% endif %}>{% icon 'list' %} Nhật ký audit</a>
+        <a href="{% url 'vtadmin:emails' %}" {% if ns == 'vtadmin' and section == 'emails' %}aria-current="page"{% endif %}>{% icon 'mail' %} Nhật ký email</a>
       {% endif %}
     </nav>
     <div class="sidebar__foot">

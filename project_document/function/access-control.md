@@ -9,6 +9,7 @@ Admin có phạm vi toàn hệ thống. Các vai trò còn lại chỉ thấy d�
 | Tài nguyên hoặc thao tác | Admin | Lead | Pentester | Developer |
 |---|---|---|---|---|
 | Màn hình quản lý Vulnerability, applications, engagements, users | Có | — | — | — |
+| Xem nhật ký audit và nhật ký email (email tài khoản không có nội dung) | Có | — | — | — |
 | Xem application | Tất cả | Theo membership | Theo membership | Theo membership |
 | Tạo application, quản lý membership | Tất cả | — | — | — |
 | Sửa thông tin application (tên, mô tả, đội phụ trách, mức quan trọng; mã giữ cố định) | Tất cả | Application đang hoạt động có membership | — | — |

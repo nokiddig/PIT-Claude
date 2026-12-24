@@ -36,4 +36,5 @@ urlpatterns = [
     path("tags/<uuid:pk>/edit/", findings.tag_edit, name="tag_edit"),
     path("tags/<uuid:pk>/delete/", findings.tag_delete, name="tag_delete"),
     path("audit/", audit.audit_list, name="audit"),
+    path("emails/", audit.email_list, name="emails"),
 ]

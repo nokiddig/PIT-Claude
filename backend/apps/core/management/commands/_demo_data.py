@@ -6,19 +6,17 @@ date, comments, attachments) leading to that state.
 """
 
 from decimal import Decimal
-
-DEMO_PASSWORD = "Vulntrack@2026"
+import os
+def env(name, default=None):
+    return os.environ.get(name, default)
+DEMO_PASSWORD = env("DEMO_PASSWORD", "Abc@123567")
 
 # username, full name, email, global role
 USERS = [
-    ("admin.linh", "Nguyễn Thùy Linh", "linh.nguyen@example.com", "admin"),
-    ("admin.quang", "Trần Minh Quang", "quang.tran@example.com", "admin"),
-    ("lead.hoa", "Phạm Thị Hòa", "hoa.pham@example.com", "lead"),
-    ("lead.tuan", "Lê Anh Tuấn", "tuan.le@example.com", "lead"),
-    ("pentest.khanh", "Vũ Quốc Khánh", "khanh.vu@example.com", "pentester"),
-    ("pentest.mai", "Đỗ Ngọc Mai", "mai.do@example.com", "pentester"),
-    ("dev.nam", "Hoàng Văn Nam", "nam.hoang@example.com", "developer"),
-    ("dev.thao", "Bùi Phương Thảo", "thao.bui@example.com", "developer"),
+    ("admin.sy", "Lê Văn Sỹ", "sy2000dn0@gmail.com", "admin"),
+    ("admin.trung", "Trần Minh Quang", "quang.tran@example.com", "admin"),
+    ("lead.lms", "Phạm Thị Hòa", "hoa.pham@example.com", "lead"),
+    ("dev.lms", "Bùi Phương Thảo", "thao.bui@example.com", "developer"),
 ]
 
 # code, name, owner team, criticality, description, status

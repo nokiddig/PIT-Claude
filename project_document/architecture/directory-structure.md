@@ -94,7 +94,7 @@ apps/
 │   ├── notifications.py     Email thông báo cho người được giao (DEC-35)
 │   └── exports.py           Tạo tệp Excel theo engagement và theo bộ lọc danh sách
 ├── attachments/             Tệp minh chứng: kiểm chữ ký tệp, lưu riêng tư, tải có kiểm quyền, gỡ mềm
-└── audit/                   AuditEvent, hàm record(), màn hình xem nhật ký
+└── audit/                   AuditEvent, hàm record(), EmailLog, email_backend.py (ghi nhật ký email), màn hình xem nhật ký audit và email
 ```
 
 ### `backend/templates/`
@@ -110,7 +110,7 @@ templates/
 ├── applications/            Danh sách, chi tiết, sửa thông tin application (_form.html dùng chung với khu quản trị)
 ├── engagements/             Danh sách, chi tiết, form engagement
 ├── findings/                Danh sách, chi tiết, tạo, sửa Vulnerability, sửa bình luận, dòng lịch sử trạng thái
-└── vtadmin/                 Khu quản trị: users/, applications/, engagements/, vulnerabilities/, tags/, audit/
+└── vtadmin/                 Khu quản trị: users/, applications/, engagements/, vulnerabilities/, tags/, audit/, emails/
 ```
 
 Tệp bắt đầu bằng `_` là mảnh được `{% include %}` vào trang khác, không tự đứng thành trang.

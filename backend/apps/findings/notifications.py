@@ -10,18 +10,20 @@ import logging
 import smtplib
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.db import transaction
 from django.urls import reverse
 
+from apps.audit.email_backend import error_label
+from apps.audit.models import EmailKind
 from apps.core.permissions import AppAccess
 
 from .models import VulnStatus
 
 log = logging.getLogger(__name__)
 
-ASSIGNED = "assigned"
-COMMENTED = "commented"
+ASSIGNED = EmailKind.ASSIGNED
+COMMENTED = EmailKind.COMMENTED
 
 _TEXT = {
     ASSIGNED: ("Vulntrack · {code}: bạn được giao xử lý",
@@ -48,12 +50,13 @@ def _deliver(kind, vuln_id, code, recipient_id, address):
     subject, intro = (text.format(code=code) for text in _TEXT[kind])
     link = settings.SITE_URL + reverse("findings:detail", args=[vuln_id])
     body = f"{intro}\n\nMở báo cáo (cần đăng nhập):\n{link}\n\nEmail tự động từ Vulntrack, vui lòng không trả lời."
+    message = EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [address])
+    message.log_kind = kind  # the email log keeps the body of these two kinds only (DEC-36)
     try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [address], fail_silently=False)
+        message.send(fail_silently=False)
     except (smtplib.SMTPException, OSError) as exc:  # OSError covers refused connections and timeouts
-        # Name and SMTP code only: some SMTP errors embed the recipient address in their message.
-        log.warning("notification email not sent (kind=%s, vulnerability=%s, user=%s, error=%s %s)",
-                    kind, vuln_id, recipient_id, type(exc).__name__, getattr(exc, "smtp_code", ""))
+        log.warning("notification email not sent (kind=%s, vulnerability=%s, user=%s, error=%s)",
+                    kind, vuln_id, recipient_id, error_label(exc))
 
 
 def notify(kind, vuln, recipient, actor):
